@@ -1,0 +1,402 @@
+{
+  "version": "1.1.0",
+  "preview": "outputs/Ava-Duo.html",
+  "sha256": "323c475b5673cbab759921afc6a6ec2f64890e876c0d3b9474516d3a647a7fb3",
+  "environment": "Windows, Playwright 1.62.1. Mobile viewports with touch emulation. No hardware-device results.",
+  "views": [
+    21,
+    16
+  ],
+  "viewports": [
+    [
+      320,
+      568
+    ],
+    [
+      360,
+      640
+    ],
+    [
+      375,
+      667
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      430,
+      932
+    ],
+    [
+      390,
+      435
+    ]
+  ],
+  "automatedAccessibility": {
+    "engine": "Chrome",
+    "tool": "axe-core 4.14.1",
+    "tags": [
+      "wcag2a",
+      "wcag2aa",
+      "wcag21a",
+      "wcag21aa",
+      "wcag22aa"
+    ]
+  },
+  "engines": {
+    "chrome": {
+      "version": "159.0.8154.108",
+      "layout": {
+        "webgl": true,
+        "byVariant": {
+          "16": 180,
+          "21": 180
+        },
+        "horizontalOverflow": 0,
+        "offscreenControls": 0,
+        "targetsBelow44px": 0,
+        "verticalScrollCases": 114,
+        "axeScans": 56,
+        "axeViolations": 0,
+        "auditedScreens": [
+          "21 login",
+          "21 nickname",
+          "21 intro",
+          "21 services",
+          "21 choose",
+          "21 studio",
+          "21 notifications",
+          "21 welcome",
+          "21 talk",
+          "21 result",
+          "21 chat",
+          "21 settings",
+          "21 appearance",
+          "21 instructions",
+          "21 routines",
+          "21 tools",
+          "21 history",
+          "21 search",
+          "21 no-match",
+          "21 feed",
+          "21 feed-detail",
+          "21 ideas",
+          "21 tasks",
+          "21 task-form",
+          "21 library",
+          "21 notes",
+          "21 new-chat",
+          "21 empty",
+          "16 login",
+          "16 nickname",
+          "16 intro",
+          "16 services",
+          "16 choose",
+          "16 studio",
+          "16 notifications",
+          "16 welcome",
+          "16 talk",
+          "16 result",
+          "16 chat",
+          "16 settings",
+          "16 appearance",
+          "16 instructions",
+          "16 routines",
+          "16 tools",
+          "16 history",
+          "16 search",
+          "16 no-match",
+          "16 feed",
+          "16 feed-detail",
+          "16 ideas",
+          "16 tasks",
+          "16 task-form",
+          "16 library",
+          "16 notes",
+          "16 new-chat",
+          "16 empty"
+        ]
+      },
+      "suites": {
+        "layout": {
+          "exit": 0,
+          "seconds": 134.1
+        },
+        "avatar-regression": {
+          "exit": 0,
+          "seconds": 161.7
+        },
+        "profile-route": {
+          "exit": 0,
+          "seconds": 33.8,
+          "observations": [
+            "21 chrome Talk and chat settings, validation, cancel, save, return and draft passed",
+            "16 chrome Talk and chat settings, validation, cancel, save, return and draft passed"
+          ]
+        },
+        "navigation": {
+          "exit": 0,
+          "seconds": 58.5,
+          "observations": [
+            "V21 workspace journey passed",
+            "V16 workspace journey passed"
+          ]
+        },
+        "scope": {
+          "exit": 0,
+          "seconds": 43.1
+        },
+        "offline": {
+          "exit": 0,
+          "seconds": 65.9,
+          "observations": [
+            "chrome 21 offline login + Talk, second meeting, prep, Persian notes, history and search: 5 turns, 0 web requests",
+            "chrome 16 offline login + Talk, second meeting, prep, Persian notes, history and search: 5 turns, 0 web requests"
+          ]
+        },
+        "conversation": {
+          "exit": 0,
+          "seconds": 51.2,
+          "observations": [
+            "Guided Talk: real audio context and history 21",
+            "Guided Talk: real audio context and history 16"
+          ]
+        },
+        "dual": {
+          "exit": 0,
+          "seconds": 32.8,
+          "observations": [
+            "OK: hidden login reset, independent profiles and one shared in-flight notification permission",
+            "OK: shared player, active audio transfer, delayed assistant answer keeps its own thread without reclaiming playback",
+            "OK: cancel with newer draft, per-design drafts, histories, and single preview reset"
+          ]
+        },
+        "races": {
+          "exit": 0,
+          "seconds": 82.1,
+          "observations": [
+            "chat race: 21 concurrent",
+            "chat race: 21 cancellation",
+            "chat race: 21 navigation",
+            "chat race: 16 concurrent",
+            "chat race: 16 cancellation",
+            "chat race: 16 navigation"
+          ]
+        },
+        "studio": {
+          "exit": 0,
+          "seconds": 28.7,
+          "observations": [
+            "studio 21",
+            "studio 16"
+          ]
+        },
+        "login": {
+          "exit": 0,
+          "seconds": 25.3,
+          "observations": [
+            "Login, gaze and setup 21",
+            "Login, gaze and setup 16"
+          ]
+        },
+        "notifications": {
+          "exit": 0,
+          "seconds": 106.6,
+          "observations": [
+            "notifications denied",
+            "notifications granted",
+            "notifications default",
+            "notifications pending",
+            "notifications unsupported",
+            "notifications error",
+            "notifications skip"
+          ]
+        },
+        "voice-boundary": {
+          "exit": 0,
+          "seconds": 43.9,
+          "observations": [
+            "Recognition errors, late callbacks, transcript, cancellation, lifecycle: 21",
+            "Recognition errors, late callbacks, transcript, cancellation, lifecycle: 16"
+          ]
+        }
+      },
+      "additionalChecks": {
+        "fullMotion": {
+          "variant": 21,
+          "tabTravelCssPx": 136,
+          "intermediatePositionObserved": true,
+          "crossfadeObserved": true
+        },
+        "reducedMotion": {
+          "variant": 16,
+          "tabTravelCssPx": 111,
+          "intermediatePositionObserved": false,
+          "crossfadeObserved": false
+        },
+        "solidChatBackground": "#fcfcfc",
+        "loadedPersianFont": "IRANYekanXVF",
+        "distinctIdeaIcons": 5,
+        "taskToastAndTargetFocus": "pass",
+        "pendingAndDraftSearch": "pass",
+        "dailyAndWeeklyRolloverWithVirtualClock": "pass"
+      }
+    },
+    "webkit": {
+      "version": "26.5",
+      "layout": {
+        "webgl": false,
+        "byVariant": {
+          "16": 180,
+          "21": 180
+        },
+        "horizontalOverflow": 0,
+        "offscreenControls": 0,
+        "targetsBelow44px": 0,
+        "verticalScrollCases": 114,
+        "axeScans": 0,
+        "axeViolations": null,
+        "auditedScreens": []
+      },
+      "suites": {
+        "layout": {
+          "exit": 0,
+          "seconds": 144.7
+        },
+        "avatar-regression": {
+          "exit": 0,
+          "seconds": 260.9
+        },
+        "profile-route": {
+          "exit": 0,
+          "seconds": 66.8,
+          "observations": [
+            "21 webkit Talk and chat settings, validation, cancel, save, return and draft passed",
+            "16 webkit Talk and chat settings, validation, cancel, save, return and draft passed"
+          ]
+        },
+        "navigation": {
+          "exit": 0,
+          "seconds": 110,
+          "observations": [
+            "V21 workspace journey passed",
+            "V16 workspace journey passed"
+          ]
+        },
+        "scope": {
+          "exit": 0,
+          "seconds": 109.3
+        },
+        "offline": {
+          "exit": 0,
+          "seconds": 144.9,
+          "observations": [
+            "webkit 21 offline login + Talk, second meeting, prep, Persian notes, history and search: 5 turns, 0 web requests",
+            "webkit 16 offline login + Talk, second meeting, prep, Persian notes, history and search: 5 turns, 0 web requests"
+          ]
+        },
+        "conversation": {
+          "exit": 0,
+          "seconds": 88.2,
+          "observations": [
+            "Guided Talk: text fallback context and history 21",
+            "Guided Talk: text fallback context and history 16"
+          ]
+        },
+        "dual": {
+          "exit": 0,
+          "seconds": 38.4,
+          "observations": [
+            "OK: hidden login reset, independent profiles and one shared in-flight notification permission",
+            "OK: shared player, active audio transfer, delayed assistant answer keeps its own thread without reclaiming playback",
+            "OK: cancel with newer draft, per-design drafts, histories, and single preview reset"
+          ]
+        },
+        "races": {
+          "exit": 0,
+          "seconds": 61.2,
+          "observations": [
+            "chat race: 21 concurrent",
+            "chat race: 21 cancellation",
+            "chat race: 21 navigation",
+            "chat race: 16 concurrent",
+            "chat race: 16 cancellation",
+            "chat race: 16 navigation"
+          ]
+        },
+        "studio": {
+          "exit": 0,
+          "seconds": 31,
+          "observations": [
+            "studio 21",
+            "studio 16"
+          ]
+        },
+        "login": {
+          "exit": 0,
+          "seconds": 13.5,
+          "observations": [
+            "Login, gaze and setup 21",
+            "Login, gaze and setup 16"
+          ]
+        },
+        "notifications": {
+          "exit": 0,
+          "seconds": 60.3,
+          "observations": [
+            "notifications denied",
+            "notifications granted",
+            "notifications default",
+            "notifications pending",
+            "notifications unsupported",
+            "notifications error",
+            "notifications skip"
+          ]
+        },
+        "voice-boundary": {
+          "exit": 0,
+          "seconds": 32.6,
+          "observations": [
+            "Recognition errors, late callbacks, transcript, cancellation, lifecycle: 21",
+            "Recognition errors, late callbacks, transcript, cancellation, lifecycle: 16"
+          ]
+        }
+      },
+      "additionalChecks": {
+        "fullMotion": {
+          "variant": 21,
+          "tabTravelCssPx": 136,
+          "intermediatePositionObserved": true,
+          "crossfadeObserved": true
+        },
+        "reducedMotion": {
+          "variant": 16,
+          "tabTravelCssPx": 111,
+          "intermediatePositionObserved": false,
+          "crossfadeObserved": false
+        },
+        "solidChatBackground": "#fcfcfc",
+        "loadedPersianFont": "IRANYekanXVF",
+        "distinctIdeaIcons": 5,
+        "taskToastAndTargetFocus": "pass",
+        "pendingAndDraftSearch": "pass",
+        "dailyAndWeeklyRolloverWithVirtualClock": "pass"
+      }
+    }
+  },
+  "media": {
+    "Ava-Duo.mp4": {
+      "bytes": 29115373,
+      "sha256": "c695655a1ae310825dc8a922b69386ec4aca13f90612a1c9ec9da27f335e4c7a"
+    },
+    "Ava-Styles.gif": {
+      "bytes": 4538445,
+      "sha256": "c38ff811df3519ea1faeb4eb336d377c6ed2bf6512e6185df9c8a2bfd9fa6e9a"
+    },
+    "Ava-Chat.gif": {
+      "bytes": 1629243,
+      "sha256": "34a0a160743010dfc2c3be4fe120e22757ad852c85d4db0a5a7d89e6205252f7"
+    }
+  }
+}

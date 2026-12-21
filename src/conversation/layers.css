@@ -1,0 +1,122 @@
+.layer,.shade{position:absolute;inset:0}
+.layer{z-index:8;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate}
+.shade{background:#14141933;z-index:-1}
+.layer-panel{
+  position:relative;display:flex;flex-direction:column;
+  background:var(--surface);min-height:0;max-height:calc(100% - var(--pad-top) - 16px);
+}
+.full-layer .layer-panel{height:100%;max-height:100%;padding-top:var(--pad-top)}
+.sheet-layer .layer-panel{
+  border-radius:33px 33px 0 0;padding-top:16px;box-shadow:0 -10px 40px #1e20270d;
+}
+.sheet-layer .layer-panel:before{
+  content:"";width:35px;height:4px;position:absolute;left:calc(50% - 17.5px);top:8px;
+  background:#d2d2d6;border-radius:4px;
+}
+.layer-bar{
+  min-height:49px;flex:none;display:grid;grid-template-columns:64px minmax(0,1fr) 64px;
+  align-items:center;justify-items:center;gap:4px;padding-inline:var(--gutter);
+}
+.layer-bar .close-layer{justify-self:start}
+.layer-bar h2{font-size:17px;font-weight:675;outline:none}
+.layer-scroll{
+  padding:12px var(--gutter) var(--pad-bottom);min-height:0;overflow:auto;overscroll-behavior:contain;
+  scrollbar-width:none;scroll-padding-bottom:16px;
+}
+.profile-save{
+  border-radius:29px;height:44px;min-width:64px;font-size:15px;
+  color:var(--blue);font-weight:655;background:white;box-shadow:var(--elevated);
+}
+.agent-settings .layer-scroll{padding-top:2px}
+.agent-settings form{max-width:480px;margin:auto}
+.profile-model{width:100%;position:relative;height:clamp(115px,18.3cqh,172px);margin:0 auto 6px}
+.agent-settings h3{margin:18px 12px 6px;font-size:13px;font-weight:540;color:var(--sub)}
+.pref-group{
+  display:flex;flex-direction:column;background:var(--group);border-radius:19px;
+  padding-inline:15px;min-width:0;
+}
+.pref-group+.pref-group{margin-top:12px}
+.pref-group>*+*,.routine-item+.routine-item,.response-options button+button{border-top:1px solid var(--hairline)}
+.profile-fields input{
+  min-height:49px;width:100%;border-radius:0;text-align:center;font-size:16px;
+  font-weight:475;color:var(--sub);padding-inline:7px;
+}
+.profile-fields input:first-child{font-size:19px;min-height:53px;color:var(--ink);font-weight:705}
+.profile-fields input:focus,.add-routine input:focus{box-shadow:inset 0 -2px var(--ring)}
+.profile-fields .issue{padding-block:3px 8px;text-align:center}
+.profile-palette{margin:0 -9px;padding-block:6px}
+.profile-palette .choices{margin-inline:0}
+.profile-palette .choices.color{padding-block:2px 6px}
+.profile-palette .choices.color .swatch{width:27px;height:27px}
+.profile-palette .choices.color [aria-pressed=true] .swatch{outline:2px solid #25252b;outline-offset:3px}
+.profile-palette .choices.color .swatch svg{display:none}
+.duo .profile-palette .choices.shape{
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;
+  border-top:1px solid var(--hairline);padding-top:6px;
+}
+.duo .profile-palette .choices.shape button{
+  display:flex;align-items:center;justify-content:center;min-height:47px;height:47px;
+  padding:0;background:transparent;border-radius:50%;box-shadow:none;
+}
+.profile-palette .shape .trait-caption{display:none}
+.profile-palette .shape .trait-sample{width:40px;height:40px;border-radius:100%}
+.profile-palette .shape .trait-sample .render-poster{scale:1.13;translate:0}
+.profile-palette .shape [aria-pressed=true] .trait-sample{background:white;box-shadow:inset 0 0 0 1.8px #2c2c32}
+.pref-link,.setting-switch{
+  display:flex;align-items:center;gap:10px;justify-content:flex-start;min-height:51px;
+  font-size:15px;font-weight:520;width:100%;text-align:start;
+}
+.pref-link span{flex:1}
+.pref-link.reset-look{color:var(--blue);font-weight:515;font-size:14px}
+.pref-link:focus-visible,.setting-switch:focus-visible{outline-offset:0;border-radius:9px}
+.extra-traits{padding:9px 0 14px}
+.extra-traits .trait-tabs{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px;background:#e6e6e9}
+.extra-traits .choices:not(.color) button{background:white;min-width:0}
+.setting-switch{justify-content:space-between}
+.setting-switch i{position:relative;width:49px;height:29px;border-radius:25px;background:#b8b8bf;transition:background .22s}
+.setting-switch i:before{
+  content:"";background:white;box-shadow:0 1px 3px #0001,0 2px 6px #0002;
+  position:absolute;right:2px;top:2px;width:25px;height:25px;border-radius:50%;
+  transition:transform .26s cubic-bezier(.27,.75,.22,1.21);
+}
+.setting-switch[aria-checked=true] i{background:#22b967}
+.setting-switch[aria-checked=true] i:before{transform:translateX(-20px)}
+.alert-pref{flex-direction:row;align-items:center;gap:10px}
+.alert-pref .setting-switch{border-top:0}
+.routine-options{padding-block:7px}
+.routine-item,.add-routine{display:flex;align-items:center;gap:9px;font-size:14px;min-height:51px}
+.routine-item bdi{flex:1;min-width:0;overflow-wrap:anywhere}
+.routine-item small{color:var(--sub)}
+.add-routine select{max-width:35%;font-size:13px}
+.add-routine input{flex:1;min-height:46px;font-size:16px}
+.routine-item button,.add-routine button{flex:none}
+.add-routine button,.routine-item button{width:44px;height:44px;display:grid;place-items:center;color:var(--blue);border-radius:50%}
+.routine-item button{color:var(--sub)}
+.conversation .preference-hint,.conversation .routine-options p{
+  margin:7px 8px 10px;text-wrap:pretty;font-size:12px;line-height:1.8;color:var(--sub);
+}
+.quick-actions .layer-scroll>button{
+  display:flex;align-items:center;gap:13px;width:100%;min-height:54px;padding-inline:10px;
+  font-weight:540;border-radius:14px;
+}
+.quick-actions .layer-scroll svg{width:21px;height:21px;stroke-width:1.8}
+.search-layer{height:88%}
+.search-layer .list-section{margin-top:0}
+@media(hover:hover){
+  .profile-save:hover,.quick-actions .layer-scroll>button:hover{background:#efeff2}
+  .pref-link:hover,.setting-switch:hover{color:var(--blue)}
+}
+@container phone (max-width:352px){
+  .pref-group{padding-inline:12px}
+  .profile-palette{margin-inline:-11px}
+  .profile-palette .choices.color .swatch{width:25px;height:25px}
+  .agent-settings h3{margin-top:14px}
+  .layer-bar h2{font-size:15px}
+  .layer-bar{grid-template-columns:58px minmax(0,1fr) 58px}
+  .profile-save{min-width:58px}
+}
+@container phone (max-height:495px){
+  .full-layer .layer-panel{padding-top:env(safe-area-inset-top)}
+  .layer-scroll{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  .profile-model{height:95px}
+}

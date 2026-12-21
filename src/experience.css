@@ -1,0 +1,83 @@
+.phone{--accent:#235dfb;--soft:color-mix(in srgb,var(--ink) 7%,transparent)}
+.phone.dark{--accent:#84c6ff;--card:#1b2339}
+.phone .art-trigger>.brand{position:absolute;left:50%;transform:translateX(-50%);font-size:32px;pointer-events:none}
+.agents-open,.back,.tweak,.pal-edit,.studio-bar button,.cancel-pal,.switcher button{
+  display:flex;align-items:center;justify-content:center;min-height:48px;min-width:48px;gap:7px;border-radius:99px
+}
+.agents-open{font-size:12px;font-weight:600;margin-right:-6px;gap:4px;position:relative;padding:0 6px}
+.agents-open>.portrait{width:38px;height:38px;flex:none}
+.agents-open svg{position:absolute;bottom:3px;right:2px;background:var(--ink);color:white;width:17px;height:17px;border-radius:100%;padding:3px}
+.dark .agents-open svg{color:#171729}
+.portrait{display:inline-block;width:100%;aspect-ratio:1;position:relative;border-radius:100%;pointer-events:none;flex:none}
+.portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none}
+.back{margin-right:-9px}
+.small-agent{margin-inline-start:auto;margin-inline-end:12px}
+.scene,.intro,.step{display:flex;flex-direction:column;align-items:center;flex:1 0 auto;width:100%;min-width:0}
+.scene{animation:appear .32s cubic-bezier(.22,.7,.2,1) both}
+.block,.step{width:min(calc(100% - var(--edge)*2),420px);margin-inline:auto}
+.block,.method-form,.verified,.verification{position:relative;flex:none}
+.phone .beam .action{background:#090a0f;color:white;box-shadow:inset 0 0 0 1px #ffffff36,inset 0 2px 8px #ffffff10}
+.phone .beam{background:#090a0f;box-shadow:0 4px 12px #0d10301a}
+.phone .beam .action:active{transform:scale(.988)}
+.phone .beam:has(:focus-visible){outline:3px solid var(--ring);outline-offset:4px}
+.methods{display:flex;align-items:center;justify-content:center;gap:clamp(5px,3cqw,15px);margin-top:clamp(7px,1.8cqh,17px)}
+.methods .alternative{margin:0;gap:7px;min-height:48px;padding-inline:8px;font-size:clamp(12.5px,3.45cqw,14px)}
+.methods:has(.face-open):after{content:"";height:15px;width:1px;background:currentColor;opacity:.18;order:1}
+.methods .work-open,.methods .mobile-open{order:2}
+.face-open .face-glyph{width:21px;height:21px;stroke-width:5}
+.round-method{border-radius:50%;width:var(--key-height);height:var(--key-height);background:var(--soft);flex:none;border:1px solid #ffffff40}
+.round-method .face-glyph{width:26px;height:26px}
+.paired{display:flex;gap:12px;align-items:center}
+.identity{gap:12px}
+.identity label{font-size:14px;line-height:1.65;text-align:right;font-weight:575;margin:0 4px -5px}
+.identity .field{border-radius:18px;border:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+.identity .field:focus-within{border-color:var(--ring)}
+.identity .field.invalid{border-color:var(--error)}
+.identity .field input{font-variant-numeric:tabular-nums;text-align:left}
+.identity .field input::placeholder{font-size:15px;letter-spacing:.2px}
+.identity .field.tel input::placeholder{letter-spacing:1px}
+.identity .field.email input{letter-spacing:0}
+.identity .request-code{margin-top:0}
+.identity .beam,.identity>.action{margin-top:4px}
+.identity .issue{margin-block:-3px}
+.tide{position:absolute;left:0;right:0;bottom:0;height:24cqh;overflow:hidden;pointer-events:none;z-index:-1}
+.tide .stage:not([data-render="ready"]){background:radial-gradient(ellipse 87% 75% at 25% 100%,#2357ff 16%,#688eff 45%,#9be6ff9c 80%,transparent);
+  opacity:1;animation:drift 6s ease-in-out infinite alternate}
+.crew{position:relative;width:min(97%,436px);height:min(28cqh,67cqw);min-height:98px;flex:none}
+.crew .still-art{object-fit:contain}
+.phone:not([data-view=start]) .tide{height:22cqh}
+.phone[data-view=done] .tide{height:32cqh}
+.dark:not([data-view=start]) .tide{opacity:.85;mask-image:linear-gradient(transparent 12%,black)}
+.phone:not([data-view=start]) .step{justify-content:center;padding-block:12px max(12cqh,14px);gap:clamp(14px,4cqh,40px)}
+.method-form,.verification,.verified{width:100%}
+.method-form{text-align:right}
+.method-form .identity{margin-top:16px}
+.step .crew{width:min(108%,450px);height:min(26cqh,65cqw)}
+.step .verified .success-icon{height:54px;width:54px;background:#117f5d;color:white;margin-bottom:14px;animation:pop .55s ease-out both}
+.step .verified p{margin-top:3px}
+.phone .reset,.phone .edit-value{color:var(--accent);font-weight:610;min-height:48px}
+.phone .verification h1{font-size:clamp(22px,6.3cqw,28px)}
+.phone .code-lane{margin-block:22px 18px}
+.phone .otp[data-phase=no] .otp-digit{color:var(--error)}
+.phone .otp-field:focus{outline:none}
+.phone .otp-row:focus-within{outline:2px solid var(--ring);outline-offset:5px;border-radius:15px}
+.signal{display:flex;align-items:center;justify-content:space-between;gap:2px;pointer-events:none}
+.signal i{flex:1;border-radius:30px;background:currentColor;animation:voice 2s ease-in-out infinite;min-height:3px}
+.step .signal{width:98%;height:clamp(80px,19cqh,180px);color:var(--accent)}
+.phone:has([data-status=check]) .signal{filter:brightness(1.35) saturate(1.25)}
+.phone:has([data-status=ok]) .signal{color:#27c692}
+.phone[data-panel=agents] .phone-chrome{color:#1c1b26}
+.phone[data-panel=face] .phone-chrome{color:#1c1b26}
+.phone-chrome{z-index:12}
+.overlay{position:absolute;z-index:9;inset:0;overflow:auto;scrollbar-width:none;overscroll-behavior:contain;
+  background:white;outline:none;color:#191921;--ink:#191921;--muted:#545464;--error:#a72437;--ring:#174ddb;
+  color-scheme:light;--cta:#15151a;--on-cta:white;--key-height:clamp(48px,6.6cqh,57px)}
+@media (hover:hover){
+  .agents-open:hover,.switcher button:hover,.studio-bar button:hover,.tweak:hover,.round-method:hover,.back:hover{background-color:var(--soft)}
+  .methods button:hover,.edit-value:hover,.reset:hover{text-decoration:underline;text-underline-offset:4px}
+  .phone .beam:hover .action{background-color:#1c1e27}
+}
+@keyframes pop{0%{scale:.6;opacity:0}70%{scale:1.1}100%{scale:1;opacity:1}}
+@keyframes voice{0%,100%{transform:scaleY(.62)}21%{transform:scaleY(.98)}44%{transform:scaleY(.45)}66%{transform:scaleY(1.09)}85%{transform:scaleY(.78)}}
+@keyframes appear{from{opacity:.12}to{opacity:1}}
+@keyframes drift{from{transform:scale(1.12) translateX(-3%)}to{transform:scale(1.19) translateX(5%)}}

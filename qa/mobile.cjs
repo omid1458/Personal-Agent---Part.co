@@ -1,0 +1,26 @@
+const { chromium, webkit } = require('playwright')
+const navigation = require('./navigation.cjs')
+const scope = require('./scope.cjs')
+
+async function main() {
+  const engine = process.argv[2] || 'chrome'
+  if (!['chrome', 'chromium', 'webkit'].includes(engine)) {
+    throw new Error('Choose chrome, chromium or webkit')
+  }
+  const browser = engine === 'webkit'
+    ? await webkit.launch()
+    : await chromium.launch({ channel: engine === 'chrome' ? 'chrome' : undefined })
+  try {
+    console.log(engine, browser.version())
+    await navigation(browser)
+    await scope(browser)
+    console.log('V16 and V21 passed navigation and independent agent settings')
+  } finally {
+    await browser.close()
+  }
+}
+
+main().catch(error => {
+  console.error(error)
+  process.exitCode = 1
+})

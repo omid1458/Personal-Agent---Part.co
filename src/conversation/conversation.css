@@ -1,0 +1,118 @@
+.conversation{
+  position:absolute;inset:0;isolation:isolate;text-align:start;
+  --gutter:clamp(16px,5.2cqw,25px);
+  --lower:calc(11px + env(safe-area-inset-bottom));
+  --fog:0 6px 26px #19191d0a,0 1px 5px #17172a05,inset 0 0 0 1px #17172405;
+  --elevated:0 6px 25px #25252b0d,0 1px 5px #14141e06,inset 0 0 0 1px #17171b04;
+  --surface:#fcfcfc;--group:#f1f1f2;--ink:#131315;--sub:#626268;
+  --hairline:#16161d13;--blue:#065fc4;
+  color:var(--ink);background:var(--surface);
+}
+.conversation-content{
+  display:flex;flex-direction:column;height:100%;padding:var(--pad-top) 0 var(--pad-bottom);
+}
+.conversation-pane{display:flex;flex:1;min-height:0;position:relative;flex-direction:column}
+.conversation .art-trigger{margin-inline:var(--gutter);gap:10px;justify-content:flex-start}
+.conversation .art-trigger .more{margin-inline-start:auto}
+.conversation .art-trigger h1{min-width:0;font-size:16px;letter-spacing:0;outline:none}
+.conversation .round,.replay-answer,.reply-tools button,.chat-search button,.conversation .unsave,.remove-task{
+  width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:50%;
+}
+.conversation .round,.conversation .art-trigger .more::before,.open-profile{
+  background:#fff;box-shadow:var(--elevated);border:0;
+}
+.conversation .art-trigger .more::before{width:44px;height:44px}
+.conversation .more{width:44px;height:44px;margin-inline-end:0}
+.open-profile{
+  display:flex;align-items:center;text-align:start;justify-content:center;min-height:44px;
+  max-width:100%;padding:0;padding-inline:5px 15px;
+  border-radius:28px;gap:6px;font-size:16px;font-weight:650;
+}
+.open-profile bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.header-portrait{display:block;width:35px;height:35px;position:relative;flex:none}
+.header-portrait .render-poster{inset:-15%}
+.conversation:not([data-mode=history]) .header-portrait::after{
+  content:"";position:absolute;bottom:0;inset-inline-end:0;background:#28b66e;border-radius:100%;
+  width:8px;height:8px;border:2px solid #fff;
+}
+.conversation[data-mode=history] .art-trigger{min-height:100px;align-items:flex-start;padding-top:4px}
+.conversation[data-mode=history] .open-profile{
+  position:absolute;top:0;left:50%;translate:-50% 0;max-width:55%;
+  flex-direction:column;gap:0;box-shadow:none;background:transparent;padding:0 3px 4px;
+}
+.conversation[data-mode=history] .header-portrait{width:84px;height:74px}
+.conversation[data-mode=history] .open-profile bdi{
+  padding:4px 14px;min-width:48px;min-height:29px;position:relative;margin-top:-8px;
+  background:white;box-shadow:var(--elevated);border-radius:24px;
+  font-size:13px;font-weight:670;text-align:center;line-height:1.55;
+}
+.conversation .show-detail{display:flex;align-items:center;font-size:13px;gap:5px;min-height:44px;color:var(--blue)}
+.show-detail[aria-expanded=true] svg{rotate:-90deg}
+.talk-view{text-align:center}
+.conversation .voice-error{
+  flex:none;background:#fff2e6;color:#7a3c14;padding:8px 14px;border-radius:16px;
+  margin:4px auto 8px;line-height:1.75;font-size:13px;max-width:90%;
+}
+.answer{text-align:right;width:100%;min-width:0}
+.conversation .answer-text{
+  color:var(--ink);font-size:clamp(14px,3.96cqw,17px);line-height:1.92;
+  font-weight:530;text-wrap:pretty;overflow-wrap:anywhere;
+}
+.answer-card{
+  margin:11px 0 4px;display:flex;flex-direction:column;border-radius:22px;
+  background:#fffe;box-shadow:var(--fog);padding:4px 13px;isolation:isolate;
+}
+.answer-row{
+  flex:1;display:flex;min-height:51px;align-items:center;text-align:right;gap:10px;padding:8px 0;
+  border-radius:4px;line-height:1.75;
+}
+.answer-row+.answer-row{border-top:1px solid var(--hairline)}
+.row-symbol{
+  width:34px;height:34px;flex:none;display:grid;place-items:center;
+  background:var(--paper);border-radius:12px;color:#2d2c36;
+}
+.answer-row:nth-child(2) .row-symbol{background:#efeaff}
+.answer-row:nth-child(3) .row-symbol{background:#ffecdb}
+.row-value{display:flex;flex-direction:column;gap:1px;min-width:0;overflow-wrap:anywhere}
+.row-value strong{font-size:14px;font-weight:665}
+.row-value small,.answer-source{font-size:12px;color:#595863;line-height:1.7}
+.answer-detail{margin-inline-start:auto;color:#777680}
+.answer-source{display:block;padding:4px 3px 1px}
+.continue-question{
+  display:flex;align-items:center;gap:6px;min-height:44px;margin-top:6px;font-size:13px;
+  color:#1959a5;font-weight:635;text-align:right;border-radius:20px;
+}
+.continue-question:hover{text-decoration:underline;text-underline-offset:3px}
+.voice-disclosure{font-size:11.5px;line-height:1.7;color:#61606a;text-align:center;text-wrap:balance}
+@media(hover:hover){
+  .open-history:hover,.open-profile:hover,.replay-answer:hover,.play-reply:hover,.chat-search button:hover,.conversation .round:hover,.reply-tools button:hover{background:#f3f3f7}
+  .answer-row:is(button):hover .row-value strong{color:var(--accent)}
+  .answer-row:is(button):hover .answer-detail{translate:-2px}
+}
+@media(max-width:739px),(max-height:539px) and (pointer:coarse){
+  .conversation-content{padding-bottom:var(--lower)}
+}
+@container phone (max-height:675px){
+  .conversation .answer-text{font-size:14px;line-height:1.7}
+  .conversation .art-trigger{min-height:44px}
+  .answer-card{margin-top:7px;padding-block:3px}
+  .answer-row{min-height:46px;padding-block:6px}
+  .row-value strong{font-size:13px}
+  .answer-source,.row-value small{font-size:11.5px}
+  .continue-question{margin-top:0}
+}
+@container phone (max-height:490px){
+  .conversation-content{padding-block:env(safe-area-inset-top) max(6px,env(safe-area-inset-bottom))}
+  .conversation .art-trigger{min-height:44px}
+}
+@container phone (max-height:675px){
+  .conversation[data-mode=history] .art-trigger{min-height:76px}
+  .conversation[data-mode=history] .header-portrait{width:66px;height:57px}
+  .conversation[data-mode=history] .open-profile bdi{font-size:12px;padding:3px 12px;min-height:24px}
+}
+@container phone (max-height:495px){
+  .conversation[data-mode=history] .art-trigger{min-height:50px}
+  .conversation[data-mode=history] .open-profile{flex-direction:row;gap:3px}
+  .conversation[data-mode=history] .header-portrait{width:54px;height:48px}
+  .conversation[data-mode=history] .open-profile bdi{margin:0}
+}

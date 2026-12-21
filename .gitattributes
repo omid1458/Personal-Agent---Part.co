@@ -1,0 +1,11 @@
+* text=auto eol=lf
+
+# Keep embedded fonts, shaders and media in the standalone build byte-for-byte.
+outputs/*.html -text -diff linguist-generated=true
+*.gif binary
+*.mp4 binary
+*.mp3 binary
+*.webp binary
+*.png binary
+*.glb binary
+*.woff2 binary

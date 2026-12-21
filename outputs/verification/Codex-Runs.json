@@ -1,0 +1,217 @@
+{
+  "source": "Codex CLI run events. Thread identifiers are shortened SHA-256 digests. Completion describes a worker turn, not a test result.",
+  "initialDevelopment": [
+    {
+      "id": "01-character",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "brainstorming",
+      "elapsedSeconds": 97.8,
+      "threadFingerprint": "f24e04900047f104",
+      "completed": true,
+      "intermediateErrors": 0
+    },
+    {
+      "id": "02-journey",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "brainstorming",
+      "elapsedSeconds": 142.8,
+      "threadFingerprint": "c1ee11d4f516d293",
+      "completed": true,
+      "intermediateErrors": 0
+    },
+    {
+      "id": "03-builder",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "brainstorming",
+      "elapsedSeconds": 91.6,
+      "threadFingerprint": "1d5e050a9e34056e",
+      "completed": true,
+      "intermediateErrors": 0
+    },
+    {
+      "id": "04-voice-review",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "brainstorming",
+      "elapsedSeconds": 81.2,
+      "threadFingerprint": "aac0c92705af1e08",
+      "completed": true,
+      "intermediateErrors": 0
+    },
+    {
+      "id": "05-game",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "systematic-debugging",
+      "elapsedSeconds": 88.7,
+      "threadFingerprint": "83c169b61db06fb1",
+      "completed": true,
+      "intermediateErrors": 0
+    },
+    {
+      "id": "06-state",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "test-driven-development",
+      "elapsedSeconds": 85.1,
+      "threadFingerprint": "4a6288106bcb70be",
+      "completed": true,
+      "intermediateErrors": 0
+    },
+    {
+      "id": "07-studio",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "requesting-code-review",
+      "elapsedSeconds": 134.0,
+      "threadFingerprint": "687025740ce572e6",
+      "completed": true,
+      "intermediateErrors": 0
+    },
+    {
+      "id": "08-permissions",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "requesting-code-review",
+      "elapsedSeconds": 108.9,
+      "threadFingerprint": "8edc0230975e67a7",
+      "completed": true,
+      "intermediateErrors": 0
+    },
+    {
+      "id": "09-voice-cases",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "test-driven-development",
+      "elapsedSeconds": 109.0,
+      "threadFingerprint": "41cb337497433011",
+      "completed": true,
+      "intermediateErrors": 0
+    },
+    {
+      "id": "10-chat-races",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "systematic-debugging",
+      "elapsedSeconds": 454.8,
+      "threadFingerprint": "69e4ce8381891d59",
+      "completed": true,
+      "intermediateErrors": 3
+    },
+    {
+      "id": "11-login-QC",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "verification-before-completion",
+      "elapsedSeconds": 199.7,
+      "threadFingerprint": "d7378f3bd5dda310",
+      "completed": true,
+      "intermediateErrors": 0
+    },
+    {
+      "id": "12-persian-agent",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "systematic-debugging",
+      "elapsedSeconds": 324.5,
+      "threadFingerprint": "7da66aa0cec244aa",
+      "completed": true,
+      "intermediateErrors": 0
+    },
+    {
+      "id": "13-thread-QC",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "verification-before-completion",
+      "elapsedSeconds": 65.4,
+      "threadFingerprint": "cd61f273e8814496",
+      "completed": true,
+      "intermediateErrors": 0
+    }
+  ],
+  "chatAndNavigation": [
+    {
+      "id": "14-thread-settings",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "systematic-debugging",
+      "elapsedSeconds": 95.9,
+      "threadFingerprint": "a04c257f9f3a727a",
+      "completed": true,
+      "intermediateErrors": 0
+    },
+    {
+      "id": "15-avatar-scope",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "systematic-debugging",
+      "elapsedSeconds": 95.1,
+      "threadFingerprint": "5cbbd61f243f9e50",
+      "completed": true,
+      "intermediateErrors": 0
+    },
+    {
+      "id": "16-miniatures",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "executing-plans",
+      "elapsedSeconds": 553.6,
+      "threadFingerprint": "e0da39fbad1bd4d2",
+      "completed": true,
+      "intermediateErrors": 0
+    },
+    {
+      "id": "17-portrait-regression",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "test-driven-development",
+      "elapsedSeconds": 488.7,
+      "threadFingerprint": "88268011d94cfe1e",
+      "completed": true,
+      "intermediateErrors": 0
+    },
+    {
+      "id": "18-profile-scope",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "verification-before-completion",
+      "elapsedSeconds": 92.9,
+      "threadFingerprint": "d124108da8a8ea23",
+      "completed": true,
+      "intermediateErrors": 0
+    },
+    {
+      "id": "19-nav-qc",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "verification-before-completion",
+      "elapsedSeconds": 76.7,
+      "threadFingerprint": "20d2e29b99a01a58",
+      "completed": true,
+      "intermediateErrors": 0
+    },
+    {
+      "id": "20-navigation-integration",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "test-driven-development",
+      "elapsedSeconds": 176.8,
+      "threadFingerprint": "188a8fba0f4ef667",
+      "completed": true,
+      "intermediateErrors": 0
+    },
+    {
+      "id": "21-agent-persistence",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "test-driven-development",
+      "elapsedSeconds": 288.5,
+      "threadFingerprint": "73373247a514da64",
+      "completed": true,
+      "intermediateErrors": 0
+    }
+  ]
+}
