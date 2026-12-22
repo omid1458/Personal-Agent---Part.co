@@ -39,7 +39,7 @@
 .hub-nav{
   --inset:5px;
   position:absolute;bottom:2px;inset-inline:var(--gutter);height:60px;padding:var(--inset);
-  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;z-index:1;
+  display:grid;grid-template-columns:repeat(var(--tabs),minmax(0,1fr));align-items:center;z-index:1;
   isolation:isolate;border-radius:38px;overflow:visible;background:#ffffffed;
   box-shadow:0 8px 36px #16161f12,0 1px 6px #15151c05,0 0 0 .5px #1f1f2305,inset 0 1px #fff;
   -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
@@ -53,7 +53,7 @@
 .hub-nav .unread-dot{position:absolute;top:-2px;right:-4px;box-shadow:0 0 0 2px white}
 .nav-indicator{
   position:absolute;inset-block:var(--inset);right:var(--inset);
-  width:calc((100% - 2 * var(--inset)) / 5);border-radius:38px;
+  width:calc((100% - 2 * var(--inset)) / var(--tabs));border-radius:38px;
   z-index:-1;background:#ededee;pointer-events:none;
 }
 .chat-search{
@@ -122,6 +122,7 @@
   display:flex;gap:12px;flex:1;min-width:0;align-items:flex-start;text-align:start;
   padding:14px 1px;min-height:50px;
 }
+.task-check>span:last-child{grid-template-columns:minmax(0,1fr);word-break:break-word}
 .task-check:focus-visible,.locate-message:focus-visible{
   outline:2px solid var(--ring);outline-offset:1px;border-radius:14px;
 }
@@ -138,6 +139,8 @@
   content:"";width:7px;height:7px;margin:0 1px;border-radius:50%;background:#35895b;box-shadow:0 0 0 5px #d8f3e7;
 }
 .task-list [data-group=recurring] .list-section::before{background:#447bea;box-shadow:0 0 0 5px #deecff}
+.task-list [data-group=overdue] .list-section::before{background:#c5304e;box-shadow:0 0 0 5px #ffe3e9}
+.task-list [data-group=overdue] .task-schedule{color:#ae2141;font-weight:600}
 .task-list [data-group=done] .list-section::before{background:#858589;box-shadow:0 0 0 5px #e8e8ec}
 .task-line{scroll-margin-block:8px}
 .task-line[data-located=true]{border-radius:16px;background:#eaf2fc;box-shadow:0 0 0 7px #eaf2fc}
@@ -146,20 +149,15 @@
 .confirm-remove button{min-width:44px;min-height:44px;font-weight:640}
 .confirm-remove button:first-of-type{color:#bc213a}
 .add-task{padding-inline:1px;margin-block:12px 0;justify-content:flex-start;border-radius:8px}
-.new-task-form{display:grid;gap:12px}
 .task-toast{
   position:absolute;z-index:2;top:calc(var(--pad-top) + 58px);left:50%;translate:-50% 0;
   background:#202024;color:white;border-radius:25px;box-shadow:var(--elevated);
   display:flex;align-items:center;gap:14px;white-space:nowrap;font-size:14px;padding:1px 17px;
 }
 .task-toast button{min-height:44px;font-weight:630;color:#c4e4ff}
-.new-task-form input,.task-assignee{padding:12px 15px;min-height:51px;border-radius:17px;background:var(--group);font-size:16px}
-.new-task-form input:focus{outline:2px solid var(--ring)}
-.task-assignee{display:flex;align-items:center;justify-content:space-between;font-size:14px;padding-block:4px}
-.task-assignee select,.add-routine select{
+.add-routine select{
   color:var(--blue);font:inherit;background:transparent;border:none;max-width:62%;min-height:44px;
 }
-.new-task-form .filters-row{margin:0 0 8px}
 .task-save{
   display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;border-radius:32px;
   font-size:16px;font-weight:625;background:#111114;color:white;

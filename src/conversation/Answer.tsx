@@ -1,15 +1,16 @@
-import {useState} from 'react'
+import {useState,type ReactNode} from 'react'
 import {CalendarDays,ChartNoAxesColumn,ChevronLeft,ClipboardCheck,Clock3,NotebookPen, Sparkles} from 'lucide-react'
 import type {Reply} from './assistant'
 import type {AgentOptions} from './workspace'
 
 const icons={
+  calendar:CalendarDays,
   appointment:CalendarDays,meetings:CalendarDays,details:CalendarDays,progress:ClipboardCheck,report:ChartNoAxesColumn,
   note:NotebookPen,notes:NotebookPen,reminder:Clock3,prep:ClipboardCheck,help:Sparkles,hello:Sparkles
 }
-type AnswerProps={reply:Reply,ask:(question:string)=>void,next?:boolean,behavior:AgentOptions,busy?:boolean}
+type AnswerProps={reply:Reply,ask:(question:string)=>void,next?:boolean,behavior:AgentOptions,busy?:boolean,children?:ReactNode}
 
-export function Answer({reply,ask,next=true,behavior,busy}:AnswerProps){
+export function Answer({reply,ask,next=true,behavior,busy,children}:AnswerProps){
   const [expanded,show]=useState(false)
   const Icon=icons[reply.kind]
   const summarized=behavior.brief&&!!reply.rows?.length
@@ -32,6 +33,7 @@ export function Answer({reply,ask,next=true,behavior,busy}:AnswerProps){
       })}
     </div>:null}
     {reply.source&&<span className="answer-source">{reply.source}</span>}
+    {children}
     {next&&behavior.followUp&&reply.next&&<button type="button" className="continue-question" onClick={()=>ask(reply.next!)}>
       <span>{reply.next}</span><ChevronLeft size={16} aria-hidden="true"/>
     </button>}

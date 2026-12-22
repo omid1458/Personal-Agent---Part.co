@@ -6,7 +6,7 @@ import sharp from 'sharp'
 const classic=process.argv.includes('--four')
 const filename=classic?'Ava-Four.html':'Ava-Duo.html'
 const destination=resolve('outputs',filename)
-const title=classic?'آوا · ورود و انتخاب دستیار':'آوا · دستیار صوتی و گفت‌وگو'
+const title=classic?'آوا · ورود و انتخاب دستیار':'آوا · تقویم، گفت‌وگو و دستیار صوتی'
 const images={
   name:'inline-encoded-art',
   setup(builder){

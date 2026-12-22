@@ -28,7 +28,8 @@ export function AgentSettings({agent,work,close,still}:Props){
   const routineInput=useRef<HTMLInputElement>(null)
   const [model,edit]=useState(work.agents[agent].profile)
   const [behavior,setBehavior]=useState(work.options(agent))
-  const [routines,setRoutines]=useState(()=>work.tasks.filter(row=>row.agent===agent&&row.repeat!=='once'))
+  const [routines,setRoutines]=useState(()=>work.planner.items.filter(row=>
+    row.agent===agent&&row.kind!=='event'&&row.repeat!=='once'))
   const [routine,setRoutine]=useState('')
   const [frequency,setFrequency]=useState<'daily'|'weekly'>('daily')
   const counter=useRef(0)
@@ -47,11 +48,11 @@ export function AgentSettings({agent,work,close,still}:Props){
       return
     }
     work.editAgent(agent,{...model,name:cleanName,role:displayName(model.role)})
-    work.saveSettings(agent,behavior,displayName(routine)?[...routines,newRoutine()]:routines)
+    work.saveSettings(agent,behavior,displayName(routine)?[...routines,newRoutine()]:routines,cleanName)
     close()
   }
   function newRoutine():Task{
-    return {agent,id:--counter.current,done:false,title:displayName(routine),repeat:frequency}
+    return {agent,id:--counter.current,date:work.planner.day,done:false,title:displayName(routine),repeat:frequency}
   }
   function addRoutine(){
     if(!displayName(routine))return

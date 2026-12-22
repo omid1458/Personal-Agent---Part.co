@@ -106,8 +106,8 @@ export function useVoice(enabled:boolean){
     setActivity('speaking')
     channel.cancel=play(reply.clip,{
       done:()=>{if(owns(channel))cancel()},
-      fail:()=>{if(owns(channel))fail(playError)}
-    })
+      fail:()=>{if(owns(channel))fail(reply.spoken?'صدای فارسی دستگاه در دسترس نیست. پاسخ را می‌توانی بخوانی.':playError)}
+    },reply.spoken)
   }
   function toggleMute(){
     quiet.current=!quiet.current

@@ -11,6 +11,7 @@ import {prompts} from './assistant'
 import {textDirection} from '../duo/direction'
 import {status} from './Talk'
 import {Answer} from './Answer'
+import {PlanButton,type PlanLinks} from '../calendar/PlanButton'
 import type {ConversationState} from './useConversation'
 import {time,type AgentOptions} from './workspace'
 
@@ -22,6 +23,7 @@ const suggestions=[
 ] as const
 
 type ChatProps={
+  calendar:PlanLinks
   chat:ConversationState
   pal:Pal
   still:boolean
@@ -156,7 +158,9 @@ export function Chat(props:ChatProps){
           </div>
           <motion.div className="response" initial={latest&&!still?{opacity:0,y:9}:false} animate={{opacity:1,y:0}}>
             <span className="message-avatar"><Poster look={pal}/></span>
-            <Answer reply={answer} ask={send} next={latest} behavior={behavior} busy={!!busy}/>
+            <Answer reply={answer} ask={send} next={latest} behavior={behavior} busy={!!busy}>
+              <PlanButton links={props.calendar} turn={thread.turns[i]} index={i}/>
+            </Answer>
             <div className="reply-tools">
               <button type="button" className="save-reply" aria-label="ذخیره در کتابخانه"
                 aria-pressed={!!savedAt} onClick={()=>chat.bookmark(thread.id,i)}>

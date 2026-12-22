@@ -8,6 +8,7 @@ import {Stage} from '../art/Stage'
 import type {Pal} from '../companions'
 import type {ConversationState} from './useConversation'
 import {Answer} from './Answer'
+import {PlanButton,type PlanLinks} from '../calendar/PlanButton'
 import {prompts} from './assistant'
 import type {AgentOptions} from './workspace'
 
@@ -76,7 +77,9 @@ function TryExample({chat}:{chat:ConversationState}){
   </div>
 }
 
-export function Talk({pal,still,chat,behavior}:{pal:Pal,still:boolean,chat:ConversationState,behavior:AgentOptions}){
+type TalkProps={pal:Pal,still:boolean,chat:ConversationState,behavior:AgentOptions,calendar:PlanLinks}
+
+export function Talk({pal,still,chat,behavior,calendar}:TalkProps){
   const {activity,voice,expression,busy,last,send}=chat
   const replier=activity==='speaking'||activity==='idle'
   const result=replier&&last
@@ -107,7 +110,9 @@ export function Talk({pal,still,chat,behavior}:{pal:Pal,still:boolean,chat:Conve
       {result&&<motion.div key={chat.thread.turns.length} className="talk-answer"
         initial={still?false:{opacity:0,y:9}} animate={{opacity:1,y:0}}>
         <div className="spoken-question" dir="auto">{last.question}</div>
-        <Answer reply={last.answer} ask={q=>send(q)} behavior={behavior}/>
+        <Answer reply={last.answer} ask={q=>send(q)} behavior={behavior}>
+          <PlanButton links={calendar} turn={last} index={chat.thread.turns.length-1}/>
+        </Answer>
       </motion.div>}
     </div>
     <TalkControls chat={chat}/>

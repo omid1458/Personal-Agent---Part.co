@@ -1,17 +1,16 @@
-import {useLayoutEffect,useRef,useState,type FormEvent} from 'react'
+import {useLayoutEffect,useRef,useState} from 'react'
 import {motion} from 'motion/react'
 import {
-  ArrowUpLeft, Bookmark, Check, ChevronLeft, CircleCheck, FolderOpen,
+  ArrowUpLeft, Bookmark, CalendarDays, Check, ChevronLeft, CircleCheck, FolderOpen,
   ListPlus, NotebookPen, Plus, RotateCcw, Trash2
 } from 'lucide-react'
 import type {Pal} from '../companions'
 import {Poster} from '../art/Poster'
-import {displayName} from '../duo/names'
-import {textDirection} from '../duo/direction'
+import {labelDay,clockText} from '../calendar/dates'
+import {isOverdue} from '../calendar/schedule'
 import {respond} from './assistant'
-import {Layer} from './Layer'
 import type {ConversationState} from './useConversation'
-import {day,ideas,repeats,time,type Task,type Workspace} from './workspace'
+import {ideas,repeats,time,type Task,type Workspace} from './workspace'
 
 export type SectionProps={chat:ConversationState,pals:Pal[],work:Workspace,still:boolean}
 function Miniature({index}:{index:number}){
@@ -79,36 +78,10 @@ export function Feed({chat,work,still}:SectionProps){
   </div>
 }
 
-export function AddTask({chat,pals,work,still,close}:SectionProps & {close:()=>void}){
-  const [title,write]=useState('')
-  const [repeat,cycle]=useState<Task['repeat']>('once')
-  const [agent,assign]=useState(chat.thread.agent)
-  function submit(e:FormEvent){
-    e.preventDefault()
-    if(!displayName(title))return
-    work.add({title,repeat,agent},chat.mode!=='history')
-    close()
-  }
-  return <Layer title="کار جدید" close={close} className="task-layer" still={still}>
-    <form className="new-task-form" onSubmit={submit}>
-      <input data-initial-focus aria-label="عنوان کار" placeholder="چه کاری را پیگیری کنم؟" maxLength={100}
-        autoComplete="off" value={title} onChange={event=>write(event.target.value)} dir={textDirection(title)}/>
-      {title&&!displayName(title)&&<p className="issue" role="alert">عنوان کار را بنویس.</p>}
-      <label className="task-assignee">دستیار
-        <select value={agent} onChange={event=>assign(Number(event.target.value))}>
-          {pals.map((pal,i)=><option value={i} key={i}>{pal.name}</option>)}
-        </select>
-      </label>
-      <div className="filters-row" role="group" aria-label="تکرار کار">
-        {(Object.keys(repeats) as Task['repeat'][]).map(key=><button key={key} type="button"
-          aria-pressed={repeat===key} onClick={()=>cycle(key)}>{repeats[key]}</button>)}
-      </div>
-      <button className="task-save" type="submit" disabled={!displayName(title)}><Check size={18}/>افزودن کار</button>
-    </form>
-  </Layer>
-}
-
-export function Tasks({work,pals,create}:SectionProps & {create:(trigger:HTMLButtonElement)=>void}){
+export function Tasks({work,pals,create,inspect}:SectionProps & {
+  create:(trigger:HTMLButtonElement)=>void
+  inspect:(item:Task,trigger:HTMLButtonElement)=>void
+}){
   const [removed,confirm]=useState<number>()
   const list=useRef<HTMLDivElement>(null)
   const nextFocus=useRef<string|undefined>(undefined)
@@ -125,9 +98,11 @@ export function Tasks({work,pals,create}:SectionProps & {create:(trigger:HTMLBut
     nextFocus.current='[data-task="'+id+'"] '+button
     confirm(open?id:undefined)
   }
+  const {day}=work.planner
   const groups=[
-    {id:'pending',label:'در حال پیگیری',filter:(row:Task)=>!row.done&&row.repeat==='once'},
-    {id:'recurring',label:'تکرارشونده',filter:(row:Task)=>!row.done&&row.repeat!=='once'},
+    {id:'overdue',label:'عقب‌افتاده',filter:(row:Task)=>isOverdue(row,day)},
+    {id:'pending',label:'در حال پیگیری',filter:(row:Task)=>!row.done&&row.date>=day&&row.repeat==='once'},
+    {id:'recurring',label:'تکرارشونده',filter:(row:Task)=>!row.done&&row.date>=day&&row.repeat!=='once'},
     {id:'done',label:'انجام‌شده',filter:(row:Task)=>row.done}
   ]
   return <div className="task-list" ref={list}>
@@ -139,10 +114,10 @@ export function Tasks({work,pals,create}:SectionProps & {create:(trigger:HTMLBut
         {members.map(item=><div key={item.id} className="task-line" data-done={item.done}
           data-task={item.id} data-located={work.taskTarget===item.id}>
           {removed===item.id?<div className="confirm-remove">
-            <span>این کار حذف شود؟</span>
+            <span>{item.repeat==='once'?'این کار حذف شود؟':'همهٔ تکرارها حذف شوند؟'}</span>
             <button type="button" onClick={()=>{
               nextFocus.current='.add-task'
-              work.remove(item.id)
+              work.planner.remove(item.id)
               confirm(undefined)
             }}>حذف</button>
             <button type="button" className="cancel-remove" onClick={()=>changeRemoval(item.id,false)}>لغو</button>
@@ -150,15 +125,19 @@ export function Tasks({work,pals,create}:SectionProps & {create:(trigger:HTMLBut
             <button type="button" role="checkbox" className="task-check" aria-checked={item.done}
               onClick={()=>{
                 nextFocus.current='[data-task="'+item.id+'"] .task-check'
-                work.toggle(item.id)
+                work.planner.toggle(item.id,item.date)
+                work.locate(undefined)
               }}>
               <span className="task-box">{item.done&&<Check size={15} strokeWidth={3}/>}</span>
               <span>
                 <strong dir="auto">{item.title}</strong>
-                <small><bdi>{pals[item.agent].name}</bdi>{item.repeat!=='once'&&' · '+repeats[item.repeat]}
-                  {item.nextAt&&' · نوبت بعد '+day.format(item.nextAt)}</small>
+                <small><bdi>{pals[item.agent]?.name??item.author??'شخصی'}</bdi>{item.repeat!=='once'&&' · '+repeats[item.repeat]}</small>
+                <span className="task-schedule">{labelDay(item.date,work.planner.system)}
+                  {item.start!==undefined&&' · '+clockText(item.start)}</span>
               </span>
             </button>
+            <button type="button" className="task-calendar-link" aria-label={'جزئیات '+item.title}
+              onClick={e=>inspect(item,e.currentTarget)}><CalendarDays size={18}/></button>
             <button type="button" className="remove-task" aria-label={'حذف '+item.title}
               onClick={()=>changeRemoval(item.id,true)}><Trash2 size={17}/></button>
           </>}

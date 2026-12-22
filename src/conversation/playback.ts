@@ -29,7 +29,7 @@ type Events={done:()=>void,fail:()=>void,progress?:(value:number)=>void}
 // Reuse the element started by the user's tap for the following reply.
 let player:HTMLAudioElement|undefined
 
-export function play(clip:Clip,events:Events){
+export function play(clip:Clip,events:Events,spoken?:string){
   let active=true
   let retrying=false
   let halt=()=>{}
@@ -54,7 +54,7 @@ export function play(clip:Clip,events:Events){
     try{
       const voice=window.speechSynthesis?.getVoices().find(v=>v.localService&&/^fa([-_]|$)/i.test(v.lang))
       if(!voice)return end(false)
-      const speech=new SpeechSynthesisUtterance(lines[clip])
+      const speech=new SpeechSynthesisUtterance(spoken??lines[clip])
       speech.lang='fa-IR'
       speech.voice=voice
       speech.onend=()=>end(true)
@@ -65,6 +65,10 @@ export function play(clip:Clip,events:Events){
       }
       speechSynthesis.speak(speech)
     }catch{end(false)}
+  }
+  if(spoken){
+    localSpeech()
+    return stop
   }
   try{
     const sound=player??=new Audio()

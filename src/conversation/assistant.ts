@@ -1,4 +1,6 @@
 import {latinDigits,persian} from '../model.ts'
+import {calendarReply,type CalendarContext} from '../calendar/chat.ts'
+import type {ParsedPlan} from '../calendar/parse.ts'
 
 export const prompts={
   appointment:'برای امروز ساعت ۱۰ یک جلسه با خانم حبیبی خیا تنظیم کن.',
@@ -36,9 +38,13 @@ export type Clip=keyof typeof lines
 type Kind='appointment'|'meetings'|'details'|'prep'|'progress'|'report'|'note'|'notes'|'reminder'|'help'|'hello'
 export type Row={title:string, detail:string, ask?:string}
 export type Reply={
-  kind:Kind
+  kind:Kind|'calendar'
   text:string
   clip:Clip
+  spoken?:string
+  plan?:ParsedPlan
+  calendarDay?:number
+  period?:'week'|'month'
   source?:string
   rows?:Row[]
   next?:string
@@ -141,7 +147,7 @@ function meetingIndex(q:string,ids:number[],start:number){
   return position<0?undefined:position
 }
 
-export function respond(raw:string,previous:Reply[]=[],start=Date.now()):Reply{
+export function respond(raw:string,previous:Reply[]=[],start=Date.now(),context?:CalendarContext):Reply{
   const q=normalize(raw)
   const last=previous.at(-1)
   if(/^یادداشت ?(?:کن|بگیر)(?:ید)?(?=[ :]|$)/u.test(q)){
@@ -157,6 +163,12 @@ export function respond(raw:string,previous:Reply[]=[],start=Date.now()):Reply{
     const rows=previous.filter(a=>a.kind==='note').flatMap(a=>a.rows??[])
     if(!rows.length)return {...help,text:lines.noNotes,clip:'noNotes',next:prompts.note}
     return {kind:'notes',text:lines.notes,clip:'notes',rows}
+  }
+  if(context){
+    const reply=calendarReply(raw,q,context)
+    // Keep the guided voice example available only for its own prompt.
+    const example=q===normalize(prompts.meetings)&&reply?.rows?.length===0
+    if(reply&&!example)return reply
   }
   if(/یادآور|یاداوری|یادم|یاد آوری|یاد اوری/.test(q)){
     return {kind:'reminder',text:lines.reminder,clip:'reminder',source:'پیش‌نویس نمونه · بدون ارسال اعلان',

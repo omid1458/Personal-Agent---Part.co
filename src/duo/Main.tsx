@@ -22,6 +22,8 @@ import '../conversation/talk.css'
 import '../conversation/chat.css'
 import '../conversation/hub.css'
 import '../conversation/layers.css'
+import '../calendar/calendar.css'
+import '../calendar/sheets.css'
 
 const variants:Variant[]=[21,16]
 const requested=Number(new URL(location.href).searchParams.get('v'))
@@ -45,12 +47,17 @@ function Guide({close}:{close:()=>void}){
         <span>رمز عبور <bdi>{demo.password}</bdi></span>
       </div>
       <p>بعد از معرفی آوا، تور آموزشی را انتخاب کن یا مستقیم دستیار خودت را بساز. در گفت‌وگو با دکمهٔ میکروفون می‌توانی «پخش نمونهٔ صوتی» را امتحان کنی.</p>
-      <p>ورود، اتصال ابزارها و پاسخ‌ها آزمایشی‌اند. پیشنهاد جلسه یک پیش‌نویس در همین چت می‌سازد.</p>
+      <p>از نوار پایین یا منوی سه‌نقطهٔ چت وارد «تقویم» شو. روز را انتخاب کن و برای ثبت کار یا رویداد روی + بزن. برای امتحان نماها، «دیدن برنامهٔ نمونه» را انتخاب کن.</p>
+      <p>به دستیار بگو «فردا ساعت ۹ گزارش فروش رو یادم بنداز». روز و ساعت را بررسی و پیش‌نویس را ثبت کن. یادآور هنگام باز بودن آوا نمایش داده می‌شود.</p>
       <p>مجوز اعلان و میکروفون با انتخاب خودت از مرورگر درخواست می‌شود. مرورگر ممکن است صدا را برای تشخیص گفتار ارسال کند.</p>
-      <p>گفت‌وگوها، تنظیمات، کارها و ذخیره‌های هر طرح تا بارگذاری یا شروع دوباره در همین صفحه می‌مانند. تکرار کارها و خبرهای روز آزمایشی‌اند.</p>
-      <p>از بالای مکالمه روی نام دستیار بزن تا تنظیماتش باز شود. با دکمهٔ بازگشت، فهرست چت‌ها و چهار بخش دیگر را می‌بینی.</p>
+      <p>کارها و رویدادهای هر طرح در همین مرورگر با نام مستعارت ذخیره می‌شوند. ساعت‌ها به وقت تهران هستند. گفت‌وگوها، دستیارها و نشانک‌ها تا شروع دوباره یا بارگذاری صفحه می‌مانند.</p>
+      <p>ورود، اتصال ابزارها و پاسخ‌های دستیار آزمایشی‌اند. برای ویرایش دستیار روی نامش در بالای مکالمه بزن.</p>
       <p>از منوی سه‌نقطه می‌توانید طرح را عوض کنید یا حرکت‌ها را متوقف کنید.</p>
       <div className="guide-links">
+        <a href="https://mobbin.com/screens/0a9953c0-5cc7-41a1-8218-88b5eaebca60?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp" target="_blank" rel="noreferrer">جدول هفته در Google Calendar</a>
+        <a href="https://mobbin.com/flows/962651f8-b9e1-4fcb-9919-8f4a33d24f35?tab=screens&utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp" target="_blank" rel="noreferrer">افزودن کار در Todoist</a>
+        <a href="https://mobbin.com/screens/365eabc0-4a33-4d0c-81ee-60ce8a8b5af9?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp" target="_blank" rel="noreferrer">انتخاب تاریخ در Notion</a>
+        <a href="https://mobbin.com/screens/ab52f517-d159-4cc6-a9a2-4bc947f62fbb?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp" target="_blank" rel="noreferrer">برنامه‌ریزی از گفت‌وگو در Saturn</a>
         <a href="https://mobbin.com/flows/498edf36-1e0f-4a2d-88a0-c22c7d7eda64" target="_blank" rel="noreferrer">مسیر راه‌اندازی در Mobbin</a>
         <a href="https://mobbin.com/screens/cc262e68-b24f-4279-b444-2341621f25bc" target="_blank" rel="noreferrer">صفحهٔ آماده‌سازی</a>
         <a href="https://mobbin.com/flows/22073a81-38e2-452b-a0d6-7cfb587b8c0c" target="_blank" rel="noreferrer">اولین گفت‌وگوی Grok Bot</a>

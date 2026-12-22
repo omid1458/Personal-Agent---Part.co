@@ -1,5 +1,7 @@
 import {useLayoutEffect, useRef, useState} from 'react'
 import {respond,type Turn} from './assistant'
+import {today} from '../calendar/dates'
+import type {CalendarContext} from '../calendar/chat'
 import {useVoice} from './useVoice'
 import type {Expression} from '../art/expression'
 
@@ -28,7 +30,7 @@ function clearJob(job:Job){
   for(const handle of job.handles)window.clearTimeout(handle)
 }
 
-export function useConversation(enabled:boolean){
+export function useConversation(enabled:boolean,calendar:CalendarContext){
   const [mode,setMode]=useState<Mode>('history')
   // The initial empty composer belongs to the first agent once it is created.
   const [threads,setThreads]=useState<Thread[]>(()=>[blank(1,0)])
@@ -72,7 +74,7 @@ export function useConversation(enabled:boolean){
   function send(raw:string,via:Turn['via']='text'){
     const question=raw.trim()
     if(!question||busy||jobs.current.has(id))return
-    const answer=respond(question,thread.turns.map(t=>t.answer),thread.started)
+    const answer=respond(question,thread.turns.map(t=>t.answer),thread.started,{...calendar,day:today()})
     const turn:Message={via,question,answer,time:Date.now()}
     setTarget(undefined)
     const lease=mode==='talk'&&!voice.muted?voice.reserve().lease:null
