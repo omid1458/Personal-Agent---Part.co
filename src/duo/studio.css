@@ -29,7 +29,7 @@
 .duo .name-field span{font-weight:620}
 .duo .name-field input{font-size:18px;border-radius:16px;min-height:45px;padding:2px 13px}
 .trait-tabs{
-  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:3px;gap:1px;
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:3px;gap:1px;
   background:#f2f2f6;border-radius:17px;
 }
 .trait-tabs button{font-size:13px;font-weight:610;min-height:44px;padding-inline:2px;border-radius:14px;color:#585962}
@@ -49,6 +49,10 @@
 .duo .choices:not(.color) button[aria-pressed=true]{
   background:#f4f3fb;box-shadow:inset 0 0 0 1.8px #1e1c29;
 }
+.duo .choices.outfit button{min-height:clamp(99px,16.3cqh,144px);padding-block:3px 8px;gap:4px}
+.outfit .trait-sample{height:clamp(60px,19cqw,97px)}
+.outfit .trait-sample .render-poster{scale:1.13;translate:0}
+.outfit .trait-caption{font-weight:655}
 .duo .choices.style button{min-height:clamp(82px,12cqh,102px);padding-block:4px 9px}
 .trait-sample{width:100%;height:clamp(37px,5.6cqh,52px);position:relative;display:block;overflow:hidden}
 .trait-sample .render-poster{scale:1.16;translate:0 6%}
@@ -78,4 +82,23 @@
   .duo .manner button{display:flex;align-items:center;justify-content:center}
   .duo .manner svg{display:none}
   .duo .studio-hero{flex-basis:108px}
+}
+
+.new-agent .layer-scroll{flex:1;padding:0;scroll-padding-block:16px}
+.new-agent .restore{justify-self:end}
+.new-agent .studio{padding-top:0;text-align:center}
+.new-agent .studio-hero{isolation:isolate}
+.new-agent .studio-hero:before{transition:background .28s}
+.new-agent .editor{flex:none}
+.new-agent .name-field input::placeholder{font-weight:455;color:#696971;font-size:15px}
+.new-agent .edit-actions{grid-template-columns:1fr}
+.new-agent .name-field{scroll-margin-block:14px}
+@container phone (max-height:590px){
+  .new-agent .studio-hero{flex-basis:116px}
+}
+@container phone (max-height:490px){
+  .new-agent .studio-hero{flex-basis:94px}
+  .new-agent .trait-options{min-height:0}
+  .new-agent:has(.name-field input:focus) .manner{display:none}
+  .new-agent .editor{gap:6px;padding-block:9px max(8px,env(safe-area-inset-bottom))}
 }

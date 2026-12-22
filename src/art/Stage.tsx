@@ -67,7 +67,9 @@ export function Stage({id,compact,still,focus=false,pal,pals,happy=false,selecte
     let raf=0, last=0, width=0, height=0
     const target={x:0,y:0,press:0,speed:0,brush:0,caretX:.5,caretY:1.28}
     // Only the scene attached to the form should pay for caret tracking.
-    const watchesForm=(id==='crew'||id==='friends')&&!!element.closest('.scroller')
+    const formScope=element.closest('.studio,.agent-settings,.scroller')??
+      element.closest('.empty-art')?.closest('.chat-view')
+    const watchesForm=(id==='crew'||id==='friends')&&!!formScope
     let watching=false
     let measureFrame=0
     function observeCaret(){
@@ -78,8 +80,10 @@ export function Stage({id,compact,still,focus=false,pal,pals,happy=false,selecte
           watching=false
           return
         }
-        const field=host.querySelector<HTMLInputElement>('input[type=tel],input[type=email],input[name=nickname]:focus,input[name=username]:focus')
-        const otp=host.querySelector<HTMLInputElement>('.otp-field')
+        const field=formScope?.querySelector<HTMLInputElement|HTMLTextAreaElement>(
+          'input[type=tel],input[type=email],input:is([name=nickname],[name=username],[name=agent-name],[name=agent-title]):focus,textarea:focus'
+        )
+        const otp=formScope?.querySelector<HTMLInputElement>('.otp-field')
         const control=field||otp
         watching=!!control
         if(!control||!element.clientWidth)return

@@ -17,9 +17,8 @@ export function Mascot({pal,still,expression,partner=0,cueId}:MascotProps){
 export type ScreenProps={setup:Setup,still:boolean}
 
 export function Company({setup,still,cueId}:ScreenProps & {cueId?:number}){
-  const group=setup.variant===21&&!setup.editingName
+  const group=setup.variant===21
   const props={expression:setup.reaction,still,cueId}
-  const lead=setup.editingName?setup.friends.current:initialPals[group?2:0]
   return <div className={'company '+(group?'trio':'solo')}>
     <div className="group-space">
       <div className="nest"/>
@@ -27,7 +26,7 @@ export function Company({setup,still,cueId}:ScreenProps & {cueId?:number}){
         <Mascot pal={initialPals[3]} partner={1} {...props}/>
         <Mascot pal={initialPals[1]} partner={2} {...props}/>
       </>}
-      <Mascot pal={lead} {...props}/>
+      <Mascot pal={setup.mascot} {...props}/>
       <div className="contact"/>
     </div>
   </div>

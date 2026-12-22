@@ -9,10 +9,17 @@ export const colors = [
   {label:'نقره‌ای', ink:'#7a8396', tip:'#f7f7fc', paper:'#eeeff4'},
 ]
 export const styles = ['پشمالو','کمیک','انیمه','جنتلمن','خمیری']
+export const outfits = ['بدون لباس','مخمل یشمی','کت سرمه‌ای','بافت شتری']
 export const looks = ['گرد','ابری','بالشی','گلبرگی','چهارگوش','الماسی']
 export const extras = ['بدون وسیله','عینک','هدفون','کلاه','پاپیون مو','گل سر','کلاه شاپو','تک‌عینک']
 export const tempers = ['آرام','کنجکاو','شاد','جدی','عاشق','شیطون','شگفت‌زده']
-export type Look={color:number,shape:number,prop:number,mood:number,style:number}
+export type Look={color:number,shape:number,prop:number,mood:number,style:number,outfit?:number}
+// An explicit choice (including bare) survives all style changes. Old
+// profiles keep the suit that came with their original Gentleman finish.
+export function outfitIndex({style,outfit}:Look) {
+  if(outfit===undefined)return style===3?1:0
+  return Number.isInteger(outfit)&&outfit>=0&&outfit<outfits.length?outfit:0
+}
 export type Pal=Look & {name:string,role:string}
 export const initialPals:Pal[]=[
   {name:'رها',role:'هماهنگی جلسه‌ها',color:4,shape:0,prop:1,mood:1,style:0},

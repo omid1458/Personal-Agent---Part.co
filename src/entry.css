@@ -65,11 +65,14 @@ svg{display:block;flex-shrink:0}
 .stage-slot:has(.stage[data-render="ready"])+:is(.still-art,.still-pal){display:none}
 .still-art,.still-pal,.still-pal img{position:absolute;inset:0;margin:auto;width:100%;height:100%;pointer-events:none}
 .still-pal img{object-fit:contain}
-.render-poster{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;container-type:size}
+.render-poster{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;container-type:size;isolation:isolate}
+/* Keep the masked crown behind the later face and clothing layers. */
 .render-layer{
-  grid-area:1/1;width:min(100cqw,100cqh);aspect-ratio:1;display:block;
-  background-image:url('../assets/portraits.webp');background-size:1600% 1500%;background-repeat:no-repeat;
+  grid-area:1/1;width:min(100cqw,100cqh);aspect-ratio:1;display:block;z-index:0;
+  background-image:url('../assets/portraits.webp');background-repeat:no-repeat;
 }
+.render-layer[data-crop=lower]{clip-path:inset(41% 0 0)}
+.render-layer[data-crop=crown]{mask-image:linear-gradient(transparent 1.5%,#000 3%,#000 43%,transparent 47%)}
 .still-pal,.crew .still-art,.pal-portrait .still-art{animation:floatStill 4s ease-in-out infinite}
 @keyframes floatStill{0%,100%{transform:translateY(-1%) rotate(-1.2deg)}50%{transform:translateY(1%) rotate(2deg)}}
 .sr-text{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;pointer-events:none;white-space:nowrap}

@@ -1,5 +1,6 @@
 import {lines,type Clip} from './assistant'
 import question from '../../assets/voice/question.mp3'
+import appointment from '../../assets/voice/appointment.mp3'
 import meetings from '../../assets/voice/meetings.mp3'
 import week from '../../assets/voice/week.mp3'
 import branches from '../../assets/voice/branches.mp3'
@@ -19,7 +20,7 @@ import needNote from '../../assets/voice/needNote.mp3'
 import noNotes from '../../assets/voice/noNotes.mp3'
 
 const recordings:Record<Clip,string>={
-  question,meetings,week,branches,product,design,prep,prepProduct,prepDesign,
+  question,appointment,meetings,week,branches,product,design,prep,prepProduct,prepDesign,
   progress,report,note,notes,needNote,noNotes,reminder,hello,help
 }
 

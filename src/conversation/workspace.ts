@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {displayName} from '../duo/names'
 import {prompts} from './assistant'
+import type {Pal} from '../companions'
 
 export const sections=['inbox','feed','ideas','tasks','library'] as const
 export type Section=typeof sections[number]
@@ -45,11 +46,18 @@ export function useWorkspace(){
   const [preferences,setPreferences]=useState<Record<number,AgentOptions>>({})
   const [collection,showCollection]=useState<'saved'|'notes'>('saved')
   const [topic,filter]=useState('همه')
-  const [tasks,setTasks]=useState<Task[]>([
-    {id:1,title:'بررسی طرح صفحهٔ فرود',agent:2,repeat:'once',done:false,storyId:1},
-    {id:2,title:'آماده‌سازی گزارش فروش برای جلسهٔ مشهد',agent:0,repeat:'once',done:false,storyId:0}
-  ])
-  const serial=useRef(2)
+  const [tasks,setTasks]=useState<Task[]>([])
+  const serial=useRef(0)
+  const [agents,setAgents]=useState<{original:Pal,profile:Pal}[]>([])
+
+  // Indices stay stable for existing threads, tasks and pending replies.
+  function addAgent(profile:Pal){
+    setAgents(previous=>[...previous,{original:profile,profile}])
+    return agents.length
+  }
+  function editAgent(agent:number,profile:Pal){
+    setAgents(previous=>previous.map((item,i)=>i===agent?{...item,profile}:item))
+  }
 
   useEffect(()=>{
     if(!added)return
@@ -108,6 +116,6 @@ export function useWorkspace(){
     setTasks(old=>old.filter(row=>row.id!==id))
   }
   return {section,direction,visit,scrollPositions,collection,showCollection,topic,filter,added,showAdded,taskTarget,
-    options,saveSettings,tasks,add,toggle,remove}
+    agents,addAgent,editAgent,options,saveSettings,tasks,add,toggle,remove}
 }
 export type Workspace=ReturnType<typeof useWorkspace>

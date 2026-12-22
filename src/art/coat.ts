@@ -2,17 +2,22 @@ import {
   BackSide, BufferAttribute, BufferGeometry, Color, DoubleSide, Group, Mesh,
   ShaderMaterial, SphereGeometry, Vector3, Vector4
 } from 'three'
-import {colors, type Look} from '../companions'
+import {colors, outfitIndex, type Look} from '../companions'
 import {windGLSL} from './wind'
+import {fitRoots,smoothScale} from './silhouette'
+import {illustration, inkProjection} from './artDirection'
+import {collarContact,clothGLSL} from './collar'
+import type {Patterns} from './tailoring'
 
 // Use one shared deformation for the undercoat and the individual tapered tufts.
 // Even on a change of silhouette the hair roots stay on the skin.
-const vertexShader=windGLSL+`
+const vertexShader=windGLSL+clothGLSL+inkProjection+`
   attribute vec4 fiber;
   varying vec3 vDye;
   varying vec3 vNormalView;
   varying vec3 vSurface;
   varying vec3 vTint;
+  varying float vCompression;
   uniform float finish;
   uniform float outline;
   uniform vec4 hand;
@@ -20,54 +25,35 @@ const vertexShader=windGLSL+`
   uniform float dyeProgress;
   uniform vec3 oldDye;
   uniform vec3 oldTip;
-  uniform float shape;
+  attribute vec3 anchor;
   uniform float phase;
   uniform vec3 dye;
   uniform vec3 lightDye;
   uniform float glasses;
   uniform float cap;
-  vec3 silhouette(vec3 p) {
-    float a=atan(p.y,p.x+.000001);
-    float radius=length(p.xy);
-    vec2 body=vec2(1.,.91);
-    vec2 surfaceXY=p.xy;
-    float depth=.83;
-    float wave=.024*sin(3.*a+.35)+.018*cos(5.*a+.6);
-    if(shape<.5) {
-      body=vec2(1.04-.17*p.y,.93);
-      wave+=.075*sin(3.*a-.34);
-    } else if(shape<1.5) {
-      body=vec2(1.11,.84);
-      wave+=.116*cos(5.*a-1.2);
-    } else if(shape<2.5) {
-      body=vec2(.99,.94);
-      wave-=.102*cos(4.*a+.27);
-    } else if(shape<3.5) {
-      body=vec2(1.,.99);
-      wave+=.145*cos(6.*a+.53);
-    } else if(shape<4.5) {
-      surfaceXY=sign(p.xy)*pow(abs(p.xy),vec2(.49));
-      body=vec2(1.02,.92);
-      depth=.84;
-      wave=0.;
-    } else {
-      // Rounded bevels with a broader crown and a short, tapered chin.
-      float bevel=pow(abs(p.x)+abs(p.y),.78);
-      body=vec2(1.14+.12*p.y,1.08)/max(1.,bevel);
-      depth=.84;
-      wave=0.;
-    }
-    float ripple=1.+wave*pow(radius,3.);
-    return vec3(surfaceXY*body*ripple,p.z*depth);
-  }
+  uniform vec4 brim;
+  uniform vec4 earBowl;
   void main() {
-    vec3 p=silhouette(position);
+    vec3 p=anchor;
     float lift=fiber.w;
-    // The felt crown presses the fleece down under its tilted brim.
-    float hatDistance=length((p.xy-vec2(.18,.91))*vec2(1.,1.52));
-    float underCap=cap*(1.-smoothstep(.65,.86,hatDistance));
-    p+=comb(position,fiber.xyz,lift,phase,hand,sway)*(1.-.83*underCap);
-    if(finish>.5) p.xy*=1.067;
+    if(finish>.5) p.xy*=${smoothScale};
+    // Both hats follow the head. Constrain strands and the high lobes
+    // of the star in the actual tilted plane of the brim.
+    vec2 up=brim.zw;
+    float height=dot(p.xy-brim.xy,up);
+    float underCap=cap*smoothstep(-.30,-.025,height);
+    vec3 strand=comb(position,fiber.xyz,lift,phase,hand,sway);
+    // Part the fleece around the moving hearing ear. Test the closest
+    // point of the entire strand so that brushing cannot cross the cup.
+    if(earBowl.w>.01 && p.x>.18 && p.z>0.) {
+      vec3 delta=p-earBowl.xyz;
+      float t=clamp(-dot(delta,strand)/max(.000001,dot(strand,strand)),0.,1.);
+      float proximity=length(delta+t*strand)/earBowl.w;
+      strand*=mix(.025,1.,smoothstep(.275,.41,proximity));
+    }
+    float pressure;
+    p+=pressFur(position,anchor,strand,pressure)*(1.-.967*underCap);
+    p.xy-=cap*up*max(0.,dot(p.xy-brim.xy,up)+.064)*.95;
     p.xy*=1.+outline;
     vec3 n=normalize(normalMatrix*position);
     float key=dot(n,normalize(vec3(-.59,.8,.51)));
@@ -83,57 +69,40 @@ const vertexShader=windGLSL+`
     float shadow=exp(-eye*eye*46.)*.44+glasses*.48*exp(-pow(abs(eye-.247),2.)*66.);
     vDye=tint*shade*ambient*(1.-shadow*smoothstep(.55,.75,p.z));
     vDye+=(.43*rim*mix(tint,vec3(1.),.34)+.085*max(key,0.)*lift);
+    // Keep individual fibres readable against the white onboarding scene.
+    vDye*=1.-.30*smoothstep(0.,1.05,key+.43*rim);
     vDye*=1.-underCap*.39;
+    vDye*=1.-.23*pressure;
+    vCompression=pressure;
     vNormalView=n;
     vSurface=p;
-    vTint=tint;
-    gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+    vTint=tint*(1.-.25*underCap);
+    gl_Position=projectLayer(p,outline);
   }
 `
-const fragmentShader=`
+const fragmentShader=illustration+`
   varying vec3 vDye;
   varying vec3 vTint;
   varying vec3 vSurface;
   varying vec3 vNormalView;
+  varying float vCompression;
   uniform float finish;
   uniform float outline;
   void main(){
     vec3 result=vDye;
-    if(finish>.5){
-      vec3 n=normalize(vNormalView);
-      float key=dot(n,normalize(vec3(-.57,.79,.64)));
-      float edge=pow(1.-abs(n.z),2.3);
-      float light=smoothstep(-.86,.94,key);
+    if(finish<.5 && vCompression>.01){
+      // The short undercoat is visible when longer fibres lie flat. Keep
+      // its grain in local space so it follows the garment through a turn.
+      vec2 uv=vec2(vSurface.x-.29*vSurface.y+.38*vSurface.z,vSurface.y);
+      float nap=sin(359.*uv.x+1.8*sin(47.*uv.y+126.*uv.x));
+      float fine=1.-smoothstep(.85,3.,fwidth(uv.x)*359.);
+      result*=1.+vCompression*fine*(.081*nap+.041*cos(235.*uv.y-153.*uv.x));
+    }else if(finish>.5){
       vec2 uv=vSurface.xy;
-      float gloss=max(dot(n,normalize(vec3(-.32,.52,.76))),0.);
-      if(finish<1.5){
-        // Two cel-shaded layers, a reflected rim and a print halftone.
-        float tones=.51+.48*smoothstep(-.13,-.09,key)+.24*smoothstep(.71,.74,key);
-        result=vTint*tones;
-        vec2 halftone=mat2(.866,-.5,.5,.866)*uv*18.;
-        float dotSize=clamp(.24-key*.37,.0,.43);
-        float fleck=smoothstep(dotSize-.06,dotSize+.036,length(fract(halftone)-.5));
-        result*=.52+.48*fleck;
-        result+=.14*smoothstep(.65,.92,edge);
-        result=mix(result,vec3(1.,.975,.87),.86*smoothstep(.986,.992,gloss));
-      }else if(finish<2.5){
-        result=vTint*(.57+.47*light+.20*smoothstep(.53,.58,key));
-        result+=vec3(.29,.215,.38)*edge+.17*pow(gloss,17.);
-        result=mix(result,vec3(1.,.97,1.),.9*smoothstep(.989,.992,gloss));
-      }else if(finish<3.5){
-        // Brushed velvet, warm reflected light and a subtle diagonal weave.
-        float weave=.028*sin(dot(uv,vec2(218.,86.)))*sin(dot(uv,vec2(-89.,223.)));
-        result=mix(vTint,vec3(.09,.043,.053),.20)*(.33+.81*light+weave);
-        result+=vec3(.26,.205,.135)*edge;
-      }else{
-        // A faint stippled matte finish for the sculpted clay.
-        float grain=fract(sin(dot(floor(uv*244.),vec2(31.7,47.41)))*3489.72);
-        result=mix(vTint,vec3(1.,.925,.84),.21)*(.53+.63*light+.032*grain);
-        result+=.14*pow(gloss,8.)+.16*edge;
-      }
+      result=illustrate(finish,vTint,normalize(vNormalView),uv);
       float eyeDistance=length(vec2(abs(uv.x)-.307,uv.y-.068));
       result*=1.-.19*exp(-eyeDistance*eyeDistance*43.);
-      if(outline>0.)result=vec3(.023,.013,.043);
+      if(outline>0.)result=strokeInk;
     }
     gl_FragColor=vec4(result,1.);
     #include <colorspace_fragment>
@@ -163,7 +132,7 @@ function fur(count:number){
     side.set(Math.cos(spin),Math.sin(spin),.16)
     side.addScaledVector(axis,-side.dot(axis)).normalize().multiplyScalar(.004+.008*random())
     const eyeDistance=Math.hypot(Math.abs(axis.x)-.30,axis.y-.06)
-    const length=axis.z>.5&&eyeDistance<.24?.047+.035*random():.09+.127*random()
+    const length = axis.z>.5 && eyeDistance<.24 ? .047+.035*random() : .09+.127*random()
     tip.copy(axis).multiplyScalar(length)
     tip.x+=.036*Math.sin(flow)+.061*(random()-.5)
     tip.y+=.032*Math.sin(flow+1.7)-.044+.06*(random()-.5)
@@ -188,18 +157,23 @@ function fur(count:number){
   return geometry
 }
 
-export function coat(parent:Group,compact:boolean){
+export function coat(parent:Group,compact:boolean,blocks:Patterns){
+  const collar=collarContact(blocks)
   const skin=new SphereGeometry(1,84,60)
   skin.setAttribute('fiber',new BufferAttribute(new Float32Array(skin.attributes.position.count*4),4))
   const uniforms={
     finish:{value:0},outline:{value:0},
-    shape:{value:0},phase:{value:0},glasses:{value:0},cap:{value:0},
+    neckline:{value:collar.texture},dressed:{value:0},brim:{value:new Vector4()},
+    earBowl:{value:new Vector4()},
+    phase:{value:0},glasses:{value:0},cap:{value:0},
     dye:{value:new Color()},lightDye:{value:new Color()},
     oldDye:{value:new Color()},oldTip:{value:new Color()},dyeProgress:{value:1},
     hand:{value:new Vector4(0,0,0,0)},sway:{value:0}
   }
   const material=new ShaderMaterial({uniforms,vertexShader,fragmentShader,side:DoubleSide})
   const fleece=new Mesh(fur(compact?18000:49200),material)
+  const fitSkin=fitRoots(skin)
+  const fitFleece=fitRoots(fleece.geometry,5)
   const border={value:0}
   const outline=new Mesh(skin,new ShaderMaterial({
     uniforms:{...uniforms,outline:border},vertexShader,fragmentShader,side:BackSide
@@ -208,17 +182,33 @@ export function coat(parent:Group,compact:boolean){
   base.name=fleece.name=outline.name='body'
   parent.add(base,fleece,outline)
   let previous=-1
-  return (look:Look,phase:number,hand:Vector4,sway:number,dt:number,still:boolean)=>{
+  let contactShape=-1
+  function draw(look:Look,phase:number,hand:Vector4,sway:number,dt:number,still:boolean,bowl:Vector4,hat?:Group){
     uniforms.hand.value.copy(hand)
+    uniforms.earBowl.value.copy(bowl)
     uniforms.sway.value=sway
     uniforms.finish.value=look.style
     fleece.visible=look.style===0
     outline.visible=look.style===1||look.style===2
-    border.value=look.style===1?.052:.015
-    uniforms.shape.value=look.shape
+    border.value = look.style===1 ? .052 : .015
+    fitSkin(look.shape)
+    const outfit=fleece.visible?outfitIndex(look):0
+    if(outfit){
+      collar.fit(look.shape,outfit)
+      contactShape=look.shape
+      uniforms.dressed.value=1
+    }else{
+      // Release the nap over several frames when the coat comes off.
+      const relax=still||contactShape!==look.shape||!fleece.visible?0:Math.exp(-dt*12)
+      uniforms.dressed.value*=relax
+    }
+    if(fleece.visible)fitFleece(look.shape)
     uniforms.phase.value=phase
     uniforms.glasses.value=Number(look.prop===1)
-    uniforms.cap.value=Number(look.prop===3||look.prop===6)
+    uniforms.cap.value=Number(!!hat)
+    if(hat){
+      uniforms.brim.value.set(hat.position.x,hat.position.y,-Math.sin(hat.rotation.z),Math.cos(hat.rotation.z))
+    }
     if(previous!==look.color){
       const palette=colors[look.color]
       uniforms.oldDye.value.copy(uniforms.dye.value)
@@ -230,4 +220,5 @@ export function coat(parent:Group,compact:boolean){
     }
     uniforms.dyeProgress.value=still?1:Math.min(1,uniforms.dyeProgress.value+dt/.32)
   }
+  return {draw,release:()=>collar.texture.dispose()}
 }

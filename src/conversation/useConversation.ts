@@ -28,12 +28,13 @@ function clearJob(job:Job){
   for(const handle of job.handles)window.clearTimeout(handle)
 }
 
-export function useConversation(enabled:boolean,initialAgent:number){
-  const [mode,setMode]=useState<Mode>('talk')
-  const [threads,setThreads]=useState<Thread[]>(()=>[blank(1,initialAgent)])
+export function useConversation(enabled:boolean){
+  const [mode,setMode]=useState<Mode>('history')
+  // The initial empty composer belongs to the first agent once it is created.
+  const [threads,setThreads]=useState<Thread[]>(()=>[blank(1,0)])
   const [id,select]=useState(1)
   const [target,setTarget]=useState<number>()
-  const lastMode=useRef<Mode>('talk')
+  const lastMode=useRef<Mode>('chat')
   const serial=useRef(1)
   const jobs=useRef(new Map<number,Job>())
   const voice=useVoice(enabled)
@@ -79,7 +80,7 @@ export function useConversation(enabled:boolean,initialAgent:number){
     const job:Job={turn,handles:[]}
     jobs.current.set(id,job)
     update(t=>({
-      ...t,updated:turn.time,stopped:undefined,
+      ...t,updated:turn.time,stopped:t.stopped===question?undefined:t.stopped,
       draft:via==='text'&&t.draft.trim()===question?'':t.draft,
       pending:{turn,phase:'thinking'}
     }))
@@ -122,11 +123,12 @@ export function useConversation(enabled:boolean,initialAgent:number){
     if(empty){
       if(draft)setThreads(old=>old.map(t=>t.id===empty.id?blank(t.id,agent,draft):t))
       resume(empty.id)
-      return
+      return empty.id
     }
     const next=blank(++serial.current,agent,draft)
     setThreads(old=>[next,...old])
     resume(next.id)
+    return next.id
   }
   function pose():Expression{
     switch(activity){

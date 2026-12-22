@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict')
-const { base, convo, answer } = require('./journey.cjs')
+const { base, convo, create, answer } = require('./journey.cjs')
 
 module.exports = async function scope(browser) {
   for (const [id, width, height] of [[16, 320, 568], [21, 390, 844]]) {
@@ -37,19 +37,18 @@ module.exports = async function scope(browser) {
     }
 
     await convo(p, id)
-    await tap('.to-chat')
     assert.equal(await find('.welcome-bubble bdi').textContent(), 'امید')
     assert.equal(await find('.conversation').evaluate(el => getComputedStyle(el).direction), 'rtl')
     const first = await find('.open-profile bdi').textContent()
     const firstColor = await find('.header-portrait').getAttribute('data-color')
-    const other = first === 'نوا' ? 'رها' : 'نوا'
+    const other = 'سپید'
     await ask()
     await checkReply(false, true)
 
     await tap('.open-history')
     await tap('.new-chat')
-    await pick('.new-layer .start-agent', other)
-    await checkAgent(other, other === 'نوا' ? '1' : '4')
+    await create(p, other, 1)
+    await checkAgent(other, '1')
     await tap('.open-profile')
     await name.fill('')
     await tap('.profile-save')
@@ -104,9 +103,11 @@ module.exports = async function scope(browser) {
     assert.deepEqual(await rows.locator('strong').allTextContents(), [task])
 
     await tap('[data-tab=inbox]')
-    await tap('.new-chat')
-    await pick('.new-layer .start-agent', saved)
+    await pick('.history-list .history-item', saved)
+    await tap('.add-tools')
+    await p.getByRole('button', { name: 'گفت‌وگوی تازه', exact: true }).tap()
     await find('.empty-chat').waitFor()
+    await checkAgent(saved, '0')
     await tap('.open-history')
     await find('[data-section=inbox]').waitFor()
     assert.equal(await find('.history-list .history-item').count(), 2)

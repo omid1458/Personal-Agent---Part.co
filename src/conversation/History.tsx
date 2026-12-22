@@ -1,6 +1,7 @@
 import {useLayoutEffect,useRef,useState,type ReactNode} from 'react'
 import {ChevronLeft, Search, X} from 'lucide-react'
 import {Poster} from '../art/Poster'
+import {textDirection} from '../duo/direction'
 import type {Pal} from '../companions'
 import type {ConversationState,Thread} from './useConversation'
 import {matchingText,normalize} from './assistant'
@@ -8,12 +9,6 @@ import {Layer} from './Layer'
 import {time,type Workspace} from './workspace'
 
 type Props={chat:ConversationState,pals:Pal[],work:Workspace}
-const starters=[
-  'برای جلسهٔ مشهد چه چیزی لازم داری؟',
-  'بگو چه چیزی را یادداشت کنم.',
-  'می‌خوای وضعیت طراحی رو بررسی کنم؟',
-  'از گزارش امروز تیم محصول شروع کنیم؟'
-]
 
 function byTime(a:Thread,b:Thread){
   return b.updated-a.updated||b.id-a.id
@@ -27,7 +22,7 @@ function summary(t:Thread){
   if(t.pending)return 'در حال پاسخ به «'+t.pending.turn.question+'»'
   if(t.draft.trim())return 'پیش‌نویس · '+t.draft
   if(t.stopped)return 'متوقف شد · '+t.stopped
-  return t.turns.at(-1)?.answer.text??starters[t.agent]
+  return t.turns.at(-1)?.answer.text
 }
 
 function excerpt(text:string,query:string){
@@ -72,7 +67,7 @@ export function History({chat,pals,work}:Props){
     {unused.length>0&&<>
       {threads.length>0&&<h2 className="list-section">گفت‌وگو با دستیارهای دیگر</h2>}
       {unused.map(({pal,agent})=><AgentRow key={'new'+agent} pal={pal}
-        preview={starters[agent]} open={()=>chat.create(agent)}/>)}
+        preview="شروع گفت‌وگو" open={()=>chat.create(agent)}/>)}
     </>}
   </div>
 }
@@ -104,7 +99,7 @@ export function SearchChats({chat,pals,still,close}:SheetProps){
   return <Layer title="جست‌وجو" className="search-layer" still={still} close={close}>
     <div className="chat-search">
       <Search size={20} aria-hidden/>
-      <input data-initial-focus ref={field} type="search" aria-label="جست‌وجو در گفت‌وگوها" dir="auto"
+      <input data-initial-focus ref={field} type="search" aria-label="جست‌وجو در گفت‌وگوها" dir={textDirection(query)}
         autoComplete="off" value={query} onChange={event=>search(event.target.value)} placeholder="نام دستیار یا متن پیام"/>
       {query&&<button type="button" aria-label="پاک کردن جست‌وجو" onClick={()=>{search('');field.current?.focus()}}>
         <X size={18}/></button>}
@@ -115,7 +110,7 @@ export function SearchChats({chat,pals,still,close}:SheetProps){
     </div>
     {showAgents&&<>
       <h3 className="list-section">دستیارها</h3>
-      {agents.map(({pal,agent})=><AgentRow key={agent} pal={pal} preview={starters[agent]} open={()=>{
+      {agents.map(({pal,agent})=><AgentRow key={agent} pal={pal} preview="دیدن گفت‌وگو" open={()=>{
         const current=chat.threads.filter(t=>t.agent===agent&&hasMessages(t)).sort(byTime)[0]
         if(current)chat.resume(current.id)
         else chat.create(agent)
@@ -132,12 +127,5 @@ export function SearchChats({chat,pals,still,close}:SheetProps){
       <h3>{term?'نتیجه‌ای پیدا نشد':'هنوز پیامی نداری'}</h3>
       {term&&<p>عبارت دیگری را جست‌وجو کن.</p>}
     </div>}
-  </Layer>
-}
-
-export function NewChat({chat,pals,close,still}:SheetProps){
-  return <Layer title="گفت‌وگوی تازه" className="new-layer" close={close} still={still}>
-    {pals.map((pal,agent)=><AgentRow key={agent} pal={pal} preview={starters[agent]}
-      open={()=>{chat.create(agent);close()}}/>)}
   </Layer>
 }

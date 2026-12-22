@@ -1,5 +1,7 @@
 import {Group, Mesh, MeshStandardMaterial, TorusGeometry, CylinderGeometry} from 'three'
 import {arc, ball, hoop, ink} from './parts'
+import type {Look} from '../companions'
+import {rim} from './silhouette'
 
 function glasses(){
   const frames=new Group()
@@ -18,8 +20,8 @@ function glasses(){
 function headphones(){
   const group=new Group()
   const navy='#263358'
-  arc(group,[[-1.12,.01,0],[-1.02,.65,.01],[-.61,1.06,-.02],[0,1.17,-.04],
-    [.61,1.06,-.02],[1.02,.65,.01],[1.12,.01,0]],.074,navy)
+  arc(group,[[-1.12,.01,0],[-1.02,.65,-.215],[-.61,1.06,-.32],[0,1.17,-.36],
+    [.61,1.06,-.32],[1.02,.65,-.215],[1.12,.01,0]],.074,navy)
   for(const side of [-1,1]){
     const pad=new Group()
     pad.position.set(1.058*side,-.035,.16)
@@ -36,9 +38,8 @@ function cap(){
   const group=new Group()
   const color='#273c36'
   group.rotation.z=-.235
-  group.position.set(.184,.86,.05)
   ball(group,color,[0,0,0],[.717,.432,.684],.62)
-  ball(group,color,[0,-.128,.53],[.73,.069,.57]).rotation.x=.073
+  ball(group,color,[0,-.095,.56],[.749,.083,.583]).rotation.x=.022
   ball(group,'#f5de89',[0,.432,0],[.082,.059,.082])
   ball(group,'#fff8dd',[0,.133,.655],[.084,.098,.032]).rotation.x=-.35
   return group
@@ -46,7 +47,6 @@ function cap(){
 
 function ribbon(){
   const group=new Group()
-  group.position.set(-.65,.73,.60)
   group.rotation.z=.51
   for(const side of [-1,1]){
     const loop=ball(group,'#f23a77',[side*.174,.034,0],[.191,.185,.092])
@@ -62,7 +62,6 @@ function ribbon(){
 
 function daisy(){
   const group=new Group()
-  group.position.set(.66,.62,.68)
   group.rotation.y=.27
   for(let i=0;i<8;i++){
     const angle=Math.PI*i/4
@@ -80,8 +79,7 @@ function daisy(){
 
 function fedora(){
   const group=new Group()
-  group.position.set(.055,.99,.11)
-  group.rotation.z=-.143
+  group.rotation.z=-.11
   const felt='#282337'
   ball(group,felt,[0,-.074,.09],[1.016,.079,.92],.86)
   function band(y:number,top:number,bottom:number,height:number,color:string){
@@ -107,7 +105,7 @@ function monocle(){
   for(let i=0;i<12;i++){
     const t=i/11
     const link=hoop(group,[.532+.285*t,-.09-.435*Math.sin(t*2.52),1.05-.33*t],.032,.0105,gold)
-    link.rotation.y=i%2?.83:.22
+    link.rotation.y = i%2 ? .83 : .22
     link.scale.y=1.28
   }
   return group
@@ -119,13 +117,31 @@ export function wardrobe(body:Group) {
     item.name='accessory'
     body.add(item)
   }
-  return (prop:number,breath:number,pressure:number,tilt:number,lift:number)=>{
+  let prior=''
+  return (look:Look,breath:number,pressure:number,tilt:number,lift:number)=>{
+    const {prop,shape,style}=look
+    const key=shape+'-'+style
+    if(key!==prior){
+      prior=key
+      const plush=style===0
+      const crown=rim(shape,Math.PI/2,plush)
+      const top = Math.min(.99,crown.y) + (plush ? .055 : 0)
+      items[2].position.set(.113,top-.094,.155)
+      items[5].position.set(.042,top-(plush ? .125 : .066),.1)
+      items[1].scale.set(Math.min(1.09,rim(shape,0,plush).x*.74+.217),top*.45+.54,1)
+      for(const [item,angle] of [[items[3],2.31],[items[4],.77]] as const){
+        const anchor=rim(shape,angle,plush)
+        item.position.copy(anchor).multiplyScalar(plush ? .88 : .81)
+        item.position.z = plush ? .66 : shape===4 ? .712 : .56
+      }
+    }
     items.forEach((item,i)=>item.visible=prop===i+1)
     items[0].position.y=.018*Math.sin(breath*2)+pressure*.06+lift*.4
     items[0].rotation.z=-tilt*.25
-    items[2].rotation.z=-.235-tilt*.26
+    items[2].rotation.z=-.16-tilt*.18
     items[3].rotation.z=.51+tilt*.35+.064*Math.sin(breath*2)
     items[4].rotation.z=tilt*.71+.083*Math.sin(breath*2)
-    items[5].rotation.z=-.143-tilt*.38
+    items[5].rotation.z=-.11-tilt*.29
+    return prop===6?items[5]:prop===3?items[2]:undefined
   }
 }

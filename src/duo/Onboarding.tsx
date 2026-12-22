@@ -1,16 +1,16 @@
 import {useEffect, useId, useRef, useState, type FormEvent} from 'react'
 import {motion} from 'motion/react'
 import {
-  AudioLines, CalendarDays, Check, CircleCheck, Layers, ListChecks, LoaderCircle,
-  Pencil, Plus, Repeat2, UserRound, X
+  CalendarDays, Check, Layers, ListChecks, LoaderCircle, Plus, Repeat2, UserRound, X
 } from 'lucide-react'
 import {Action} from '../EntryParts'
 import {displayName, nameIssue} from './names'
-import {Company, Mascot, type ScreenProps} from './Mascot'
-import {type Service, type Setup} from './useSetup'
+import {textDirection} from './direction'
+import {Company, type ScreenProps} from './Mascot'
+import {type Service} from './useSetup'
 
 export function Nickname({setup,still}:ScreenProps){
-  const {react,editingName}=setup
+  const {react}=setup
   const field=useRef<HTMLInputElement>(null)
   const [raw,setRaw]=useState(setup.nickname)
   const [issue,setIssue]=useState('')
@@ -43,7 +43,7 @@ export function Nickname({setup,still}:ScreenProps){
       <div className="credential">
         <UserRound aria-hidden size={21}/>
         <label>
-          <input ref={field} name="nickname" dir="auto" autoComplete="nickname" enterKeyHint="done"
+          <input ref={field} name="nickname" dir={textDirection(raw)} autoComplete="nickname" enterKeyHint="done"
             required aria-invalid={!!issue} aria-describedby={issue?feedbackId:undefined}
             value={raw} placeholder=" " onFocus={()=>react('listening')}
             onBlur={()=>react(name?'delight':'curious')}
@@ -59,7 +59,7 @@ export function Nickname({setup,still}:ScreenProps){
       </div>
       {issue&&<p id={feedbackId} className="issue" role="alert">{issue}</p>}
     </div>
-    <Action label={editingName?'ذخیرهٔ نام':'ادامه'} className="block save-name"/>
+    <Action label="ادامه" className="block save-name"/>
   </form>
 }
 
@@ -147,38 +147,6 @@ export function Services({setup,still}:ScreenProps){
       {selected?'برای قطع اتصال، دوباره روی ابزار بزن.':'اتصال ابزارها اختیاری و آزمایشی است.'}
     </p>
     <Action className="block services-next" kind={selected?'primary':'secondary'} disabled={!!pending}
-      label={selected||pending?'ادامه':'ادامه بدون اتصال'} onClick={setup.choose}/>
-  </div>
-}
-
-export function Preparing({setup}:{setup:Setup}){
-  return <div className="block preparing" role="status">
-    <span className="progress-ring" aria-hidden="true">
-      {Array.from({length:8},(_,i)=><i key={i} style={{transform:`rotate(${i*45}deg)`,animationDelay:`${i*.1-.8}s`}}/>)}
-    </span>
-    <h1 tabIndex={-1}>در حال آماده‌سازی <bdi>{setup.friends.current.name}</bdi>…</h1>
-    <p>تا چند لحظهٔ دیگر دستیار شما آماده است.</p>
-  </div>
-}
-
-export function Greeting({setup,still}:ScreenProps){
-  const pal=setup.friends.current
-  const tools=services.filter(item=>setup.linked.includes(item.id)).map(item=>item.name)
-  return <div className="finish block">
-    <div className="all-set"><CircleCheck size={19}/>راه‌اندازی کامل شد</div>
-    <div className="arrival">
-      <div className="contact"/>
-      <Mascot pal={pal} still={still} expression="delight"/>
-    </div>
-    <header>
-      <h1 tabIndex={-1}>سلام، <bdi>{setup.nickname}</bdi>!</h1>
-      <p>من <bdi>{pal.name}</bdi> هستم، دستیار تو برای {pal.role}.</p>
-      {tools.length>0&&<p className="connected-tools">متصل به {tools.join(' و ')}</p>}
-    </header>
-    <Action label="شروع گفت‌وگو" className="begin-talk" icon={<AudioLines size={21}/>} onClick={setup.begin}/>
-    <div className="welcome-settings">
-      <button type="button" className="change-pal" onClick={setup.back}><Repeat2 size={16}/>تغییر دستیار</button>
-      <button type="button" className="rename" onClick={setup.editName}><Pencil size={15}/>ویرایش نام مستعار</button>
-    </div>
+      label={selected||pending?'ادامه':'ادامه بدون اتصال'} onClick={setup.notifications}/>
   </div>
 }

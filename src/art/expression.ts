@@ -5,7 +5,7 @@ export type Expression =
   | 'idle' | 'private' | 'checking' | 'mistake' | 'welcome' | 'curious'
   | 'listening' | 'present' | 'linking' | 'linked' | 'unlinked'
   | 'chosen' | 'thinking' | 'delight' | 'reading'
-  | 'ready' | 'hearing' | 'working' | 'speaking'
+  | 'ready' | 'hearing' | 'working' | 'speaking' | 'narrating'
 
 export function protectedLook(action?:Expression) {
   return action==='private'||action==='checking'||action==='mistake'
@@ -112,6 +112,7 @@ export function performanceCue(frame:Frame) {
       pose.brows=.33
       pose.size=.9
       break
+    case 'narrating':
     case 'speaking':
       pose.speech=.52+.26*pulse(19)+.17*pulse(29)+.055*pulse(7)
       pose.lift=pose.speech*.061

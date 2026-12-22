@@ -1,6 +1,7 @@
-import {latinDigits} from '../model.ts'
+import {latinDigits,persian} from '../model.ts'
 
 export const prompts={
+  appointment:'برای امروز ساعت ۱۰ یک جلسه با خانم حبیبی خیا تنظیم کن.',
   meetings:'دو ماه آینده در مشهد چه جلسه‌هایی دارم؟',
   progress:'طراحی صفحهٔ فرود تمام شده؟',
   report:'گزارش امروز تیم محصول را بده',
@@ -12,6 +13,7 @@ export const prompts={
 // The spoken summary stays short. Dates and longer details stay in the cards.
 export const lines={
   question:prompts.meetings,
+  appointment:'پیش‌نویس جلسه آماده‌ست. زمان و نام شرکت‌کننده رو بررسی کن.',
   meetings:'در دو ماه آینده سه جلسه در مشهد داری. اولین جلسه سه روز دیگه، ساعت ده صبحه.',
   week:'در هفت روز آینده یک جلسه در مشهد داری، با مدیران شعب.',
   branches:'جلسه با مدیران شعب خراسانه. قراره عملکرد فروش رو مرور کنید.',
@@ -31,7 +33,7 @@ export const lines={
   help:'برای امتحان کردن این نمونه، از جلسه‌های مشهد یا وضعیت طراحی بپرس.'
 }
 export type Clip=keyof typeof lines
-type Kind='meetings'|'details'|'prep'|'progress'|'report'|'note'|'notes'|'reminder'|'help'|'hello'
+type Kind='appointment'|'meetings'|'details'|'prep'|'progress'|'report'|'note'|'notes'|'reminder'|'help'|'hello'
 export type Row={title:string, detail:string, ask?:string}
 export type Reply={
   kind:Kind
@@ -82,6 +84,22 @@ function dateOf(index:number,start:number){
 }
 const calendar='تقویم نمونهٔ مشهد'
 const help:Reply={kind:'help',clip:'help',text:lines.help,next:prompts.meetings}
+
+// Keep the editable onboarding example separate from calendar lookups. A
+// changed time or guest must never silently retrieve the Mashhad agenda.
+function appointment(q:string):Reply{
+  const parsed=/^(?:برای )?(امروز|فردا) ساعت (ده|\d{1,2})(?::(\d{2}))? (?:یک |یه )?جلسه با ([\p{L} -]{1,60}?) (?:تنظیم|هماهنگ|ست) کن$/u.exec(q)
+  if(!parsed)return {...help,text:'برای پیش‌نویس جلسه، روز، ساعت و نام شرکت‌کننده را مثل نمونه بنویس.',next:prompts.appointment}
+  const [,day,value,minute='00',guest]=parsed
+  const hour=value==='ده'?10:Number(value)
+  if(hour>23||Number(minute)>59||!/[\p{L}]/u.test(guest))return {...help,next:prompts.appointment}
+  const time=persian(String(hour).padStart(2,'0')+':'+minute)
+  return {
+    kind:'appointment',clip:'appointment',text:lines.appointment,
+    rows:[{title:'جلسه با '+guest,detail:day+'، ساعت '+time}],
+    source:'پیش‌نویس نمونه در این چت · دعوت‌نامه‌ای ارسال نشده'
+  }
+}
 
 function schedule(ids:number[],start:number):Reply{
   const clip=ids.length===1?'week':'meetings'
@@ -144,6 +162,7 @@ export function respond(raw:string,previous:Reply[]=[],start=Date.now()):Reply{
     return {kind:'reminder',text:lines.reminder,clip:'reminder',source:'پیش‌نویس نمونه · بدون ارسال اعلان',
       rows:[{title:raw.trim(),detail:'ذخیره در این گفت‌وگو'}]}
   }
+  if(q.includes('جلسه')&&/(?:^| )(?:تنظیم|هماهنگ|ست) کن(?= |$)|^برای (امروز|فردا) ساعت .+ جلسه با /u.test(q))return appointment(q)
   if(/تهران|تغییر بده|کنسل|لغو|حذف/.test(q))return help
   const week=/(?:^| )(?:هفته اول|هفت روز|7 روز|یک هفته)(?= |$)/u.test(q)
   const calendarQuery=/مشهد|جلسه|تقویم|رویداد|mashhad/.test(q)

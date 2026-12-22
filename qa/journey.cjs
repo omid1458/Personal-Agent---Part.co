@@ -9,7 +9,7 @@ async function base(browser, width, height, options) {
   return page
 }
 
-async function convo(page, id) {
+async function welcome(page, id) {
   await page.goto(preview.href + '?v=' + id)
   await page.locator('[name=username]').fill('demo')
   await page.locator('[name=password]').fill('ava123')
@@ -18,10 +18,27 @@ async function convo(page, id) {
   await page.locator('.save-name').click()
   await page.locator('.intro-next').click()
   await page.locator('.services-next').click()
-  await page.locator('.confirm-choice').tap()
   await page.locator('.notification-next').click()
-  await page.locator('.begin-talk').click()
-  await page.locator('[data-mode=talk]').waitFor()
+  await page.locator('.welcome-scene').waitFor()
+}
+
+async function create(page, name, color) {
+  const editor = page.locator('.new-agent')
+  await editor.locator('[name=agent-name]').fill(name)
+  if (color !== undefined) {
+    await editor.locator('[data-trait=color]').click()
+    await editor.locator('.choices.color button').nth(color).click()
+  }
+  await editor.locator('.save-pal').click()
+  await page.locator('[data-mode=chat] .composer').waitFor()
+}
+
+async function convo(page, id) {
+  await welcome(page, id)
+  const skip = page.locator('.skip-intro')
+  if (await skip.isVisible()) await skip.click()
+  await page.locator('.start-direct').click()
+  await create(page, 'باربد')
 }
 
 async function answer(page, kind) {
@@ -33,4 +50,4 @@ async function send(page, text) {
   await page.locator('.send-message').click()
 }
 
-module.exports = { base, convo, answer, send }
+module.exports = { preview, base, welcome, create, convo, answer, send }

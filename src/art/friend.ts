@@ -3,13 +3,16 @@ import {initialPals} from '../companions'
 import {coat} from './coat'
 import {face} from './face'
 import {finishes} from './finishes'
+import {patterns,tailoredSuit} from './tailoring'
+import {softEars,listeningEar} from './ears'
 import {signals} from './signals'
 import {wardrobe} from './wardrobe'
 import {joy} from './joy'
 import {performanceCue} from './expression'
 import {cycle, type Artwork} from './state'
 
-export function friend(compact:boolean):Artwork{
+export async function friend(compact:boolean):Promise<Artwork>{
+  const blocks=await patterns()
   const scene=new Scene()
   const camera=new OrthographicCamera(-1,1,1,-1,.1,20)
   camera.position.z=6
@@ -21,11 +24,16 @@ export function friend(compact:boolean):Artwork{
   scene.add(sun,edge)
   const body=new Group()
   scene.add(body)
-  const groom=coat(body,compact)
+  body.name='character'
+  const groom=coat(body,compact,blocks)
   const expression=face(body)
   const finish=finishes(body)
+  const suit=tailoredSuit(body,blocks)
+  const ears=softEars(body,blocks)
+  const listen=listeningEar(body,blocks)
   const dress=wardrobe(body)
   const signalRoot=new Group()
+  signalRoot.name='signals'
   scene.add(signalRoot)
   const signal=signals(signalRoot)
   const rhythm=[1,2,3,1,2,3,2]
@@ -35,7 +43,7 @@ export function friend(compact:boolean):Artwork{
   let inertia=0
   let lastYaw=0
   return {
-    scene,camera,
+    scene,camera,release:groom.release,
     draw(frame){
       const {time,x,y,aspect,pressure,still}=frame
       const look=frame.pal??initialPals[0]
@@ -46,7 +54,7 @@ export function friend(compact:boolean):Artwork{
       const gazeY=Math.tanh((frame.gazeY-.5)*1.7)
       const turnX=cue.closed?0:(1-reading)*x+reading*gazeX
       const turnY=cue.closed?0:(1-reading)*y+reading*gazeY
-      if(look.shape!==previous.shape||look.prop!==previous.prop||look.mood!==previous.mood||look.style!==previous.style){
+      if(look.shape!==previous.shape||look.prop!==previous.prop||look.mood!==previous.mood||look.style!==previous.style||look.outfit!==previous.outfit){
         age=0
       }
       age+=frame.dt
@@ -57,7 +65,7 @@ export function friend(compact:boolean):Artwork{
       const lift=Math.sin(breath-.21)
       const blink=still||frame.expression==='reading'?0:Math.exp(-380*(Math.sin(angle-1.32)**2))
       const hat=look.prop===3||look.prop===6
-      const tall=hat||look.style===2
+      const tall=hat||look.style===2||look.style===1||look.style===4
       const extent=tall?1.76:look.prop===2||cue.attention?1.65:1.55
       const halfHeight=Math.max(extent,extent/aspect)
       camera.left=-halfHeight*aspect
@@ -84,15 +92,20 @@ export function friend(compact:boolean):Artwork{
       inertia+=(Math.tanh(turn*1.4)-inertia)*(1-Math.exp(-frame.dt*5.8))
       hand.set(frame.brushX*halfHeight*aspect-yaw, -frame.brushY*halfHeight-body.position.y,
         frame.speed,still?0:frame.brush)
-      groom(look,angle,hand,still?0:inertia,frame.dt,still)
+      const brim=dress(look,breath,pressure,cue.tilt,cue.lift)
+      const hearing=frame.expression==='hearing'
+      const {rise,phase}=signal(frame,body.position.y)
+      const bowl=listen(look,rise,phase,hearing)
+      const drag=still?0:inertia
+      groom.draw(look,angle,hand,drag,frame.dt,still,bowl,brim)
       const mood=greeting.grin>.55?2:reading>.5||frame.expression==='reading'?1:look.mood
       const gleam=still?1:1+.38*Math.sin(angle*7)
-      const gaze=frame.expression==='thinking'?-.86:frame.expression==='working'?.68:turnY+.23*lift
+      const gaze = frame.expression==='thinking' ? -.86 : frame.expression==='working' ? .68 : turnY+.23*lift
       const pupilX=turnX+.36*Math.sin(angle*2)*resting
       expression(mood===look.mood?look:{...look,mood},cue,pupilX,gaze,blink,gleam,pressure)
-      finish(look,breath,frame.expression==='hearing')
-      dress(look.prop,breath,pressure,cue.tilt,cue.lift)
-      signal(frame,body.position.y)
+      finish(look)
+      suit(look,breath,drag,still)
+      ears(look,breath,hearing,drag,frame.dt,still)
     }
   }
 }

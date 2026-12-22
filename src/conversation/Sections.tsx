@@ -7,6 +7,7 @@ import {
 import type {Pal} from '../companions'
 import {Poster} from '../art/Poster'
 import {displayName} from '../duo/names'
+import {textDirection} from '../duo/direction'
 import {respond} from './assistant'
 import {Layer} from './Layer'
 import type {ConversationState} from './useConversation'
@@ -91,7 +92,7 @@ export function AddTask({chat,pals,work,still,close}:SectionProps & {close:()=>v
   return <Layer title="کار جدید" close={close} className="task-layer" still={still}>
     <form className="new-task-form" onSubmit={submit}>
       <input data-initial-focus aria-label="عنوان کار" placeholder="چه کاری را پیگیری کنم؟" maxLength={100}
-        autoComplete="off" value={title} onChange={event=>write(event.target.value)} dir="auto"/>
+        autoComplete="off" value={title} onChange={event=>write(event.target.value)} dir={textDirection(title)}/>
       {title&&!displayName(title)&&<p className="issue" role="alert">عنوان کار را بنویس.</p>}
       <label className="task-assignee">دستیار
         <select value={agent} onChange={event=>assign(Number(event.target.value))}>

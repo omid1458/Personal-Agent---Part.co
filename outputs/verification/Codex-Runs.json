@@ -213,5 +213,151 @@
       "completed": true,
       "intermediateErrors": 0
     }
+  ],
+  "firstRunAndWardrobe": [
+    {
+      "id": "01-caret",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "systematic-debugging",
+      "elapsedSeconds": 64.7,
+      "threadFingerprint": "32926762143f70dc",
+      "completed": true,
+      "intermediateErrors": 0,
+      "result": "preamble only",
+      "recommendations": 0
+    },
+    {
+      "id": "02-journey",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "brainstorming",
+      "elapsedSeconds": 39.3,
+      "threadFingerprint": "a0babae5ee25f9ee",
+      "completed": true,
+      "intermediateErrors": 0,
+      "result": "preamble only",
+      "recommendations": 0
+    },
+    {
+      "id": "03-meeting",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "test-driven-development",
+      "elapsedSeconds": 45.0,
+      "threadFingerprint": "4df514c534ea1501",
+      "completed": true,
+      "intermediateErrors": 0,
+      "result": "review",
+      "recommendations": 4
+    },
+    {
+      "id": "04-first-run",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "systematic-debugging",
+      "elapsedSeconds": 61.2,
+      "threadFingerprint": "0eaf6be026d3c24b",
+      "completed": true,
+      "intermediateErrors": 0,
+      "result": "review",
+      "recommendations": 5
+    },
+    {
+      "id": "05-input-qc",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "systematic-debugging",
+      "elapsedSeconds": 86.7,
+      "threadFingerprint": "2cfe030abed59a64",
+      "completed": true,
+      "intermediateErrors": 0,
+      "result": "review",
+      "recommendations": 5
+    },
+    {
+      "id": "06-flow-qc",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "verification-before-completion",
+      "elapsedSeconds": 67.5,
+      "threadFingerprint": "4dba1df116446536",
+      "completed": true,
+      "intermediateErrors": 0,
+      "result": "review",
+      "recommendations": 6
+    },
+    {
+      "id": "07-geometry",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "systematic-debugging",
+      "elapsedSeconds": 105.1,
+      "threadFingerprint": "a8bb780cec1978d5",
+      "completed": true,
+      "intermediateErrors": 0,
+      "result": "review",
+      "recommendations": 3
+    },
+    {
+      "id": "08-poster",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "systematic-debugging",
+      "elapsedSeconds": 64.8,
+      "threadFingerprint": "ed354433dbceca1e",
+      "completed": true,
+      "intermediateErrors": 0,
+      "result": "review",
+      "recommendations": 4
+    },
+    {
+      "id": "09-fur",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "systematic-debugging",
+      "elapsedSeconds": 99.0,
+      "threadFingerprint": "2ad95002aea206da",
+      "completed": true,
+      "intermediateErrors": 0,
+      "result": "review",
+      "recommendations": 4
+    },
+    {
+      "id": "10-looks",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "systematic-debugging",
+      "elapsedSeconds": 58.5,
+      "threadFingerprint": "a5d793dfbcf2df04",
+      "completed": true,
+      "intermediateErrors": 0,
+      "result": "review",
+      "recommendations": 4
+    },
+    {
+      "id": "11-fidelity",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "systematic-debugging",
+      "elapsedSeconds": 57.0,
+      "threadFingerprint": "7d617b10af2701c8",
+      "completed": true,
+      "intermediateErrors": 0,
+      "result": "review",
+      "recommendations": 4
+    },
+    {
+      "id": "12-dynamic",
+      "model": "gpt-6.3-astra",
+      "effort": "max",
+      "workflow": "verification-before-completion",
+      "elapsedSeconds": 192.9,
+      "threadFingerprint": "bb54066977cb7aff",
+      "completed": true,
+      "intermediateErrors": 0,
+      "result": "review",
+      "recommendations": 3
+    }
   ]
 }

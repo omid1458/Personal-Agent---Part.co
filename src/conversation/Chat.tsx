@@ -1,13 +1,14 @@
-import {useLayoutEffect,useRef,useState} from 'react'
+import {useLayoutEffect,useRef,useState,type RefObject} from 'react'
 import {motion} from 'motion/react'
 import {
-  ArrowDown,ArrowUp,AudioLines,Bookmark,CalendarDays,ChartNoAxesColumn,ChevronLeft,
+  ArrowDown,ArrowUp,AudioLines,Bookmark,CalendarDays,CalendarPlus,ChartNoAxesColumn,ChevronLeft,
   ClipboardCheck,Mic,NotebookPen,Plus,Square,Volume2,X
 } from 'lucide-react'
 import type {Pal} from '../companions'
 import {Stage} from '../art/Stage'
 import {Poster} from '../art/Poster'
 import {prompts} from './assistant'
+import {textDirection} from '../duo/direction'
 import {status} from './Talk'
 import {Answer} from './Answer'
 import type {ConversationState} from './useConversation'
@@ -25,28 +26,40 @@ type ChatProps={
   pal:Pal
   still:boolean
   nickname:string
+  guided:boolean
+  skip:()=>void
   behavior:AgentOptions
   actions:(trigger:HTMLButtonElement)=>void
 }
 
-function Suggestions({chat,pal,still,nickname}:ChatProps){
-  return <div className="empty-chat">
+function Suggestions({chat,pal,still,nickname,guided,skip,insert}:ChatProps & {insert:()=>void}){
+  const editing=!!chat.thread.draft.trim()
+  return <div className="empty-chat" data-guided={guided} data-editing={editing}>
     <div className="empty-art">
       <Stage id="friends" compact={false} pal={pal} still={still} expression="idle"/>
     </div>
     <div className="welcome-bubble">
-      <h2><bdi>{nickname}</bdi>، از کجا شروع کنیم؟</h2>
+      <h2><bdi>{nickname}</bdi>، {guided?'یه جلسهٔ آزمایشی بچینیم؟':'از کجا شروع کنیم؟'}</h2>
+      {guided&&<p className="prompt-hint" role="status">{editing?
+        'متن رو بررسی کن و روی دکمهٔ ارسال بزن.':
+        'روی این پیشنهاد بزن. قبل از ارسال می‌تونی متنش رو تغییر بدی.'}</p>}
+      {!editing&&<button type="button" className="sample-meeting" onClick={insert}>
+        <span className="row-symbol"><CalendarPlus size={19} aria-hidden/></span>
+        <span>{prompts.appointment}</span>
+        <ChevronLeft size={17} aria-hidden/>
+      </button>}
+      {guided?<button className="skip-sample" type="button" onClick={skip}>رد کردن تور</button>:
       <div className="suggestions">
         {suggestions.map(([prompt,label,Icon])=><button type="button" key={label} onClick={()=>chat.send(prompt)}>
           <Icon size={18}/>{label}<ChevronLeft size={16} aria-hidden/>
         </button>)}
-      </div>
+      </div>}
     </div>
   </div>
 }
 
-function Composer({chat,actions,pal}:Pick<ChatProps,'chat'|'actions'|'pal'>){
-  const field=useRef<HTMLTextAreaElement>(null)
+type ComposerProps=Pick<ChatProps,'chat'|'actions'|'pal'> & {field:RefObject<HTMLTextAreaElement|null>}
+function Composer({chat,actions,pal,field}:ComposerProps){
   const {thread,busy,setDraft,send}=chat
   useLayoutEffect(()=>{
     const el=field.current!
@@ -69,7 +82,7 @@ function Composer({chat,actions,pal}:Pick<ChatProps,'chat'|'actions'|'pal'>){
       <Plus size={24} strokeWidth={1.85}/>
     </button>
     <form className="composer" onSubmit={event=>{event.preventDefault();submit()}}>
-      <textarea dir="auto" ref={field} rows={1} value={thread.draft}
+      <textarea dir={textDirection(thread.draft)} ref={field} rows={1} value={thread.draft}
         onKeyDown={event=>{
           if(event.key==='Enter'&&!event.shiftKey&&!event.nativeEvent.isComposing){
             event.preventDefault()
@@ -95,6 +108,21 @@ export function Chat(props:ChatProps){
   const {chat,still,pal,behavior}=props
   const {thread,busy,voice,send,target}=chat
   const scroll=useRef<HTMLDivElement>(null)
+  const field=useRef<HTMLTextAreaElement>(null)
+  const inserting=useRef(false)
+  function insert(){
+    inserting.current=true
+    chat.setDraft(prompts.appointment)
+    field.current?.focus({preventScroll:true})
+  }
+  // Place the caret in the commit that inserts the sample. A later animation
+  // frame could overwrite a selection already made by the person editing it.
+  useLayoutEffect(()=>{
+    if(!inserting.current)return
+    inserting.current=false
+    const input=field.current
+    if(input&&input.value===prompts.appointment)input.setSelectionRange(input.value.length,input.value.length)
+  },[thread.draft])
   const tail=useRef<HTMLDivElement>(null)
   const [aboveEnd,showDown]=useState(false)
   const empty=!thread.turns.length&&!busy
@@ -110,13 +138,13 @@ export function Chat(props:ChatProps){
     view.scrollTo({top,behavior:!still&&(newMessage||busy)?'smooth':'instant'})
     showDown(view.scrollHeight-view.scrollTop-view.clientHeight>120)
   },[thread.id,thread.turns.length,busy?.turn,target])
-  return <div className="chat-view">
+  return <div className="chat-view" data-guided={props.guided}>
     <div className="chat-log" ref={scroll} role="log" aria-label="گفت‌وگو" aria-relevant="additions"
       onScroll={event=>{
         const el=event.currentTarget
         showDown(el.scrollHeight-el.scrollTop-el.clientHeight>120)
       }}>
-      {empty&&<Suggestions {...props}/>}
+      {empty&&<Suggestions {...props} insert={insert}/>}
       {thread.turns.map(({question,answer,via,time:stamp,savedAt},i)=>{
         const latest=i===thread.turns.length-1&&!busy
         const timestamp=i===0||stamp-thread.turns[i-1].time>300000
@@ -157,6 +185,6 @@ export function Chat(props:ChatProps){
       onClick={()=>scroll.current?.scrollTo({top:scroll.current.scrollHeight,behavior:still?'instant':'smooth'})}>
       <ArrowDown size={20}/></button>}
     {voice.error&&<p className="voice-error" role="alert">{voice.error}</p>}
-    <Composer {...props}/>
+    <Composer {...props} field={field}/>
   </div>
 }

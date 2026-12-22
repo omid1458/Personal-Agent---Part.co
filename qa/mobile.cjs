@@ -1,6 +1,8 @@
 const { chromium, webkit } = require('playwright')
+const onboarding = require('./onboarding.cjs')
 const navigation = require('./navigation.cjs')
 const scope = require('./scope.cjs')
+const wardrobe = require('./wardrobe.cjs')
 
 async function main() {
   const engine = process.argv[2] || 'chrome'
@@ -12,6 +14,8 @@ async function main() {
     : await chromium.launch({ channel: engine === 'chrome' ? 'chrome' : undefined })
   try {
     console.log(engine, browser.version())
+    await onboarding(browser)
+    await wardrobe(browser)
     await navigation(browser)
     await scope(browser)
     console.log('V16 and V21 passed navigation and independent agent settings')

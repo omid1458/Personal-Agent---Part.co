@@ -8,6 +8,7 @@ import {Action} from '../EntryParts'
 import type {Entry} from '../useEntry'
 import type {Expression} from '../art/expression'
 import {displayName} from '../duo/names'
+import {textDirection} from '../duo/direction'
 
 export function Portrait({pal}:{pal:Pal}){
   return <span className="portrait" aria-hidden="true" style={{background:colors[pal.color].paper}}>
@@ -47,6 +48,66 @@ const preview=[
   ['working','کار کردن',Settings],['speaking','صحبت',AudioLines]
 ] as const
 
+type DesignerProps={
+  model:Pal
+  still:boolean
+  compact:boolean
+  update:(patch:Partial<Pal>)=>void
+  commit:(name:string)=>void
+  cancel:()=>void
+  creating?:boolean
+  expression?:Expression
+  onReact?:(cue:Expression)=>void
+}
+
+export function Designer({model,still,compact,update,commit,cancel,creating,expression,onReact}:DesignerProps){
+  const [trait,setTrait]=useState<Trait>('style')
+  const [manner,setManner]=useState<Expression>('idle')
+  const errorId=useId()
+  const name=useRef<HTMLInputElement>(null)
+  const [error,setError]=useState(false)
+  return <>
+    <div className="studio-hero">
+      <PalStage pal={model} still={still} compact={compact} expression={error?'curious':expression==='listening'?'listening':manner}/>
+    </div>
+    <div className="manner" role="group" aria-label="پیش‌نمایش رفتار">
+      {preview.map(([cue,label,Icon])=><button key={cue} type="button" data-cue={cue}
+        aria-pressed={manner===cue} onClick={()=>{setManner(cue);onReact?.(cue)}}>
+        <Icon size={18} aria-hidden="true"/>{label}
+      </button>)}
+    </div>
+    <form className="editor" noValidate onSubmit={ev=>{
+        ev.preventDefault()
+        const saved=creating||onReact?displayName(model.name):model.name.trim()
+        if(!saved){setError(true);name.current?.focus();onReact?.('curious');return}
+        commit(saved)
+      }}>
+        <label className="name-field"><span>نام دستیار</span>
+          <input ref={name} name="agent-name" required autoComplete="off" type="text" maxLength={18} dir={textDirection(model.name)}
+            enterKeyHint="done"
+            value={model.name} placeholder={creating?"یک اسم انتخاب کن":undefined} aria-invalid={error} aria-describedby={error?errorId:undefined}
+            onFocus={()=>onReact?.('listening')} onBlur={()=>onReact?.(manner)} onChange={e=>{setError(false);update({name:e.target.value})}}/>
+        </label>
+        {error&&<p className="issue" role="alert" id={errorId}>یک نام برای دستیار بنویسید.</p>}
+        <div className="trait-tabs" role="group" aria-label="ویژگی دستیار">
+          {(Object.keys(traits) as Trait[]).map(key=>
+            <button type="button" data-trait={key} key={key} onClick={()=>setTrait(key)}
+              aria-pressed={key===trait}>{traits[key]}</button>)}
+        </div>
+        <div className="trait-options">
+          <TraitButtons key={trait} trait={trait} look={model} value={model[trait]} choose={v=>{
+            update({[trait]:v})
+            if(trait==='mood')setManner('idle')
+          }}/>
+        </div>
+        <div className="edit-actions">
+          <Action label={creating?"ساخت دستیار":"ذخیره"} className="save-pal" icon={<Check size={18}/>}/>
+          {!creating&&<button type="button" className="cancel-pal" onClick={cancel}>لغو</button>}
+        </div>
+      </form>
+  </>
+}
+
 type EditorProps={
   friends:Companions
   entry:Pick<Entry,'overlay'|'dismiss'>
@@ -59,11 +120,7 @@ type EditorProps={
 
 
 export function Studio({friends:f,entry,still,compact,expression,onReact,titleId='dialog-title'}:EditorProps){
-  const errorId=useId()
-  const [trait,setTrait]=useState<Trait>('style')
-  const [manner,setManner]=useState<Expression>('idle')
-  const name=useRef<HTMLInputElement>(null)
-  const [error,setError]=useState(false)
+  const [resets,reset]=useState(0)
   const editing=!!f.draft
   const standalone=entry.overlay==='edit'
   function cancel(){
@@ -79,58 +136,26 @@ export function Studio({friends:f,entry,still,compact,expression,onReact,titleId
     else if(wasEditing.current)editButton.current?.focus({preventScroll:true})
     panel.current?.closest('.overlay')?.scrollTo(0,0)
     wasEditing.current=editing
-    setError(false)
   },[editing])
   return <div ref={panel} data-style={model.style} tabIndex={-1} className={'studio '+(editing?'editing':'choosing')} style={{background:colors[model.color].paper}}>
     <header className="studio-bar">
       <button type="button" className="studio-close" aria-label={editing?'لغو تغییرات':'بستن'} onClick={editing?cancel:entry.dismiss}><X size={22}/></button>
       <h2 id={titleId}>{editing?'شخصی‌سازی':'دستیار من'}</h2>
-      {editing?<button type="button" aria-label="بازنشانی ظاهر و نام" className="restore" onClick={()=>{f.reset();setError(false);setManner('idle');onReact?.('idle')}}>
+      {editing?<button type="button" aria-label="بازنشانی ظاهر و نام" className="restore" onClick={()=>{f.reset();reset(n=>n+1);onReact?.('idle')}}>
         <RotateCcw size={20}/></button>:<span/>}
     </header>
-    <div className="studio-hero">
-      <PalStage pal={model} still={still} compact={compact} expression={error?'curious':expression==='listening'?'listening':manner}/>
-    </div>
-    {editing&&<div className="manner" role="group" aria-label="پیش‌نمایش رفتار">
-      {preview.map(([cue,label,Icon])=><button key={cue} type="button" data-cue={cue}
-        aria-pressed={manner===cue} onClick={()=>{setManner(cue);onReact?.(cue)}}>
-        <Icon size={18} aria-hidden="true"/>{label}
-      </button>)}
-    </div>}
-    {editing?<form className="editor" noValidate onSubmit={ev=>{
-        ev.preventDefault()
-        const saved=onReact?displayName(model.name):model.name.trim()
-        if(!saved){setError(true);name.current?.focus();onReact?.('curious');return}
-        f.commit(saved)
+    {editing?<Designer key={resets} model={model} still={still} compact={compact} expression={expression}
+      onReact={onReact} update={f.update} cancel={cancel} commit={name=>{
+        f.commit(name)
         if(standalone)entry.dismiss()
-      }}>
-        <label className="name-field"><span>نام دستیار</span>
-          <input ref={name} required autoComplete="off" type="text" maxLength={18} dir="auto"
-            value={model.name} aria-invalid={error} aria-describedby={error?errorId:undefined}
-            onFocus={()=>onReact?.('listening')} onBlur={()=>onReact?.(manner)} onChange={e=>{setError(false);f.update({name:e.target.value})}}/>
-        </label>
-        {error&&<p className="issue" role="alert" id={errorId}>یک نام برای دستیار بنویسید.</p>}
-        <div className="trait-tabs" role="group" aria-label="ویژگی دستیار">
-          {(Object.keys(traits) as Trait[]).map(key=>
-            <button type="button" data-trait={key} key={key} onClick={()=>setTrait(key)}
-              aria-pressed={key===trait}>{traits[key]}</button>)}
-        </div>
-        <div className="trait-options">
-          <TraitButtons key={trait} trait={trait} look={model} value={model[trait]} choose={v=>{
-            f.update({[trait]:v})
-            if(trait==='mood')setManner('idle')
-          }}/>
-        </div>
-        <div className="edit-actions">
-          <Action label="ذخیره" className="save-pal" icon={<Check size={18}/>}/>
-          <button type="button" className="cancel-pal" onClick={cancel}>لغو</button>
-        </div>
-      </form>:
+      }}/>:<>
+      <div className="studio-hero"><PalStage pal={model} still={still} compact={compact} expression={expression}/></div>
       <div className="choose-pal">
         <Switcher friends={f}/>
         <Selectors friends={f}/>
         <button type="button" className="pal-edit" ref={editButton} onClick={f.start}><Pencil size={17}/>شخصی‌سازی</button>
         <Action label={'ادامه با '+f.current.name} className="select-pal" onClick={entry.dismiss}/>
-      </div>}
+      </div>
+    </>}
   </div>
 }

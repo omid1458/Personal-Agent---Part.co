@@ -2,22 +2,14 @@ import {Group, Mesh, MeshStandardMaterial, OctahedronGeometry} from 'three'
 import {arc, ball, hoop} from './parts'
 import type {Frame} from './state'
 
-const inks=['#ff8864','#ffcb27','#ffa8dd','#cf994a','#ff997b']
-
 // Cues sit in the camera plane so they stay readable during head turns.
 export function signals(root:Group){
-  const ear=new Group()
   const waves=new Group()
   const thoughts=new Group()
   const dial=new Group()
   const voice=new Group()
-  const shell=ball(ear,'#ff8473',[0,0,0],[.22,.303,.14],.55)
-  const pad=ball(ear,'#fff1c8',[.02,.045,.089],[.153,.209,.081])
-  arc(ear,[[.048,.13,.165],[-.04,.138,.17],[-.045,.04,.177],[.025,-.002,.175],
-    [.005,-.078,.172]],.022,'#a94e57')
-  ear.add(waves)
   for(const k of [0,1]){
-    const x=.242+k*.125
+    const x=.066+k*.125
     const h=.12+k*.09
     arc(waves,[[x,-h,.04],[x+.058+k*.021,.016,.04],[x,h,.04]],.026,'#5a4788')
   }
@@ -42,28 +34,29 @@ export function signals(root:Group){
       arc(voice,[[x,-h,0],[x+side*.059,0,0],[x,h,0]],.026,'#6453a0')
     }
   }
-  root.add(ear,thoughts,dial,voice)
+  root.add(waves,thoughts,dial,voice)
   return (frame:Frame,headY:number)=>{
     const {expression,still,pal}=frame
     const age=still?3:frame.expressionAge??0
     const phase=still?0:age
     const rise=still?1:1-Math.exp(-age*12)*Math.cos(age*15)
     const style=pal?.style??0
-    const shade=inks[style]
     const high=pal?.prop===2
     const leftTrim=pal?.prop===4||pal?.prop===5
-    const crown=style===2||pal?.prop===3||pal?.prop===6
-    ear.visible=expression==='hearing'
+    const crown=style===2||style===1||style===4||pal?.prop===3||pal?.prop===6
+    waves.visible=expression==='hearing'
     thoughts.visible=expression==='thinking'
     dial.visible=expression==='working'
     voice.visible=expression==='speaking'
-    if(ear.visible){
-      shell.material.color.set(shade)
-      pad.material.color.set(style===3?'#fff5dc':'#ffe1cf')
-      ear.position.set(1.025,headY+(high?.54:.19),.90)
-      ear.rotation.z=-.31+.085*Math.sin(phase*8)
-      ear.scale.setScalar(rise*(style===2?.86:.95))
-      waves.scale.setScalar(1+.12*Math.sin(phase*10))
+    if(waves.visible){
+      const highEar=style===2||style===4||style===1
+      const sideEar = !highEar && !high
+      const side = sideEar ? 1.36 : 1.285
+      waves.position.set(side,headY+(highEar ? .85 : high ? .54 : .19),.9)
+      waves.rotation.z=highEar?.27:0
+      // The side ear sits farther out. Reserve room for the spring overshoot.
+      const pulse = rise*(.91+.08*Math.sin(phase*10))
+      waves.scale.set(sideEar ? .76*pulse : pulse,pulse,1)
     }
     if(thoughts.visible){
       thoughts.position.set(leftTrim?1.05:crown?-1.19:-1.04,headY+(crown?1.29:1.06),1.17)
@@ -83,5 +76,6 @@ export function signals(root:Group){
       voice.position.set(0,headY-.26,1.18)
       voice.scale.set(rise,rise*(1.03+.23*Math.sin(phase*15)),1)
     }
+    return {rise,phase}
   }
 }

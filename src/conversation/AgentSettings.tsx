@@ -2,9 +2,9 @@ import {useId,useRef,useState,type FormEvent} from 'react'
 import {Bell,Check,ChevronLeft,ClipboardList,Plus,Repeat2,RotateCcw,SlidersHorizontal,Trash2} from 'lucide-react'
 import {motion} from 'motion/react'
 import {Stage} from '../art/Stage'
-import {initialPals,type Companions} from '../companions'
 import {TraitButtons,traits,type Trait} from '../Traits'
 import {displayName} from '../duo/names'
+import {textDirection} from '../duo/direction'
 import {Layer} from './Layer'
 import {repeats,type Task,type Workspace} from './workspace'
 
@@ -15,7 +15,6 @@ function Switch({label,checked,change}:{label:string,checked:boolean,change:()=>
 }
 
 type Props={
-  friends:Companions
   agent:number
   work:Workspace
   close:()=>void
@@ -23,11 +22,11 @@ type Props={
 }
 type Group='appearance'|'instructions'|'routines'
 
-export function AgentSettings({friends,agent,work,close,still}:Props){
+export function AgentSettings({agent,work,close,still}:Props){
   const formId=useId()
   const name=useRef<HTMLInputElement>(null)
   const routineInput=useRef<HTMLInputElement>(null)
-  const [model,edit]=useState(friends.pals[agent])
+  const [model,edit]=useState(work.agents[agent].profile)
   const [behavior,setBehavior]=useState(work.options(agent))
   const [routines,setRoutines]=useState(()=>work.tasks.filter(row=>row.agent===agent&&row.repeat!=='once'))
   const [routine,setRoutine]=useState('')
@@ -37,7 +36,7 @@ export function AgentSettings({friends,agent,work,close,still}:Props){
   const [trait,pick]=useState<Trait>('style')
   const [error,setError]=useState(false)
   const [reading,watch]=useState(false)
-  const appearance=['style','mood','prop'] as const
+  const appearance=['style','outfit','mood','prop'] as const
 
   function save(event:FormEvent){
     event.preventDefault()
@@ -47,7 +46,7 @@ export function AgentSettings({friends,agent,work,close,still}:Props){
       name.current?.focus()
       return
     }
-    friends.save(agent,{...model,name:cleanName,role:displayName(model.role)})
+    work.editAgent(agent,{...model,name:cleanName,role:displayName(model.role)})
     work.saveSettings(agent,behavior,displayName(routine)?[...routines,newRoutine()]:routines)
     close()
   }
@@ -84,12 +83,12 @@ export function AgentSettings({friends,agent,work,close,still}:Props){
         <Stage id="friends" pal={model} compact={false} still={still} expression={reading?'reading':'idle'}/>
       </div>
       <div className="pref-group profile-fields" onFocus={()=>watch(true)} onBlur={()=>watch(false)}>
-        <input ref={name} name="agent-name" aria-label="نام دستیار" dir="auto" maxLength={18} required
+        <input ref={name} name="agent-name" aria-label="نام دستیار" dir={textDirection(model.name)} maxLength={18} required
           placeholder="نام دستیار" autoComplete="off" value={model.name} aria-invalid={error}
           aria-describedby={error?formId+'-error':undefined}
           onChange={event=>{setError(false);edit({...model,name:event.target.value})}}/>
         {error&&<p className="issue" id={formId+'-error'} role="alert">نام دستیار را وارد کن.</p>}
-        <input name="agent-title" value={model.role} dir="auto" maxLength={48} aria-label="عنوان دستیار"
+        <input name="agent-title" value={model.role} dir={textDirection(model.role)} maxLength={48} aria-label="عنوان دستیار"
           placeholder="عنوان دستیار (اختیاری)" autoComplete="off" onChange={event=>edit({...model,role:event.target.value})}/>
       </div>
       <h3>ظاهر دستیار</h3>
@@ -98,7 +97,7 @@ export function AgentSettings({friends,agent,work,close,still}:Props){
           {options('color')}
           {options('shape')}
         </div>
-        {disclosure('appearance','سبک، چهره و لوازم',SlidersHorizontal)}
+        {disclosure('appearance','سبک، لباس، چهره و لوازم',SlidersHorizontal)}
         {expanded==='appearance'&&<div className="extra-traits">
           <div className="trait-tabs" role="group" aria-label="جزئیات ظاهر">
             {appearance.map(key=><button type="button" key={key} data-trait={key} aria-pressed={key===trait}
@@ -110,7 +109,7 @@ export function AgentSettings({friends,agent,work,close,still}:Props){
         </div>}
         <button type="button" className="pref-link reset-look" onClick={()=>{
           const {name,role}=model
-          edit({...initialPals[agent],name,role})
+          edit({...work.agents[agent].original,name,role})
         }}><RotateCcw size={17}/>بازنشانی ظاهر</button>
       </div>
       <h3>رفتار دستیار</h3>
@@ -135,7 +134,7 @@ export function AgentSettings({friends,agent,work,close,still}:Props){
               <Trash2 size={17}/></button>
           </div>)}
           <div className="add-routine">
-            <input ref={routineInput} dir="auto" placeholder="عنوان کار" aria-label="عنوان کار تکرارشونده" maxLength={80}
+            <input ref={routineInput} dir={textDirection(routine)} placeholder="عنوان کار" aria-label="عنوان کار تکرارشونده" maxLength={80}
               value={routine} onChange={event=>setRoutine(event.target.value)}
               onKeyDown={event=>{
                 if(event.key==='Enter'&&!event.nativeEvent.isComposing){event.preventDefault();addRoutine()}

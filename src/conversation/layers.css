@@ -38,7 +38,7 @@
 .pref-group+.pref-group{margin-top:12px}
 .pref-group>*+*,.routine-item+.routine-item,.response-options button+button{border-top:1px solid var(--hairline)}
 .profile-fields input{
-  min-height:49px;width:100%;border-radius:0;text-align:center;font-size:16px;
+  min-height:49px;width:100%;border-radius:0;font-size:16px;
   font-weight:475;color:var(--sub);padding-inline:7px;
 }
 .profile-fields input:first-child{font-size:19px;min-height:53px;color:var(--ink);font-weight:705}
@@ -70,7 +70,7 @@
 .pref-link.reset-look{color:var(--blue);font-weight:515;font-size:14px}
 .pref-link:focus-visible,.setting-switch:focus-visible{outline-offset:0;border-radius:9px}
 .extra-traits{padding:9px 0 14px}
-.extra-traits .trait-tabs{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px;background:#e6e6e9}
+.extra-traits .trait-tabs{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:10px;background:#e6e6e9}
 .extra-traits .choices:not(.color) button{background:white;min-width:0}
 .setting-switch{justify-content:space-between}
 .setting-switch i{position:relative;width:49px;height:29px;border-radius:25px;background:#b8b8bf;transition:background .22s}

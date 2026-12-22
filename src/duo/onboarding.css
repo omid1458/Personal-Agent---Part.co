@@ -1,4 +1,4 @@
-.alias-form,.brief,.integrations,.finish{
+.alias-form,.brief,.integrations{
   flex:1 0 auto;
   display:flex;flex-direction:column;align-items:stretch;
   padding-top:clamp(16px,4.4cqh,45px);
@@ -32,7 +32,6 @@
   display:inline-block;vertical-align:bottom;max-width:calc(100% - 3.5em);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.duo .finish h1 bdi:dir(ltr){word-break:break-all}
 .brief .sample{flex:1 0 320px;display:flex;flex-direction:column;margin:0 0 2cqh;justify-content:center}
 .sample .company{max-height:min(41cqh,94cqw);flex-basis:172px}
 .sample .tasks{
@@ -92,34 +91,59 @@
 .sorbet .link-indicator{position:relative;top:auto;left:auto;margin-inline-start:auto;margin-inline-end:4px}
 .duo .connection-note{font-size:13px;margin-block:clamp(13px,2.2cqh,20px) clamp(21px,4.5cqh,45px)}
 .duo .services-next.secondary{box-shadow:0 3px 10px #1619370c,inset 0 0 0 1px #16182a14;background:white}
-.preparing{display:grid;justify-items:center;margin-block:auto;align-content:center}
-.duo .preparing h1{font-size:clamp(19px,5.25cqw,23px);font-weight:660;margin-bottom:6px}
-.duo .preparing p{font-size:14px}
-.progress-ring{position:relative;display:block;width:30px;height:30px;margin-bottom:23px}
-.progress-ring i{
-  position:absolute;top:0;left:13px;width:4px;height:10px;background:#59595e;
-  border-radius:4px;transform-origin:center 15px;animation:spinner .8s infinite steps(8);
-}
-@keyframes spinner{from{opacity:1}to{opacity:.13}}
-.finish{align-items:center;text-align:center;padding-top:clamp(16px,5cqh,49px)}
-.all-set{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:575;color:#0b6f50}
 .arrival{display:flex;position:relative;isolation:isolate;width:100%;flex:1 0 190px}
 .arrival .pal-stage{inset:0 -5% 4%}
 .arrival .contact{bottom:6%}
-.finish header{margin:2cqh auto 6cqh}
-.duo .finish header p{margin-top:7px}
-.finish p bdi{font-weight:660;color:var(--ink)}
-.duo .finish .connected-tools{font-size:13px;color:#24694f}
-.begin-talk{width:100%}
-.welcome-settings{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:8px}
-.welcome-settings button{
-  display:flex;align-items:center;justify-content:center;min-height:44px;gap:5px;
-  font-weight:560;color:#4f505a;padding:3px 5px;font-size:13px;
+.welcome-scene{
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  flex:1 0 auto;justify-content:center;isolation:isolate;
 }
-.welcome-settings button:hover{text-decoration:underline;text-underline-offset:3px}
-@container phone (max-width:352px){
-  .welcome-settings button{font-size:12px}
-  .welcome-settings{gap:1px}
+.welcome-scene .arrival{
+  flex:1 0 174px;max-height:min(46cqh,105cqw);margin:1cqh auto 2cqh;
+  --halo:#cdf3c8;--spark:#75ad56;
+}
+.sorbet .welcome-scene .arrival{--halo:#ffd1c2;--spark:#fc7f5e}
+.welcome-scene .arrival:before{
+  content:"";position:absolute;inset:2% 1% 0;z-index:-2;
+  background:radial-gradient(closest-side,var(--halo),transparent);opacity:.55;
+  animation:ava-breath 3.2s ease-in-out infinite alternate;
+}
+@keyframes ava-breath{to{opacity:.82;transform:scale(1.11)}}
+.welcome-scene .pal-stage{inset:-1% -6% 3%}
+.welcome-scene .contact{bottom:4%;opacity:.74}
+.glint{position:absolute;color:var(--spark);top:22%;right:12%;width:21px;animation:twinkle 2.7s ease-in-out infinite}
+.glint+.glint{right:auto;left:9%;top:61%;width:15px;animation-delay:-.95s}
+@keyframes twinkle{0%,100%{opacity:.26;transform:scale(.62) rotate(-12deg)}50%{opacity:.9;transform:scale(1) rotate(7deg)}}
+.welcome-scene header{width:min(100%,390px);margin:0 auto auto}
+.welcome-scene header p{margin:4px auto 0}
+.duo .welcome-scene .tour-question{
+  margin:clamp(12px,2.4cqh,23px) auto 0;max-width:20em;
+  color:var(--ink);font-weight:560;font-size:clamp(15px,4.35cqw,18px);
+}
+.narration{display:block;position:relative;text-wrap:balance;overflow-wrap:anywhere}
+.line-space{display:block;visibility:hidden;user-select:none}
+.typed{position:absolute;inset:0}
+.typed[data-typing=true]:after{
+  content:"";display:inline-block;vertical-align:middle;background:currentColor;
+  width:2px;height:1.04em;border-radius:4px;margin-inline:2px;opacity:.62;
+}
+.welcome-actions{width:100%;margin-top:clamp(19px,4cqh,39px);position:relative}
+.skip-intro{
+  display:flex;align-items:center;justify-content:center;gap:6px;position:absolute;
+  min-height:46px;inset:0;margin:auto;width:fit-content;height:fit-content;
+  font-size:14px;color:var(--muted);font-weight:560;border-radius:22px;padding:0 12px;
+}
+.start-paths{display:grid;gap:6px}
+.start-paths .start-direct{background:transparent;box-shadow:none;flex-direction:row-reverse}
+@media(hover:hover){
+  .skip-intro:hover,.start-paths .start-direct:hover{background:#12121608}
+}
+@container phone (max-height:650px){
+  .welcome-scene .arrival{flex-basis:130px;margin-block:0 6px}
+  .welcome-actions{margin-top:14px}
+  .start-paths{gap:2px}
+  .duo .welcome-scene header p{font-size:13px}
+  .duo .welcome-scene .tour-question{font-size:14px;margin-top:8px}
 }
 .notification-page{display:flex;flex-direction:column;align-items:stretch;flex:1 0 auto}
 .notification-page .arrival{margin-top:1cqh;max-height:43cqh;flex-basis:154px}
@@ -156,7 +180,7 @@
   .services button[aria-pressed=false]:hover,.duo .services-next.secondary:hover{background:#f8f8fa}
 }
 @container phone (max-height:680px){
-  .alias-form,.brief,.integrations,.finish{padding-top:10px}
+  .alias-form,.brief,.integrations{padding-top:10px}
   .duo .flow>div>header h1,.duo .alias-form h1{font-size:22px}
   .duo :is(.alias-form,.brief,.integrations) header p{font-size:13px;margin-top:2px}
   .services button{padding-block:14px 11px;gap:5px}
@@ -173,8 +197,6 @@
   .sample .company{flex-basis:146px}
   .task{padding:11px 12px;gap:10px}
   .task small{font-size:12px}
-  .finish header{margin:0 auto 4cqh}
-  .finish .arrival{flex-basis:154px}
 }
 @container phone (max-height:495px){
   .duo[data-view=nickname] .page{padding-block:0 max(8px,env(safe-area-inset-bottom))}

@@ -4,6 +4,13 @@ import {Check, CircleHelp, Eye, EyeOff, LockKeyhole, UserRound} from 'lucide-rea
 import {Action, Beam} from '../EntryParts'
 import {demo, type Setup} from './useSetup'
 import {Company} from './Mascot'
+import {textDirection} from './direction'
+
+// Keep credentials in the native fields. Only the direction reaches the DOM.
+function align(input:HTMLInputElement){
+  const next=textDirection(input.value)
+  if(input.dir!==next)input.dir=next
+}
 
 type InvalidField='username'|'password'
 type LoginError={field:InvalidField, message:string}
@@ -28,10 +35,12 @@ export function Login({setup,still,help}:{setup:Setup,still:boolean,help:()=>voi
 
   function watchUsername(){
     if(timer.current)return
+    align(identity.current!)
     reveal(false)
     react('reading')
   }
   function protect(){
+    align(secret.current!)
     if(!timer.current)react('private')
   }
   function fail(field:InvalidField,message:string){
@@ -54,12 +63,14 @@ export function Login({setup,still,help}:{setup:Setup,still:boolean,help:()=>voi
     timer.current=window.setTimeout(()=>{
       timer.current=0
       password.value=''
+      align(password)
       if(!valid){
         setBusy(false)
         fail('password','نام کاربری یا رمز عبور درست نیست.')
         return
       }
       user.value=''
+      align(user)
       user.blur()
       password.blur()
       react('welcome')
@@ -78,8 +89,9 @@ export function Login({setup,still,help}:{setup:Setup,still:boolean,help:()=>voi
       transition={{type:'spring',stiffness:235,damping:29,mass:.92}}>
       <form className="sign-in" method="post" onSubmit={submit} noValidate
         onBlur={event=>{
-          if(timer.current||visible||event.relatedTarget===secret.current||event.relatedTarget===identity.current)return
+          if(timer.current||event.relatedTarget===secret.current||event.relatedTarget===identity.current)return
           if(event.relatedTarget?.closest('.show-password'))return
+          reveal(false)
           react('idle')
         }}>
         <header>
@@ -90,7 +102,7 @@ export function Login({setup,still,help}:{setup:Setup,still:boolean,help:()=>voi
           <div className="credential">
             <UserRound aria-hidden size={21}/>
             <label>
-              <input ref={identity} type="text" dir="ltr" name="username" autoComplete="username"
+              <input ref={identity} type="text" dir="rtl" name="username" autoComplete="username"
                 autoCapitalize="off" autoCorrect="off" spellCheck={false} placeholder=" "
                 readOnly={busy} required enterKeyHint="next" onFocus={watchUsername}
                 onInput={()=>{setIssue(null);watchUsername()}}
@@ -106,7 +118,7 @@ export function Login({setup,still,help}:{setup:Setup,still:boolean,help:()=>voi
           <div className="credential">
             <LockKeyhole aria-hidden size={21}/>
             <label>
-              <input ref={secret} name="password" type={visible?'text':'password'} dir="ltr" className="lbi-field" data-flip={Number(visible)}
+              <input ref={secret} name="password" type={visible?'text':'password'} dir="rtl" className="lbi-field" data-flip={Number(visible)}
                 autoComplete="current-password" autoCapitalize="off" autoCorrect="off" spellCheck={false}
                 placeholder=" " required readOnly={busy} enterKeyHint="go" onInput={()=>{setIssue(null);protect()}}
                 onFocus={protect} {...feedback('password')}/>

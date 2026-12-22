@@ -93,12 +93,13 @@ function createEye(face:Group,side:number){
     socket.scale.y=shut?1:1-blink*.93
     pupil.position.set(x*(anime?.027:.052),-y*.048,0)
     happy.rotation.z=side*.13
-    brow.visible=!shut&&(mood===3||mood===1||startled||pose.brows>0)
+    const tailored=style===3
+    brow.visible=!shut&&(tailored||mood===3||mood===1||startled||pose.brows>0)
     const tilt=mood===3?.43:mood===1?-.22:-.03
     brow.rotation.z=side*(tilt-pose.brows*.25)
     brow.position.y=(startled?.098:anime||comic?.066:0)+pose.brows*(side===1?.069:.022)
-    brow.scale.x=mood===1&&side===-1?.69:1
-    brow.scale.y=mood===1&&side===-1?.86:1
+    brow.scale.x=tailored?1.24:mood===1&&side===-1?.69:1
+    brow.scale.y=tailored?1.27:mood===1&&side===-1?.86:1
   }
 }
 
@@ -112,6 +113,7 @@ export function face(body:Group) {
   const tongue=ball(head,'#ff848e',[0,-.185,1.041],[.043,.021,.006])
   const flat=arc(head,[[-.06,-.154,1.011],[0,-.151,1.021],[.068,-.152,1.01]],.018,ink)
   return (look:Look,pose:Pose,x:number,y:number,blink:number,light:number,pressure:number)=>{
+    head.position.z=look.style===0?0:-.091
     eyes.forEach(update=>update(look,x,y,blink,pose,light))
     const {mood}=look
     const speech=pose.speech
@@ -120,20 +122,16 @@ export function face(body:Group) {
     const open=excited||pose.pondering||speech>0
     const startled=mood===6&&!pose.attention
     const playful=mood===5&&!pose.attention
-    const regal=look.style===3
-    const drop=regal?-.11:0
     flat.visible=solemn&&!open
-    flat.position.y=drop
     grin.visible=!solemn&&!startled&&!open&&(mood!==0||pressure>.39||pose.smile>0)
-    grin.position.y=drop
     grin.scale.x=pose.smile>0?.7+pose.smile*.72:1
     grin.rotation.z=playful?-.18:0
     snout.visible=open||startled
     const height=speech?.019+.086*speech:excited?.069:startled?.078:.041
-    snout.position.y=-.154+drop
+    snout.position.y=-.154
     snout.scale.set(speech?.083+.036*speech:excited?.103:startled?.064:.033,height,.018)
     tongue.visible=excited||speech>.37||(playful&&!pose.pondering)
-    tongue.position.set(playful?.02:0,-.159+drop-height*.5,1.042)
+    tongue.position.set(playful?.02:0,-.159-height*.5,1.042)
     tongue.scale.set(.045,playful?.046:height*.32,.006)
   }
 }

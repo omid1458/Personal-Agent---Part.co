@@ -4,7 +4,7 @@ import type {Reply} from './assistant'
 import type {AgentOptions} from './workspace'
 
 const icons={
-  meetings:CalendarDays,details:CalendarDays,progress:ClipboardCheck,report:ChartNoAxesColumn,
+  appointment:CalendarDays,meetings:CalendarDays,details:CalendarDays,progress:ClipboardCheck,report:ChartNoAxesColumn,
   note:NotebookPen,notes:NotebookPen,reminder:Clock3,prep:ClipboardCheck,help:Sparkles,hello:Sparkles
 }
 type AnswerProps={reply:Reply,ask:(question:string)=>void,next?:boolean,behavior:AgentOptions,busy?:boolean}

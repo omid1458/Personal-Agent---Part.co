@@ -24,7 +24,7 @@ const messages:Record<Permission,string>={
 }
 
 export function Notifications({setup,still}:ScreenProps){
-  const pal=setup.friends.current
+  const pal=setup.mascot
   const [state,setState]=useState<Permission>(current)
   const [dismissed,setDismissed]=useState(false)
   const active=useRef(true)
@@ -98,7 +98,7 @@ export function Notifications({setup,still}:ScreenProps){
         label={enabled?'ادامه':state==='pending'?'ادامه بدون انتظار':ask?'فعلاً نه':'ادامه بدون اعلان'}
         icon={enabled?<Check size={20}/>:undefined} onClick={()=>{
           active.current=false
-          setup.prepare()
+          setup.welcome()
         }}/>
     </div>
   </div>

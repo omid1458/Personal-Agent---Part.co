@@ -1,26 +1,24 @@
 import type {Look} from '../companions'
-import {protectedLook,type Expression} from './expression'
+import type {Expression} from './expression'
+import {columns,placement,portrait,rows} from './atlas'
 
-// The sheet consists of transparent renders from the same orthographic rig.
-// 180 coats, 35 faces, 8 props and four activity cues share a 16 × 15 grid.
-function Tile({index}:{index:number}){
-  const column=index%16
-  const row=Math.floor(index/16)
-  return <span className="render-layer" style={{backgroundPosition:(100*column/15)+'% '+(100*row/14)+'%'}}/>
+function Tile({index, trimmed=false}:{index?:number, trimmed?:boolean}){
+  if(index===undefined)return null
+  const {column,row,half}=placement(index)
+  return <span className="render-layer" data-crop={half ? 'crown' : trimmed ? 'lower' : undefined} style={{
+    backgroundSize:columns*100+'% '+rows*100+'%',
+    backgroundPosition:(100*column/(columns-1))+'% '+(100*row/(rows-1))+'%'
+  }}/>
 }
 
-const signals=['hearing','thinking','working','speaking']
-
 export function Poster({look,expression}:{look:Look,expression?:Expression}){
-  const {style,shape,color,prop}=look
-  const signal=signals.indexOf(expression??'')
-  let mood=look.mood
-  if(expression==='delight'||expression==='welcome')mood=2
-  if(expression==='reading'||expression==='listening'||(expression==='ready'&&mood===3)||signal>=0)mood=1
+  const layers=portrait(look,expression)
   return <span className="render-poster" aria-hidden="true">
-    <Tile index={style*36+shape*6+color}/>
-    {protectedLook(expression)?<span className="sleepy-face"><i/><i/></span>:<Tile index={180+style*7+mood}/>}
-    {prop>0&&<Tile index={215+prop}/>}
-    {signal>=0&&<Tile index={223+signal}/>}
+    <Tile index={layers.body} trimmed={layers.crown!==undefined}/>
+    <Tile index={layers.crown}/>
+    <Tile index={layers.tailoring}/>
+    {layers.face===undefined?<span className="sleepy-face"><i/><i/></span>:<Tile index={layers.face}/>}
+    <Tile index={layers.accessory}/>
+    <Tile index={layers.signal}/>
   </span>
 }

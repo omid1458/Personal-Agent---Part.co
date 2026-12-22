@@ -8,7 +8,6 @@ module.exports = async function navigation(b) {
       hasTouch: true, reducedMotion: id === 16 ? 'reduce' : 'no-preference'
     })
     await convo(p, id)
-    await p.locator('.to-chat').click()
     const field = p.locator('.composer textarea')
     const hub = p.locator('.open-history')
     const panel = p.locator('.hub-scroll[role="tabpanel"]')
@@ -65,7 +64,7 @@ module.exports = async function navigation(b) {
     await visit('tasks')
     const rows = panel.locator('.task-line')
     const before = await rows.count()
-    assert.equal(before, 3)
+    assert.equal(before, 1)
     await panel.locator('.add-task').click()
     const form = p.locator('.new-task-form')
     const title = form.getByRole('textbox', { name: 'عنوان کار' })
