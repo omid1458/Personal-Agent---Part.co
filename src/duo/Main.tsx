@@ -4,6 +4,8 @@ import {MotionConfig} from 'motion/react'
 import {AnimateUIProvider} from '@animate-ui/react/provider'
 import {Info, Pause, Play, RotateCcw, X} from 'lucide-react'
 import {SquiCircleFilterStatic} from '../Squircle'
+import {Atmosphere,useAtmosphere} from '../atmosphere/Atmosphere'
+import {trackTypingDirection} from './direction'
 import {Device} from './Device'
 import {checkPersianWeight} from './typography'
 import {demo, type Variant} from './useSetup'
@@ -24,6 +26,12 @@ import '../conversation/hub.css'
 import '../conversation/layers.css'
 import '../calendar/calendar.css'
 import '../calendar/sheets.css'
+import '../atmosphere/sky.css'
+import '../atmosphere/materials.css'
+import '../atmosphere/weather.css'
+import '../conversation/home.css'
+import '../conversation/presence.css'
+import '../conversation/tour.css'
 
 const variants:Variant[]=[21,16]
 const requested=Number(new URL(location.href).searchParams.get('v'))
@@ -52,7 +60,7 @@ function Guide({close}:{close:()=>void}){
       <p>مجوز اعلان و میکروفون با انتخاب خودت از مرورگر درخواست می‌شود. مرورگر ممکن است صدا را برای تشخیص گفتار ارسال کند.</p>
       <p>کارها و رویدادهای هر طرح در همین مرورگر با نام مستعارت ذخیره می‌شوند. ساعت‌ها به وقت تهران هستند. گفت‌وگوها، دستیارها و نشانک‌ها تا شروع دوباره یا بارگذاری صفحه می‌مانند.</p>
       <p>ورود، اتصال ابزارها و پاسخ‌های دستیار آزمایشی‌اند. برای ویرایش دستیار روی نامش در بالای مکالمه بزن.</p>
-      <p>از منوی سه‌نقطه می‌توانید طرح را عوض کنید یا حرکت‌ها را متوقف کنید.</p>
+      <p>با دکمهٔ وسط نوار پایین به دستیار فعال برگرد. از «خانه» خلاصهٔ روزت را ببین و روی وضعیت هوا بزن تا شهر، نور و آسمان را عوض کنی. همین تنظیمات در منوی سه‌نقطه هم هستند.</p>
       <div className="guide-links">
         <a href="https://mobbin.com/screens/0a9953c0-5cc7-41a1-8218-88b5eaebca60?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp" target="_blank" rel="noreferrer">جدول هفته در Google Calendar</a>
         <a href="https://mobbin.com/flows/962651f8-b9e1-4fcb-9919-8f4a33d24f35?tab=screens&utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp" target="_blank" rel="noreferrer">افزودن کار در Todoist</a>
@@ -77,6 +85,8 @@ function Guide({close}:{close:()=>void}){
 }
 
 function Preview(){
+  const sky=useAtmosphere()
+  useLayoutEffect(trackTypingDirection,[])
   const [narrow,setNarrow]=useState(mobile.matches)
   const [selected,select]=useState<Variant|undefined>(initial)
   const [active,activate]=useState<Variant>(initial??21)
@@ -147,13 +157,13 @@ function Preview(){
           {variants.map(id=>{
             const visible=!single||single===id
             const other=id===21?16:21
-            const controls={grid:()=>choose(other),pause,replay:()=>replay(id),info}
+            const controls={appearance:()=>sky.display(true),grid:()=>choose(other),pause,replay:()=>replay(id),info}
             const blocked=editorFor!==null&&editorFor!==id
             return <div className="version" key={id} inert={blocked} hidden={!visible}
               onPointerDownCapture={()=>activate(id)} onFocusCapture={()=>activate(id)}>
               <div className="frame">
                 <Device key={epochs[id]} variant={id} still={still||blocked} controls={controls} visible={visible}
-                  paused={blocked||guide}
+                  paused={blocked||guide||sky.open}
                   setEditor={setEditorFor} switchLabel={'نمایش طرح V'+other}/>
               </div>
               {!narrow&&<div className="caption"><bdi>V{id}</bdi>{id===21?'جمع آوا':'پشمالو'}</div>}
@@ -166,5 +176,5 @@ function Preview(){
   </AnimateUIProvider>
 }
 
-createRoot(document.getElementById('app')!).render(<Preview/>)
+createRoot(document.getElementById('app')!).render(<Atmosphere><Preview/></Atmosphere>)
 void checkPersianWeight()

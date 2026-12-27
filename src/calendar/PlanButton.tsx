@@ -9,6 +9,7 @@ export type PlanLinks={
   work:Workspace
   agent:number
   threadId:number
+  tour?:()=>void
   open:OpenSheet
   visit:(date:number,period?:Period,id?:number)=>void
 }
@@ -23,10 +24,14 @@ export function PlanButton({links,turn,index}:{links:PlanLinks,turn:Message,inde
   const saved=record&&taskForList(record,plan.date)
   const date=saved?.date??calendarDay
   const Icon=saved?Check:plan?CalendarPlus:CalendarDays
-  return <button type="button" className="cal-chat-link" data-saved={!!saved} onClick={event=>{
+  return <div className="plan-actions" data-tour={!!links.tour}>
+    {links.tour&&date!==undefined&&<p role="status">برای دیدن برنامه‌ات روی دکمهٔ تقویم بزن.</p>}
+    <button type="button" className="cal-chat-link" data-saved={!!saved} onClick={event=>{
     if(date!==undefined)visit(date,answer.period,saved?.id)
     else if(plan)open(reviewPlan(plan,question,agent,origin),event.currentTarget)
   }}>
     <Icon size={18}/>{saved?'ثبت شد · دیدن در تقویم':plan?'بررسی و ثبت در تقویم':'دیدن در تقویم'}
-  </button>
+    </button>
+    {links.tour&&<button className="skip-sample" type="button" onClick={links.tour}>رد کردن تور</button>}
+  </div>
 }

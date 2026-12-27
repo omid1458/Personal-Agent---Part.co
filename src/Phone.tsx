@@ -17,9 +17,9 @@ import {Sorbet, Pals} from './views/Pets'
 
 const openings={peek:Peek,sorbet:Sorbet,current:Current,pals:Pals}
 
-export function Status(){
+export function Status({time='9:41'}:{time?:string}){
   return <div aria-hidden="true" className="phone-chrome">
-    <div className="system" dir="ltr"><strong>9:41</strong><span><i className="bars"><b/><b/><b/><b/></i>
+    <div className="system" dir="ltr"><strong>{time}</strong><span><i className="bars"><b/><b/><b/><b/></i>
       <Wifi size={17} strokeWidth={2.8}/><i className="battery"/></span></div>
     <div className="home-line"/>
   </div>

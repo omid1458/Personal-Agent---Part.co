@@ -4,6 +4,7 @@ const navigation = require('./navigation.cjs')
 const scope = require('./scope.cjs')
 const wardrobe = require('./wardrobe.cjs')
 const calendar = require('./calendar.cjs')
+const atmosphere = require('./atmosphere.cjs')
 
 async function main() {
   const engine = process.argv[2] || 'chrome'
@@ -15,6 +16,7 @@ async function main() {
     : await chromium.launch({ channel: engine === 'chrome' ? 'chrome' : undefined })
   try {
     console.log(engine, browser.version())
+    await atmosphere(browser)
     await onboarding(browser)
     await wardrobe(browser)
     await navigation(browser)

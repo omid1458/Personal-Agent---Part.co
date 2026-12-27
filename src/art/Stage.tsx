@@ -68,38 +68,55 @@ export function Stage({id,compact,still,focus=false,pal,pals,happy=false,selecte
     const target={x:0,y:0,press:0,speed:0,brush:0,caretX:.5,caretY:1.28}
     // Only the scene attached to the form should pay for caret tracking.
     const formScope=element.closest('.studio,.agent-settings,.scroller')??
-      element.closest('.empty-art')?.closest('.chat-view')
+      element.closest('.header-portrait')?.closest('.conversation-content')??
+      element.closest('.chat-view,.cal-agent')
     const watchesForm=(id==='crew'||id==='friends')&&!!formScope
     let watching=false
-    let measureFrame=0
+    let dirty=false
+    let previousControl:HTMLElement|undefined
+    let previousDirection=''
     function observeCaret(){
-      if(!watchesForm||measureFrame||!active) return
-      measureFrame=requestAnimationFrame(()=>{
-        measureFrame=0
-        if(protectedLook(demand.current.expression)){
-          watching=false
-          return
-        }
-        const field=formScope?.querySelector<HTMLInputElement|HTMLTextAreaElement>(
-          'input[type=tel],input[type=email],input:is([name=nickname],[name=username],[name=agent-name],[name=agent-title]):focus,textarea:focus'
-        )
-        const otp=formScope?.querySelector<HTMLInputElement>('.otp-field')
-        const control=field||otp
-        watching=!!control
-        if(!control||!element.clientWidth)return
-        if(otp){
-          const box=otp.getBoundingClientRect()
-          const stageBox=element.getBoundingClientRect()
-          const digit=Math.min(5,otp.selectionStart??otp.value.length)
-          target.caretX=(box.left+box.width*(digit+.5)/6-stageBox.left)/stageBox.width
-          target.caretY=(box.top+box.height*.5-stageBox.top)/stageBox.height
-        }else{
-          const pos=caretPosition(control,element)
-          target.caretX=pos.x
-          target.caretY=pos.y
-        }
-        wake()
-      })
+      if(!watchesForm||!active)return
+      dirty=true
+      wake()
+    }
+    function measureCaret(){
+      dirty=false
+      const hidden=protectedLook(demand.current.expression)
+      const field=hidden?null:formScope?.querySelector<HTMLInputElement|HTMLTextAreaElement>(
+        'input[type=tel],input[type=email],input:is([name=nickname],[name=username],[name=agent-name],[name=agent-title]):focus,textarea:focus'
+      )
+      const otp=hidden?null:formScope?.querySelector<HTMLInputElement>('.otp-field')
+      // The composer keeps keyboard focus after sending. Let the character
+      // look up to think or reply until the user actually starts a new draft.
+      const cue=demand.current.expression
+      const replying=cue==='thinking'||cue==='working'||cue==='speaking'||cue==='acknowledge'
+      const control=replying&&field instanceof HTMLTextAreaElement&&!field.value?null:field||otp
+      watching=!!control
+      if(!control||!element.clientWidth){
+        previousControl=undefined
+        return
+      }
+      if(otp){
+        const box=otp.getBoundingClientRect()
+        const stageBox=element.getBoundingClientRect()
+        const digit=Math.min(5,otp.selectionStart??otp.value.length)
+        target.caretX=(box.left+box.width*(digit+.5)/6-stageBox.left)/stageBox.width
+        target.caretY=(box.top+box.height*.5-stageBox.top)/stageBox.height
+      }else{
+        const pos=caretPosition(control,element)
+        target.caretX=pos.x
+        target.caretY=pos.y
+      }
+      // Never interpolate across a field boundary or from the previous
+      // keyboard's leading edge. Smooth motion starts at the correct caret.
+      if(control!==previousControl||control.dir!==previousDirection||!control.value){
+        frame.focus=1
+        frame.gazeX=target.caretX
+        frame.gazeY=target.caretY
+      }
+      previousControl=control
+      previousDirection=control.dir
     }
     let down=false
     let lastCue:number|undefined
@@ -107,11 +124,12 @@ export function Stage({id,compact,still,focus=false,pal,pals,happy=false,selecte
       raf=0
       if (!active || !visible || document.hidden || lost || failed || !scene) return
       const elapsed=Math.max(0,(now-last)/1000)
-      const newCue=frame.expression!==demand.current.expression || frame.pal!==demand.current.pal || lastCue!==demand.current.cueId
-      if(!newCue && elapsed< (compact?.052:.015) && !demand.current.still) {
+      const newCue=frame.expression!==demand.current.expression || lastCue!==demand.current.cueId
+      if(!dirty && !newCue && elapsed< (compact?.052:.015) && !demand.current.still) {
         raf=requestAnimationFrame(draw)
         return
       }
+      if(dirty)measureCaret()
       const dt=Math.min(.1,elapsed)
       last=now
       frame.dt=dt
@@ -206,13 +224,20 @@ export function Stage({id,compact,still,focus=false,pal,pals,happy=false,selecte
     }
     const fontsReady=()=>{if(active)observeCaret()}
     if(watchesForm)document.fonts.ready.then(fontsReady)
-    const track=['input','select','keydown','keyup','click','focusin','focusout','scroll','transitionend','animationend']
+    const track=['ava-caret','beforeinput','compositionend','input','select','keydown','keyup','click','focusin','focusout','scroll','transitionend','animationend']
     if(watchesForm){
       for(const event of track)host.addEventListener(event,observeCaret,true)
       document.addEventListener('selectionchange',observeCaret)
     }
     redraw.current=()=>{
+      if(watchesForm&&document.activeElement?.matches('[name=username],[name=nickname],[name=agent-name],[name=agent-title],textarea')&&formScope?.contains(document.activeElement)){
+        dirty=true
+        cancelAnimationFrame(raf)
+        draw(performance.now())
+        return
+      }
       if(protectedLook(demand.current.expression)){
+        previousControl=undefined
         watching=false
         // Close every eyelid before the field paints, even on the
         // lower frame rate used by the two smaller companions.
@@ -236,7 +261,6 @@ export function Stage({id,compact,still,focus=false,pal,pals,happy=false,selecte
     return ()=>{
       active=false
       redraw.current=()=>{}
-      cancelAnimationFrame(measureFrame)
       for(const event of track)host.removeEventListener(event,observeCaret,true)
       document.removeEventListener('selectionchange',observeCaret)
       cancelAnimationFrame(raf)

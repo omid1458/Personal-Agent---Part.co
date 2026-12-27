@@ -1,17 +1,18 @@
 import {useRef, useEffect, type ReactNode} from 'react'
 import {ContextMenu as Menu} from '@animate-ui/react/primitives/base-ui/context-menu'
-import {CalendarDays,Ellipsis,Info,LayoutGrid,Mail,Pause,Play,RotateCcw,Smartphone,X} from 'lucide-react'
+import {CalendarDays,CloudSun,House,Ellipsis,Info,LayoutGrid,Mail,Pause,Play,RotateCcw,Smartphone,X} from 'lucide-react'
 import type {Entry} from './useEntry'
 
 export type Controls={
+  appearance?:()=>void
   grid:()=>void
   replay:()=>void
   pause:()=>void
   info:()=>void
 }
-type Props={children:ReactNode,entry?:Entry,controls:Controls,still:boolean,switchLabel?:string,openCalendar?:()=>void}
+type Props={children:ReactNode,entry?:Entry,controls:Controls,still:boolean,switchLabel?:string,openCalendar?:()=>void,openHome?:()=>void}
 
-export function ArtworkMenu({children,entry,controls,still,switchLabel,openCalendar}:Props){
+export function ArtworkMenu({children,entry,controls,still,switchLabel,openCalendar,openHome}:Props){
   const trigger=useRef<HTMLDivElement>(null)
   const more=useRef<HTMLButtonElement>(null)
   const isOpen=useRef(false)
@@ -32,6 +33,7 @@ export function ArtworkMenu({children,entry,controls,still,switchLabel,openCalen
     <Menu.Portal>
       <Menu.Positioner className="menu-position" sideOffset={6} collisionPadding={12}>
         <Menu.Popup dir="rtl" className="context-popup" aria-label={openCalendar?'گزینه‌های گفت‌وگو':'گزینه‌های پیش‌نمایش'}>
+          {openHome&&<Menu.Item onClick={openHome}><House/>خانه</Menu.Item>}
           {openCalendar&&<>
             <Menu.Item onClick={openCalendar}><CalendarDays/>تقویم</Menu.Item>
             <Menu.Separator/>
@@ -41,6 +43,7 @@ export function ArtworkMenu({children,entry,controls,still,switchLabel,openCalen
           <Menu.Item onClick={()=>entry.go('mobile')}><Smartphone/>ورود با موبایل</Menu.Item>
           <Menu.Separator/>
           </>}
+          {controls.appearance&&<Menu.Item onClick={controls.appearance}><CloudSun/>زمان و آب‌وهوا</Menu.Item>}
           <Menu.Item onClick={controls.grid}><LayoutGrid/>{switchLabel??'مشاهدهٔ همهٔ طرح‌ها'}</Menu.Item>
           <Menu.Item onClick={controls.replay}><RotateCcw/>شروع دوباره</Menu.Item>
           <Menu.Item onClick={controls.pause}>{still?<Play/>:<Pause/>}{still?'پخش حرکت':'توقف حرکت'}</Menu.Item>

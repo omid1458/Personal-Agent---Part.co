@@ -27,6 +27,7 @@ export function reminderLabel(value:number,allDay:boolean){
 
 type Props=SectionProps&{
   request:EditorRequest
+  tour?:()=>void
   close:()=>void
   saved:(item:Task)=>void
 }
@@ -48,7 +49,7 @@ function Clock({label,value,change}:{label:string,value:number,change:(time:numb
   </div>
 }
 
-export function Editor({request,work,pals,close,saved,still}:Props){
+export function Editor({request,work,pals,close,saved,still,tour}:Props){
   const {planner}=work
   const {original}=request
   const [draft,setDraft]=useState<TaskDraft>(()=>({...request.draft}))
@@ -248,7 +249,11 @@ export function Editor({request,work,pals,close,saved,still}:Props){
             dir={textDirection(draft.notes??'')} maxLength={2000} onChange={e=>change({notes:e.target.value})}/>
         </motion.div>}
       </div>
-      {!dateField&&<div className="cal-submit">
+      {!dateField&&<div className="cal-submit" data-tour={!!tour}>
+        {tour&&<div className="confirm-hint">
+          <span>اگر زمان و عنوان درسته، ثبتش کن.</span>
+          <button type="button" onClick={tour}>رد کردن تور</button>
+        </div>}
         {missing&&<p className="issue" role="alert">برنامه یا این نوبت حذف شده است.</p>}
         <button type="submit" className="task-save" disabled={!!error||!!issue||missing}>
           <Check size={18}/>{conflict?'ثبت با وجود تداخل':editing?'ذخیرهٔ تغییرات':event?'افزودن رویداد':'افزودن کار'}

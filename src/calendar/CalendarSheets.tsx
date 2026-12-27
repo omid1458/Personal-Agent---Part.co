@@ -18,6 +18,7 @@ import {emptyFilters,filterItems,kinds,priorities,taskForList,type Filters,type 
 
 type Props=SectionProps&{
   sheet:CalendarSheet
+  tour?:()=>void
   mascot:Pal
   open:OpenSheet
   close:()=>void

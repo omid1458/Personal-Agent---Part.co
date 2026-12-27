@@ -5,11 +5,11 @@ import {
   ClipboardCheck,Mic,NotebookPen,Plus,Square,Volume2,X
 } from 'lucide-react'
 import type {Pal} from '../companions'
-import {Stage} from '../art/Stage'
 import {Poster} from '../art/Poster'
 import {prompts} from './assistant'
 import {textDirection} from '../duo/direction'
 import {status} from './Talk'
+import {Coach} from './Tour'
 import {Answer} from './Answer'
 import {PlanButton,type PlanLinks} from '../calendar/PlanButton'
 import type {ConversationState} from './useConversation'
@@ -29,17 +29,15 @@ type ChatProps={
   still:boolean
   nickname:string
   guided:boolean
+  minimize:(value:boolean)=>void
   skip:()=>void
   behavior:AgentOptions
   actions:(trigger:HTMLButtonElement)=>void
 }
 
-function Suggestions({chat,pal,still,nickname,guided,skip,insert}:ChatProps & {insert:()=>void}){
+function Suggestions({chat,nickname,guided,skip,insert}:ChatProps & {insert:()=>void}){
   const editing=!!chat.thread.draft.trim()
   return <div className="empty-chat" data-guided={guided} data-editing={editing}>
-    <div className="empty-art">
-      <Stage id="friends" compact={false} pal={pal} still={still} expression="idle"/>
-    </div>
     <div className="welcome-bubble">
       <h2><bdi>{nickname}</bdi>، {guided?'یه جلسهٔ آزمایشی بچینیم؟':'از کجا شروع کنیم؟'}</h2>
       {guided&&<p className="prompt-hint" role="status">{editing?
@@ -60,8 +58,8 @@ function Suggestions({chat,pal,still,nickname,guided,skip,insert}:ChatProps & {i
   </div>
 }
 
-type ComposerProps=Pick<ChatProps,'chat'|'actions'|'pal'> & {field:RefObject<HTMLTextAreaElement|null>}
-function Composer({chat,actions,pal,field}:ComposerProps){
+type ComposerProps=Pick<ChatProps,'chat'|'actions'|'pal'|'guided'> & {field:RefObject<HTMLTextAreaElement|null>}
+function Composer({chat,actions,pal,field,guided}:ComposerProps){
   const {thread,busy,setDraft,send}=chat
   useLayoutEffect(()=>{
     const el=field.current!
@@ -71,7 +69,8 @@ function Composer({chat,actions,pal,field}:ComposerProps){
   function submit(){
     if(busy||!thread.draft.trim())return
     send(thread.draft)
-    field.current?.focus({preventScroll:true})
+    if(guided)field.current?.blur()
+    else field.current?.focus({preventScroll:true})
   }
   return <div className="compose-area">
     {thread.stopped&&<div className="recover-turn">
@@ -135,16 +134,23 @@ export function Chat(props:ChatProps){
     if(!item)return
     const newMessage=lastCount.current!==thread.turns.length
     lastCount.current=thread.turns.length
-    const showStart=target!==undefined||item.clientHeight>view.clientHeight
+    // On short screens the tour's next control can sit below a tall reply.
+    const showPlan=props.guided&&item.querySelector('.plan-actions')
+    const showStart=target!==undefined||(!showPlan&&item.clientHeight>view.clientHeight)
     const top=showStart?Math.max(0,item.offsetTop-8):view.scrollHeight
     view.scrollTo({top,behavior:!still&&(newMessage||busy)?'smooth':'instant'})
     showDown(view.scrollHeight-view.scrollTop-view.clientHeight>120)
   },[thread.id,thread.turns.length,busy?.turn,target])
+  useLayoutEffect(()=>{if(empty)props.minimize(false)},[empty])
   return <div className="chat-view" data-guided={props.guided}>
     <div className="chat-log" ref={scroll} role="log" aria-label="گفت‌وگو" aria-relevant="additions"
       onScroll={event=>{
         const el=event.currentTarget
         showDown(el.scrollHeight-el.scrollTop-el.clientHeight>120)
+        if(!empty){
+          if(el.scrollTop>68)props.minimize(true)
+          else if(el.scrollTop<=4)props.minimize(false)
+        }
       }}>
       {empty&&<Suggestions {...props} insert={insert}/>}
       {thread.turns.map(({question,answer,via,time:stamp,savedAt},i)=>{
@@ -178,9 +184,6 @@ export function Chat(props:ChatProps){
       {busy&&<div className="waiting-turn" ref={target===undefined?tail:undefined}>
         <div className="question" dir="auto">{busy.turn.question}</div>
         <div className="typing" role="status">
-          <span className="typing-art">
-            <Stage id="friends" compact pal={pal} expression={busy.phase} still={still}/>
-          </span>
           {status[busy.phase]}<span className="typing-dots" aria-hidden><i/><i/><i/></span>
         </div>
       </div>}
@@ -189,6 +192,10 @@ export function Chat(props:ChatProps){
       onClick={()=>scroll.current?.scrollTo({top:scroll.current.scrollHeight,behavior:still?'instant':'smooth'})}>
       <ArrowDown size={20}/></button>}
     {voice.error&&<p className="voice-error" role="alert">{voice.error}</p>}
+    {props.guided&&chat.last&&!chat.last.answer.plan&&chat.last.answer.calendarDay===undefined&&
+      <div className="guide-finish"><Coach skip={props.skip} next={props.skip} last>
+        برای مکالمهٔ صوتی روی میکروفون بزن. از بالای صفحه هم می‌تونی دستیار رو ویرایش کنی.
+      </Coach></div>}
     <Composer {...props} field={field}/>
   </div>
 }

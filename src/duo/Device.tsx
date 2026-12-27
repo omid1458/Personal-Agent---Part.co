@@ -1,6 +1,8 @@
 import {useLayoutEffect, useRef} from 'react'
 import {motion} from 'motion/react'
 import {ChevronRight} from 'lucide-react'
+import {SkyScene} from '../atmosphere/SkyScene'
+import {useAtmosphere} from '../atmosphere/Atmosphere'
 import {Status} from '../Phone'
 import {Brand} from '../EntryParts'
 import {ArtworkMenu, type Controls} from '../Menus'
@@ -20,6 +22,7 @@ type DeviceProps={
 
 export function Device({variant,still,controls,switchLabel,visible,paused,setEditor}:DeviceProps){
   const setup=useSetup(variant)
+  const {now}=useAtmosphere()
   const {page,react}=setup
   const scroller=useRef<HTMLDivElement>(null)
   const step=steps.indexOf(page)+1
@@ -46,7 +49,8 @@ export function Device({variant,still,controls,switchLabel,visible,paused,setEdi
   }
   return <section className={'phone duo '+(variant===21?'pals':'sorbet')}
     data-view={page} data-reaction={setup.reaction} data-version={variant} aria-label={'آوا، طرح '+persian(variant)}>
-    <Status/>
+    <SkyScene still={still||paused||!visible}/>
+    <Status time={now.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})}/>
     {page==='conversation'?<Conversation setup={setup} still={still} visible={visible} paused={paused}
       controls={controls} switchLabel={switchLabel} setEditor={setEditor}/>:<div className="scroller" ref={scroller}>
       <div className="page">

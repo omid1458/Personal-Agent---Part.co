@@ -90,14 +90,14 @@ function createEye(face:Group,side:number){
     oval.position.z=anime?-.009:comic||startled?.022:0
     oval.scale.set(anime?.114:style===4?.082:.066,
       anime?.142:mood===0?.066:mood===3?.079:startled?.073:.101,.061)
-    socket.scale.y=shut?1:1-blink*.93
+    socket.scale.y=shut?1:(1-blink*.93)*(1-.065*Math.max(0,y))
     pupil.position.set(x*(anime?.027:.052),-y*.048,0)
     happy.rotation.z=side*.13
     const tailored=style===3
     brow.visible=!shut&&(tailored||mood===3||mood===1||startled||pose.brows>0)
     const tilt=mood===3?.43:mood===1?-.22:-.03
     brow.rotation.z=side*(tilt-pose.brows*.25)
-    brow.position.y=(startled?.098:anime||comic?.066:0)+pose.brows*(side===1?.069:.022)
+    brow.position.y=(startled?.098:anime||comic?.066:0)+pose.brows*(side===1?.069:.022)-.022*y
     brow.scale.x=tailored?1.24:mood===1&&side===-1?.69:1
     brow.scale.y=tailored?1.27:mood===1&&side===-1?.86:1
   }

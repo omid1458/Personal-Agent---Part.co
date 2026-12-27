@@ -10,17 +10,23 @@ module.exports = async function navigation(b) {
     await convo(p, id)
     const field = p.locator('.composer textarea')
     const hub = p.locator('.open-history')
-    const panel = p.locator('.hub-scroll[role="tabpanel"]')
-    const nav = p.getByRole('tablist', { name: 'بخش‌های آوا' })
+    const panel = p.locator('.hub-scroll[role="region"]')
+    const nav = p.getByRole('navigation', { name: 'بخش‌های آوا' })
     const tab = key => nav.locator(`[data-tab="${key}"]`)
     const button = (root, name) => root.getByRole('button', { name, exact: true })
     async function checkTab(key) {
       await p.locator(`.hub-scroll[data-section="${key}"]`).waitFor()
-      assert.equal(await tab(key).getAttribute('aria-selected'), 'true')
-      assert.equal(await panel.getAttribute('aria-labelledby'), await tab(key).getAttribute('id'))
+      const slot = ['home', 'calendar', 'inbox', 'apps'].includes(key) ? key : 'apps'
+      assert.equal(await tab(slot).getAttribute('aria-current'), 'page')
+      assert.equal(await nav.locator('[aria-current=page]').count(), 1)
+      assert.ok(await panel.getAttribute('aria-label'))
     }
     async function visit(key) {
-      await tab(key).click()
+      if (await tab(key).count()) await tab(key).click()
+      else {
+        await tab('apps').click()
+        await p.locator('[data-destination="' + key + '"]').click()
+      }
       await checkTab(key)
     }
 
@@ -29,15 +35,17 @@ module.exports = async function navigation(b) {
     await hub.click()
     await checkTab('inbox')
     assert.equal(await nav.evaluate(el => getComputedStyle(el).direction), 'rtl')
-    const tabs = nav.getByRole('tab')
-    assert.ok(await tabs.count() >= 5)
+    const tabs = nav.getByRole('button')
+    assert.deepEqual(await tabs.evaluateAll(items => items.map(el => el.dataset.tab)), ['home','calendar','agent','inbox','apps'])
     const undersized = await tabs.evaluateAll(items => items
       .filter(el => el.offsetWidth < 44 || el.offsetHeight < 44)
       .map(el => [el.dataset.tab, el.offsetWidth, el.offsetHeight]))
     assert.deepEqual(undersized, [], `V${id} tab targets must be at least 44px`)
     await tab('inbox').press('ArrowLeft')
+    await nav.locator('[data-tab="apps"]:focus').press('Enter')
+    await checkTab('apps')
+    await p.locator('[data-destination=feed]').click()
     await checkTab('feed')
-    await nav.locator('[data-tab="feed"]:focus').waitFor()
 
     const stories = panel.locator('.story')
     assert.equal(await stories.count(), 3)

@@ -2,6 +2,7 @@ import {Mesh,OrthographicCamera,PlaneGeometry,Scene,ShaderMaterial,TextureLoader
 import thread from '../../assets/thread.png'
 import {cycle, type Artwork} from './state'
 import {waveGLSL} from './wave'
+import {ribbon} from './ribbon'
 
 const vertexShader=`
   varying vec2 screen;
@@ -53,7 +54,7 @@ const silk=`
 `
 
 export async function surface(id:string):Promise<Artwork>{
-  const isWave=id==='wave'
+  const isWave=id==='wave'||id==='ribbon'
   const image=isWave?null:await new TextureLoader().loadAsync(thread)
   const scene=new Scene()
   const camera=new OrthographicCamera(-1,1,1,-1,0,2)
@@ -63,7 +64,7 @@ export async function surface(id:string):Promise<Artwork>{
     hand:{value:new Vector2()},art:{value:image}
   }
   const material=new ShaderMaterial({
-    vertexShader,fragmentShader:base+(isWave?ocean:silk),uniforms,
+    vertexShader,fragmentShader:base+(id==='ribbon'?ribbon:isWave?ocean:silk),uniforms,
     transparent:isWave,depthWrite:false,depthTest:false
   })
   scene.add(new Mesh(new PlaneGeometry(2,2),material))

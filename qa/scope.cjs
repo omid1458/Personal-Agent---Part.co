@@ -97,7 +97,8 @@ module.exports = async function scope(browser) {
     await checkReply(false, false)
 
     await tap('.open-history')
-    await tap('[data-tab=tasks]')
+    await tap('[data-tab=apps]')
+    await tap('[data-destination=tasks]')
     const rows = find('[data-section=tasks] [data-group=recurring] .task-line')
     assert.equal(await rows.locator('small').textContent(), saved + ' · هر هفته')
     assert.deepEqual(await rows.locator('strong').allTextContents(), [task])

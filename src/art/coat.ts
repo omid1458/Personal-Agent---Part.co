@@ -21,7 +21,7 @@ const vertexShader=windGLSL+clothGLSL+inkProjection+`
   uniform float finish;
   uniform float outline;
   uniform vec4 hand;
-  uniform float sway;
+  uniform vec3 sway;
   uniform float dyeProgress;
   uniform vec3 oldDye;
   uniform vec3 oldTip;
@@ -64,7 +64,7 @@ const vertexShader=windGLSL+clothGLSL+inkProjection+`
     float tintWave=smoothstep(0.,.42,1.42*dyeProgress-lift);
     vec3 tint=mix(mix(oldDye,dye,tintWave),mix(oldTip,lightDye,tintWave),.09+.82*band);
     vec3 shade=mix(vec3(.43,.23,.36),vec3(1.21,1.12,1.04),smoothstep(-.83,1.,key));
-    float ambient=.78+.18*key+groom+.30*lift+tuft*.32;
+    float ambient=.78+.18*key+groom+.32*lift+tuft*.25;
     float eye=length(vec2(abs(p.x)-.304,p.y-.064));
     float shadow=exp(-eye*eye*46.)*.44+glasses*.48*exp(-pow(abs(eye-.247),2.)*66.);
     vDye=tint*shade*ambient*(1.-shadow*smoothstep(.55,.75,p.z));
@@ -130,9 +130,9 @@ function fur(count:number){
     const flow=axis.x*3.4+axis.y*5.3
     const spin=2*Math.PI*random()
     side.set(Math.cos(spin),Math.sin(spin),.16)
-    side.addScaledVector(axis,-side.dot(axis)).normalize().multiplyScalar(.004+.008*random())
+    side.addScaledVector(axis,-side.dot(axis)).normalize().multiplyScalar(.0038+.0067*random())
     const eyeDistance=Math.hypot(Math.abs(axis.x)-.30,axis.y-.06)
-    const length = axis.z>.5 && eyeDistance<.24 ? .047+.035*random() : .09+.127*random()
+    const length = axis.z>.5 && eyeDistance<.24 ? .047+.035*random() : .094+.137*random()
     tip.copy(axis).multiplyScalar(length)
     tip.x+=.036*Math.sin(flow)+.061*(random()-.5)
     tip.y+=.032*Math.sin(flow+1.7)-.044+.06*(random()-.5)
@@ -141,10 +141,10 @@ function fur(count:number){
     const f=v*4
     side.toArray(fibers,f)
     side.negate().toArray(fibers,f+4)
-    middle.copy(tip).multiplyScalar(.52)
-    middle.y+=.012*Math.cos(flow)
-    middle.addScaledVector(side,-.53).toArray(fibers,f+8)
-    middle.addScaledVector(side,1.06).toArray(fibers,f+12)
+    middle.copy(tip).multiplyScalar(.54)
+    middle.y+=.016*Math.cos(flow)+.008
+    middle.addScaledVector(side,-.48).toArray(fibers,f+8)
+    middle.addScaledVector(side,.96).toArray(fibers,f+12)
     fibers[f+11]=.52
     fibers[f+15]=.52
     tip.toArray(fibers,f+16)
@@ -168,7 +168,7 @@ export function coat(parent:Group,compact:boolean,blocks:Patterns){
     phase:{value:0},glasses:{value:0},cap:{value:0},
     dye:{value:new Color()},lightDye:{value:new Color()},
     oldDye:{value:new Color()},oldTip:{value:new Color()},dyeProgress:{value:1},
-    hand:{value:new Vector4(0,0,0,0)},sway:{value:0}
+    hand:{value:new Vector4(0,0,0,0)},sway:{value:new Vector3()}
   }
   const material=new ShaderMaterial({uniforms,vertexShader,fragmentShader,side:DoubleSide})
   const fleece=new Mesh(fur(compact?18000:49200),material)
@@ -183,10 +183,10 @@ export function coat(parent:Group,compact:boolean,blocks:Patterns){
   parent.add(base,fleece,outline)
   let previous=-1
   let contactShape=-1
-  function draw(look:Look,phase:number,hand:Vector4,sway:number,dt:number,still:boolean,bowl:Vector4,hat?:Group){
+  function draw(look:Look,phase:number,hand:Vector4,sway:Vector3,dt:number,still:boolean,bowl:Vector4,hat?:Group){
     uniforms.hand.value.copy(hand)
     uniforms.earBowl.value.copy(bowl)
-    uniforms.sway.value=sway
+    uniforms.sway.value.copy(sway)
     uniforms.finish.value=look.style
     fleece.visible=look.style===0
     outline.visible=look.style===1||look.style===2

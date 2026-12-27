@@ -1,18 +1,20 @@
-import {useId,useLayoutEffect,useRef,useState,type CSSProperties,type KeyboardEvent} from 'react'
+import {useId,useLayoutEffect,useRef,useState,type CSSProperties} from 'react'
 import {motion} from 'motion/react'
 import {
-  AudioLines,Bell,CalendarDays,ChevronRight,Lightbulb,MessageCircle,Newspaper,NotebookPen,
+  AudioLines,Bell,ChevronRight,Lightbulb,MessageCircle,Newspaper,NotebookPen,
   Plus,Search,Shapes,Sparkles,SquareCheck,X
 } from 'lucide-react'
 import {ArtworkMenu,type Controls} from '../Menus'
 import {colors,type Pal} from '../companions'
 import {Brand} from '../EntryParts'
 import {Creator} from './Creator'
-import {Poster} from '../art/Poster'
+import {AppGrid,DailySheet,Dock,Home,WeatherChip} from './Home'
+import {Presence} from './Presence'
+import {dockSteps,TourDock} from './Tour'
 import {Stage} from '../art/Stage'
 import type {Setup,Variant} from '../duo/useSetup'
 import {useConversation} from './useConversation'
-import {sections,titles,useWorkspace,type Section} from './workspace'
+import {titles,useWorkspace,type Section} from './workspace'
 import {History,SearchChats} from './History'
 import {AgentSettings} from './AgentSettings'
 import {Feed,Ideas,Library,Tasks,type SectionProps} from './Sections'
@@ -26,8 +28,8 @@ import {Layer} from './Layer'
 import {Chat} from './Chat'
 import {Talk} from './Talk'
 
-const icons={inbox:MessageCircle,feed:Newspaper,calendar:CalendarDays,ideas:Lightbulb,tasks:SquareCheck,library:Shapes}
-type Panel='profile'|'search'|'new'|'actions'|'calendar'
+const icons={inbox:MessageCircle,feed:Newspaper,ideas:Lightbulb,tasks:SquareCheck,library:Shapes}
+type Panel='profile'|'search'|'new'|'actions'|'calendar'|'brief'|'attention'
 type Guide='plus'|{threadId:number}
 type Props={
   setEditor:(id:Variant|null)=>void
@@ -36,6 +38,9 @@ type Props={
 
 type HubProps={
   data:SectionProps
+  nickname:string
+  dockTour?:number
+  guideDock:(step?:number)=>void
   open:OpenSheet
   pal:Pal
   show:(panel:Panel,trigger:HTMLElement)=>void
@@ -43,17 +48,22 @@ type HubProps={
   skip:()=>void
 }
 
-function Hub({data,show,guided,skip,open,pal}:HubProps){
-  const prefix=useId()
+function Hub({data,show,guided,skip,open,pal,nickname,dockTour,guideDock}:HubProps){
   const {chat,work,still}=data
   const {section,visit}=work
-  const active=sections.indexOf(section)
   const first=!data.pals.length
   const hintId=useId()
-  const tabs=useRef<HTMLDivElement>(null)
   const scroller=useRef<HTMLDivElement>(null)
   const positions=work.scrollPositions
-  const unread=chat.threads.some(t=>t.unread&&work.options(t.agent).notify)
+  const make=(target:HTMLElement)=>show('new',target)
+  const isTool=section==='feed'||section==='ideas'||section==='tasks'||section==='library'
+  function moveTour(step?:number){
+    guideDock(step)
+    if(step===undefined)return
+    const destination=dockSteps[step][0]
+    // Keep the dock visible while explaining the middle chat shortcut.
+    if(destination!=='agent'&&destination!==section)visit(destination)
+  }
   useLayoutEffect(()=>{
     const list=scroller.current!
     list.scrollTop=positions.current[section]??0
@@ -67,19 +77,13 @@ function Hub({data,show,guided,skip,open,pal}:HubProps){
     item.scrollIntoView({block:'nearest'})
     item.querySelector('button')?.focus({preventScroll:true})
   },[section,work.taskTarget])
-  function move(event:KeyboardEvent){
-    const keys:Record<string,number>={
-      ArrowLeft:(active+1)%sections.length,ArrowRight:(active+sections.length-1)%sections.length,
-      Home:0,End:sections.length-1
-    }
-    const next=keys[event.key]
-    if(next===undefined)return
-    event.preventDefault()
-    if(guided)skip()
-    visit(sections[next])
-    tabs.current?.querySelectorAll('button')[next]?.focus({preventScroll:true})
-  }
   function page(){
+    if(section==='home')return <Home data={data} nickname={nickname} open={open} create={make}
+      brief={(button,urgent)=>show(urgent?'attention':'brief',button)}/>
+    if(section==='apps')return <AppGrid work={work} settings={<button type="button" onClick={e=>show(first?'new':'profile',e.currentTarget)}>
+      <strong>{first?'ساخت دستیار':'تنظیمات دستیار'}</strong>
+      <span>{first?'انتخاب نام و ظاهر':pal.name}</span>
+    </button>}/>
     if(section==='calendar')return <Calendar {...data} open={open}/>
     if(section==='tasks')return <Tasks {...data}
       create={trigger=>open(newTask(work.planner.day),trigger)}
@@ -110,33 +114,18 @@ function Hub({data,show,guided,skip,open,pal}:HubProps){
     }
   }
   return <div className="history-view" data-guide={guided}>
-    <div className="hub-nav" role="tablist" aria-label="بخش‌های آوا" ref={tabs} onKeyDown={move}
-      style={{'--tabs':sections.length} as CSSProperties}>
-      <motion.div className="nav-indicator" aria-hidden initial={false}
-        animate={{x:-100*active+'%'}} transition={still?{duration:0}:{type:'spring',stiffness:440,damping:35,mass:.82}}/>
-      {sections.map(item=>{
-        const Icon=icons[item]
-        const selected=section===item
-        return <button type="button" key={item} role="tab" data-tab={item} id={prefix+item} title={titles[item]}
-          aria-label={titles[item]} aria-selected={selected} aria-controls={prefix+'-panel'}
-          tabIndex={selected?0:-1} onClick={()=>{
-            if(selected)scroller.current?.scrollTo({top:0,behavior:still?'instant':'smooth'})
-            else {if(guided)skip();visit(item)}
-          }}>
-          <motion.span initial={false} animate={{scale:selected&&!still?1.07:1}}
-            transition={{type:'spring',stiffness:520,damping:21}}>
-            <Icon size={23} strokeWidth={selected?2.12:1.75} aria-hidden/>
-            {item==='inbox'&&unread&&<i className="unread-dot"/>}
-          </motion.span>
-        </button>
-      })}
-    </div>
+    <Dock data={data} create={make} navigate={tab=>{
+      if(guided)skip()
+      visit(tab)
+    }}
+      top={()=>scroller.current?.scrollTo({top:0,behavior:still?'instant':'smooth'})}/>
     <motion.div key={section} ref={scroller} className="hub-scroll" data-section={section}
-      role="tabpanel" id={prefix+'-panel'} aria-labelledby={prefix+section} tabIndex={0}
+      role="region" aria-label={titles[section]} tabIndex={0}
       initial={still?false:{opacity:.12,x:work.direction*36}}
       animate={{x:0,opacity:1}} transition={{duration:.26,ease:[.22,.75,.22,1]}}>
-      {section!=='calendar'&&<div className="section-title">
+      {section!=='calendar'&&section!=='home'&&<div className="section-title">
         <h1 tabIndex={-1}>{titles[section]}</h1>
+        {isTool&&<button type="button" className="return-tools" onClick={()=>visit('apps')}><ChevronRight size={17}/>ابزارها</button>}
         {section==='inbox'&&<div className="inbox-actions">
           {!first&&<button type="button" className="round open-search" onClick={e=>show('search',e.currentTarget)} aria-label="جست‌وجو در گفت‌وگوها">
             <Search size={20}/></button>}
@@ -154,6 +143,7 @@ function Hub({data,show,guided,skip,open,pal}:HubProps){
       </div>}
       {page()}
     </motion.div>
+    {dockTour!==undefined&&<TourDock step={dockTour} move={moveTour}/>}
     {section==='calendar'&&<CalendarDock work={work} open={open} pal={pal}/>}
   </div>
 }
@@ -162,6 +152,8 @@ export function Conversation({setup,still,controls,switchLabel,visible,paused,se
   const [panel,setPanel]=useState<Panel|undefined>(setup.start==='direct'?'new':undefined)
   const [guide,setGuide]=useState<Guide|undefined>(setup.start==='tour'?'plus':undefined)
   const [sheet,setSheet]=useState<CalendarSheet>()
+  const [dockTour,guideDock]=useState<number>()
+  const [minimized,minimize]=useState(false)
   const work=useWorkspace(setup.variant,setup.nickname)
   const {planner}=work
   const chat=useConversation(visible&&!paused&&!panel,planner)
@@ -173,6 +165,9 @@ export function Conversation({setup,still,controls,switchLabel,visible,paused,se
   const palette=colors[pal?.color??setup.mascot.color]
   const hub=!pal||chat.mode==='history'
   const inCalendar=hub&&work.section==='calendar'
+  const inHome=hub&&work.section==='home'
+  const talk=!hub&&chat.mode==='talk'
+  const guided=!!guide&&guide!=='plus'&&guide.threadId===chat.thread.id
   const state={chat,work,pals,still:still||!!panel}
   const behavior=work.options(agent)
   const creating=panel==='new'
@@ -183,10 +178,16 @@ export function Conversation({setup,still,controls,switchLabel,visible,paused,se
     return ()=>setEditor(null)
   },[creating,setup.variant,setEditor])
   useLayoutEffect(()=>{
-    if(guide&&guide!=='plus'&&(chat.last||chat.mode!=='chat'||guide.threadId!==chat.thread.id)){
+    if(guide&&guide!=='plus'&&(chat.mode!=='chat'||guide.threadId!==chat.thread.id||chat.thread.turns.length>1)){
       setGuide(undefined)
     }
-  },[guide,chat.last,chat.mode,chat.thread.id])
+  },[guide,chat.thread.turns.length,chat.mode,chat.thread.id])
+  useLayoutEffect(()=>minimize(false),[chat.mode,chat.thread.id])
+  useLayoutEffect(()=>{
+    // A user can also change sections by tapping a widget or the tab itself.
+    const destination=dockSteps.findIndex(([slot])=>slot===work.section)
+    guideDock(step=>step!==undefined&&hub&&destination>=0?destination:undefined)
+  },[hub,work.section])
 
   useLayoutEffect(()=>{
     const root=screen.current
@@ -222,7 +223,7 @@ export function Conversation({setup,still,controls,switchLabel,visible,paused,se
   function skipGuide(){
     const target=guide==='plus'?'.new-chat':'.composer textarea'
     setGuide(undefined)
-    screen.current?.querySelector<HTMLElement>(target)?.focus({preventScroll:true})
+    if(!panel)screen.current?.querySelector<HTMLElement>(target)?.focus({preventScroll:true})
   }
   function create(profile:Pal){
     const index=work.addAgent(profile)
@@ -238,6 +239,7 @@ export function Conversation({setup,still,controls,switchLabel,visible,paused,se
     close()
   }
   function visit(date:number,period?:Period,itemId?:number){
+    if(guided&&chat.last)guideDock(0)
     if(period)planner.setPeriod(period)
     planner.showDay(date,itemId)
     work.scrollPositions.current.calendar=0
@@ -250,47 +252,56 @@ export function Conversation({setup,still,controls,switchLabel,visible,paused,se
       visit(item.date,undefined,item.id)
       return
     }
+    if(guided&&item.origin){close();return}
     if(hub&&work.section==='tasks'&&item.kind!=='event')work.locate(item.id)
     else work.showAdded(item)
     close()
   }
-  const links={work,agent,threadId:chat.thread.id,open,visit}
+  const links={work,agent,threadId:chat.thread.id,open,visit,tour:guided?skipGuide:undefined}
   const {reminder}=planner
   const style={'--dye':palette.ink,'--tip':palette.tip,'--paper':palette.paper} as CSSProperties
-  const identity=pal&&<button type="button" className="open-profile" aria-label={'تنظیمات دستیار '+pal.name}
+  const identity=pal&&hub&&<button type="button" className="open-profile" aria-label={'تنظیمات دستیار '+pal.name}
     onClick={event=>show('profile',event.currentTarget)}>
     <span className="header-portrait" data-color={pal.color}>
-      {hub?<Stage id="friends" pal={pal} still={state.still} compact expression="idle"/>:<Poster look={pal}/>}
+      <Stage id="friends" pal={pal} still={state.still} compact expression={chat.expression}/>
     </span>
     <bdi>{pal.name}</bdi>
   </button>
 
   return <div ref={screen} className="conversation" data-empty={!pal} data-mode={chat.mode} data-activity={chat.activity}
-    data-calendar={inCalendar}
+    data-calendar={inCalendar} data-home={inHome} data-minimized={minimized} data-turns={chat.thread.turns.length>0}
     style={style} onKeyDown={event=>{
-      if(event.key==='Escape'&&guide&&!panel&&!event.defaultPrevented)skipGuide()
+      if(event.key!=='Escape'||panel||event.defaultPrevented)return
+      if(guide)skipGuide()
+      if(dockTour!==undefined){
+        guideDock(undefined)
+        screen.current?.querySelector<HTMLElement>('[data-tab][aria-current=page]')?.focus({preventScroll:true})
+      }
     }}>
     <div className="conversation-content" inert={!!panel}>
       <ArtworkMenu controls={controls} still={still} switchLabel={switchLabel}
-        openCalendar={hub?undefined:()=>openHub('calendar')}>
-        {!pal&&!inCalendar?<Brand mark={false}/>:hub?<button type="button"
+        openHome={hub?undefined:()=>openHub('home')} openCalendar={hub?undefined:()=>openHub('calendar')}>
+        {talk?<button type="button" className="round close-talk" aria-label="پایان گفت‌وگوی صوتی" onClick={()=>chat.open('chat')}><X size={21}/></button>:
+          inHome?<WeatherChip/>:!pal&&!inCalendar?<Brand mark={false}/>:hub?<button type="button"
           aria-label={pal?'بازگشت به مکالمه':'بازگشت به گفت‌وگوها'} className="round history-back"
           onClick={pal?chat.back:()=>work.visit('inbox')}>
           <ChevronRight size={23}/></button>:<button type="button" className="round open-history"
           aria-label={work.section==='inbox'?'فهرست گفت‌وگوها':'بازگشت به '+titles[work.section]}
           onClick={()=>openHub(work.section)}>
           <ChevronRight size={23}/></button>}
-        {inCalendar?<><h1 tabIndex={-1}>تقویم</h1><CalendarActions work={work} open={open}/></>:
-          hub?identity:<h1 tabIndex={-1}>{identity}</h1>}
+        {inHome?null:inCalendar?<><h1 tabIndex={-1}>تقویم</h1><CalendarActions work={work} open={open}/></>:
+          hub?identity:talk?<h1 tabIndex={-1} className="talk-title"><AudioLines size={17}/>گفت‌وگوی صوتی</h1>:
+          <Presence key={chat.thread.id} chat={chat} pal={pal} still={state.still} minimized={minimized}
+            saved={!!work.added} settings={button=>show('profile',button)}/>}
       </ArtworkMenu>
       <motion.div key={chat.mode} className="conversation-pane"
         initial={still?false:{opacity:0,x:hub?30:-23}} animate={{opacity:1,x:0}}
         transition={{duration:.25,ease:[.22,.75,.24,1]}}>
         {hub?<Hub data={state} show={show} guided={guide==='plus'} skip={skipGuide}
-          pal={pal??setup.mascot} open={open}/>:chat.mode==='talk'?
-          <Talk chat={chat} pal={pal} still={state.still} behavior={behavior} calendar={links}/>:
+          nickname={setup.nickname} dockTour={dockTour} guideDock={guideDock} pal={pal??setup.mascot} open={open}/>:chat.mode==='talk'?
+          <Talk settings={button=>show('profile',button)} chat={chat} pal={pal} still={state.still} behavior={behavior} calendar={links}/>:
           <Chat key={chat.thread.id} chat={chat} pal={pal} nickname={setup.nickname} calendar={links}
-            guided={!!guide&&guide!=='plus'&&guide.threadId===chat.thread.id} skip={skipGuide}
+            guided={guided} skip={skipGuide} minimize={minimize}
             still={state.still} behavior={behavior} actions={button=>show('actions',button)}/>}
       </motion.div>
       {reminder?<motion.div role="status" className="task-toast cal-reminder"
@@ -310,8 +321,11 @@ export function Conversation({setup,still,controls,switchLabel,visible,paused,se
     </div>
     {pal&&panel==='profile'&&<AgentSettings agent={agent} work={work} close={close} still={still}/>}
     {panel==='search'&&<SearchChats {...state} still={still} close={close}/>}
-    {creating&&<Creator variant={setup.variant} close={close} create={create} still={still}/>}
+    {(panel==='brief'||panel==='attention')&&<DailySheet data={{...state,still}} open={open}
+      close={close} urgent={panel==='attention'} active={visible&&!paused}/>}
+    {creating&&<Creator skipTour={guide==='plus'?skipGuide:undefined} variant={setup.variant} close={close} create={create} still={still}/>}
     {panel==='calendar'&&sheet&&<CalendarSheets {...state} still={still} sheet={sheet} open={open}
+      tour={guided&&sheet.type==='form'&&sheet.draft.origin?skipGuide:undefined}
       mascot={setup.mascot} close={close} saved={saved} visit={(date,id)=>visit(date,undefined,id)}/>}
     {panel==='actions'&&<Layer title="ابزارهای گفت‌وگو" className="quick-actions" still={still} close={close}>
       <button type="button" onClick={()=>{chat.open('talk');close()}}><AudioLines/>شروع مکالمهٔ صوتی</button>

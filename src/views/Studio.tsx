@@ -8,6 +8,7 @@ import {Action} from '../EntryParts'
 import type {Entry} from '../useEntry'
 import type {Expression} from '../art/expression'
 import {displayName} from '../duo/names'
+import {MakerCoach,type MakerStep} from '../conversation/Tour'
 import {textDirection} from '../duo/direction'
 
 export function Portrait({pal}:{pal:Pal}){
@@ -56,47 +57,78 @@ type DesignerProps={
   commit:(name:string)=>void
   cancel:()=>void
   creating?:boolean
+  skipTour?:()=>void
   expression?:Expression
   onReact?:(cue:Expression)=>void
 }
 
-export function Designer({model,still,compact,update,commit,cancel,creating,expression,onReact}:DesignerProps){
+export function Designer({model,still,compact,update,commit,cancel,creating,expression,onReact,skipTour}:DesignerProps){
   const [trait,setTrait]=useState<Trait>('style')
   const [manner,setManner]=useState<Expression>('idle')
   const errorId=useId()
   const name=useRef<HTMLInputElement>(null)
   const [error,setError]=useState(false)
+  const [step,guide]=useState<MakerStep>('name')
+  const form=useRef<HTMLFormElement>(null)
+  function checkName(){
+    const saved=creating||onReact?displayName(model.name):model.name.trim()
+    if(!saved){
+      setError(true)
+      guide('name')
+      name.current?.focus()
+      onReact?.('curious')
+    }
+    return saved
+  }
+  function move(next:MakerStep){
+    if(step==='name'&&!checkName())return
+    if(next==='name')name.current?.focus()
+    else if(next!=='save')setTrait(next)
+    guide(next)
+  }
+  useLayoutEffect(()=>{
+    if(!skipTour)return
+    const selector=step==='name'?'.name-field':step==='save'?'.save-pal':'.trait-options'
+    form.current?.querySelector(selector)?.scrollIntoView({block:'nearest'})
+  },[step,!!skipTour])
   return <>
     <div className="studio-hero">
-      <PalStage pal={model} still={still} compact={compact} expression={error?'curious':expression==='listening'?'listening':manner}/>
+      <PalStage pal={model} still={still} compact={compact} expression={error?'curious':creating?expression:expression==='listening'?'listening':manner}/>
     </div>
-    <div className="manner" role="group" aria-label="پیش‌نمایش رفتار">
+    {!creating&&<div className="manner" role="group" aria-label="پیش‌نمایش رفتار">
       {preview.map(([cue,label,Icon])=><button key={cue} type="button" data-cue={cue}
         aria-pressed={manner===cue} onClick={()=>{setManner(cue);onReact?.(cue)}}>
         <Icon size={18} aria-hidden="true"/>{label}
       </button>)}
-    </div>
-    <form className="editor" noValidate onSubmit={ev=>{
+    </div>}
+    <form ref={form} className="editor" noValidate data-step={skipTour?step:undefined} onSubmit={ev=>{
         ev.preventDefault()
-        const saved=creating||onReact?displayName(model.name):model.name.trim()
-        if(!saved){setError(true);name.current?.focus();onReact?.('curious');return}
-        commit(saved)
+        const saved=checkName()
+        if(saved)commit(saved)
       }}>
+        {skipTour&&<MakerCoach step={step} move={move} skip={skipTour}/>}
         <label className="name-field"><span>نام دستیار</span>
           <input ref={name} name="agent-name" required autoComplete="off" type="text" maxLength={18} dir={textDirection(model.name)}
-            enterKeyHint="done"
+            enterKeyHint={skipTour?'next':'done'} onKeyDown={e=>{
+              if(skipTour&&e.key==='Enter'&&!e.nativeEvent.isComposing){
+                e.preventDefault()
+                if(checkName()){e.currentTarget.blur();move('style')}
+              }
+            }}
             value={model.name} placeholder={creating?"یک اسم انتخاب کن":undefined} aria-invalid={error} aria-describedby={error?errorId:undefined}
-            onFocus={()=>onReact?.('listening')} onBlur={()=>onReact?.(manner)} onChange={e=>{setError(false);update({name:e.target.value})}}/>
+            onFocus={()=>{if(skipTour)guide('name');onReact?.('listening')}} onBlur={()=>onReact?.(manner)} onChange={e=>{setError(false);update({name:e.target.value})}}/>
         </label>
         {error&&<p className="issue" role="alert" id={errorId}>یک نام برای دستیار بنویسید.</p>}
         <div className="trait-tabs" role="group" aria-label="ویژگی دستیار">
           {(Object.keys(traits) as Trait[]).map(key=>
-            <button type="button" data-trait={key} key={key} onClick={()=>setTrait(key)}
+            <button type="button" data-trait={key} key={key} onClick={()=>{setTrait(key);if(skipTour)guide(key)}}
               aria-pressed={key===trait}>{traits[key]}</button>)}
         </div>
         <div className="trait-options">
           <TraitButtons key={trait} trait={trait} look={model} value={model[trait]} choose={v=>{
             update({[trait]:v})
+            if(skipTour)guide(trait)
+            if(creating)onReact?.(trait==='mood'?'idle':'chosen')
             if(trait==='mood')setManner('idle')
           }}/>
         </div>

@@ -25,7 +25,7 @@ function createRenderer(canvas:HTMLCanvasElement,compact:boolean,wave:boolean){
 }
 
 export function mountRenderer(slot:HTMLElement,id:string,compact:boolean){
-  const wave=id==='wave'
+  const wave=id==='wave'||id==='ribbon'
   const pool=wave?(compact?smallWaves:waves):(compact?tiles:portraits)
   let spare=pool.pop()
   while(spare?.getContext().isContextLost()){

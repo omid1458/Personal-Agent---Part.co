@@ -5,10 +5,10 @@ export {repeats,type Task} from '../calendar/schedule'
 import {prompts} from './assistant'
 import type {Pal} from '../companions'
 
-export const sections=['inbox','feed','calendar','tasks','ideas','library'] as const
+export const sections=['home','calendar','inbox','apps','feed','tasks','ideas','library'] as const
 export type Section=typeof sections[number]
 export const titles:Record<Section,string>={
-  inbox:'گفت‌وگوها',feed:'خوراک روز',calendar:'تقویم',ideas:'ایده‌ها',tasks:'کارها',library:'کتابخانه'
+  home:'خانه',apps:'ابزارها',inbox:'گفت‌وگوها',feed:'خوراک روز',calendar:'تقویم',ideas:'ایده‌ها',tasks:'کارها',library:'کتابخانه'
 }
 
 export type AgentOptions={

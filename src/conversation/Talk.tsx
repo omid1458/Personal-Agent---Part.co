@@ -1,7 +1,7 @@
 import {useLayoutEffect, useRef} from 'react'
 import {motion} from 'motion/react'
 import {
-  AudioLines, CalendarDays, ChevronLeft, Keyboard, Mic, Play, RotateCcw, Square,
+  ChevronLeft, Keyboard, Mic, Play, RotateCcw, Square,
   Volume2, VolumeX, X
 } from 'lucide-react'
 import {Stage} from '../art/Stage'
@@ -45,9 +45,9 @@ function TalkControls({chat}:{chat:ConversationState}){
     </button>
     <div className="mic-zone">
       <button type="button" aria-label={label} className="talk-mic" onClick={primary}>
-        <Icon size={running?22:30} strokeWidth={1.85} fill={running?'currentColor':'none'}/>
+        <Icon size={running?19:23} strokeWidth={1.85} fill={running?'currentColor':'none'}/>
+        <span>{label}</span>
       </button>
-      <span>{label}</span>
     </div>
     {listening?<button type="button" className="dock-item discard" onClick={stop}>
       <X size={22}/><span>لغو</span>
@@ -61,25 +61,24 @@ function TalkControls({chat}:{chat:ConversationState}){
 
 function TryExample({chat}:{chat:ConversationState}){
   return <div className="try-task">
-    <h2>جلسه‌هات رو پیدا کنیم؟</h2>
-    {chat.voice.error?<p className="voice-error" role="alert">{chat.voice.error}</p>
-      :<p>این سؤال را بپرس یا برای تمرین از نمونه استفاده کن.</p>}
+    <h2>{prompts.meetings}</h2>
     <button type="button" className="play-example" onClick={chat.example}>
-      <span className="calendar-badge"><CalendarDays size={21}/></span>
-      <span className="example-prompt">
-        <strong>{prompts.meetings}</strong>
-        <span>{chat.voice.muted?'امتحان با متن نمونه':'پخش نمونهٔ صوتی'}</span>
-      </span>
-      <span className="play-icon">
-        {chat.voice.muted?<ChevronLeft size={19}/>:<Play size={14} fill="currentColor"/>}
-      </span>
+      {chat.voice.muted?<ChevronLeft size={17}/>:<Play size={13} fill="currentColor"/>}
+      {chat.voice.muted?'امتحان با متن نمونه':'پخش نمونهٔ صوتی'}
     </button>
   </div>
 }
 
-type TalkProps={pal:Pal,still:boolean,chat:ConversationState,behavior:AgentOptions,calendar:PlanLinks}
+type TalkProps={
+  pal:Pal
+  still:boolean
+  chat:ConversationState
+  behavior:AgentOptions
+  calendar:PlanLinks
+  settings:(trigger:HTMLElement)=>void
+}
 
-export function Talk({pal,still,chat,behavior,calendar}:TalkProps){
+export function Talk({pal,still,chat,behavior,calendar,settings}:TalkProps){
   const {activity,voice,expression,busy,last,send}=chat
   const replier=activity==='speaking'||activity==='idle'
   const result=replier&&last
@@ -89,19 +88,17 @@ export function Talk({pal,still,chat,behavior,calendar}:TalkProps){
   const viewport=useRef<HTMLDivElement>(null)
   useLayoutEffect(()=>{if(viewport.current)viewport.current.scrollTop=0},[last,busy?.turn,activity==='sample'])
   return <div className="talk-view" data-result={!!result}>
-    <div className="voice-stage">
-      <div className="voice-aura" aria-hidden="true"><i/><i/><i/></div>
-      <div className="contact"/>
-      <Stage id="friends" compact={false} pal={pal} expression={activity==='idle'?'ready':expression} still={still}/>
+    <div className="voice-light" aria-hidden="true">
+      <Stage id="wave" compact still={still}/>
     </div>
-    {!guide&&<div className="activity-line">
-      {voice.error?<p className="voice-error" role="alert">{voice.error}</p>:<>
-        {activity==='speaking'||activity==='sample'||activity==='listening'?<VoiceRipple/>:<AudioLines size={18}/>}
-        <span role="status">{activity==='idle'?'جواب آماده است':status[activity]}</span>
-      </>}
-      {replay&&<button className="replay-answer" type="button"
-        onClick={()=>voice.speak(last.answer)} aria-label="پخش دوبارهٔ پاسخ"><RotateCcw size={18}/></button>}
-    </div>}
+    <button type="button" className="voice-stage" onClick={event=>settings(event.currentTarget)}
+      aria-label={'تنظیمات دستیار '+pal.name}>
+      <span className="voice-portrait">
+        <span className="voice-aura" aria-hidden="true"><i/><i/></span>
+        <Stage id="friends" compact={false} pal={pal} expression={activity==='idle'?'ready':expression} still={still}/>
+      </span>
+      <span className="voice-name"><bdi>{pal.name}</bdi><ChevronLeft size={14} aria-hidden/></span>
+    </button>
     <div ref={viewport} className="talk-content">
       {guide&&<TryExample chat={chat}/>}
       {!replier&&<motion.div className="spoken" initial={still?false:{opacity:0,y:4}} animate={{opacity:1,y:0}}>
@@ -114,6 +111,13 @@ export function Talk({pal,still,chat,behavior,calendar}:TalkProps){
           <PlanButton links={calendar} turn={last} index={chat.thread.turns.length-1}/>
         </Answer>
       </motion.div>}
+    </div>
+    <div className="activity-line">
+      {voice.error?<p className="voice-error" role="alert">{voice.error}</p>:
+        <span role="status">{result&&activity==='idle'?'پاسخ آماده است':status[activity]}</span>}
+      <VoiceRipple/>
+      {replay&&<button className="replay-answer" type="button"
+        onClick={()=>voice.speak(last.answer)} aria-label="پخش دوبارهٔ پاسخ"><RotateCcw size={18}/></button>}
     </div>
     <TalkControls chat={chat}/>
     <span className="voice-disclosure">مرورگر ممکن است صدا را برای تشخیص گفتار ارسال کند.</span>
