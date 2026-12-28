@@ -7,14 +7,19 @@
   --panel:rgb(255 253 251 / .46);--under:#8551670c;--edge-light:#fffffff5;--rim:#ffffffb3;
   --shadow:#5a30351a;--line:#4527441d;--scrim:#47323f24;
   --tint:#ff8057;--tint-soft:#ffa76d38;--accent-bg:#ffd2b8;--sky-caption:#95402d;
-  --glass-edge:inset .85px 1.1px 1.3px var(--edge-light),inset -.9px -1px 1.5px var(--rim),
-    inset 0 0 0 .65px var(--rim),inset -1px -4px 9px #10194208;
-  --depth-shadow:0 12px 30px -10px var(--shadow),0 3px 8px -4px var(--shadow);
+  --card-radius:clamp(20px,6cqw,25px);
+  --card-color:rgb(255 255 255 / .64);
+  --card-edge:inset 0 .8px .6px #ffffffbf,inset 0 0 0 .6px #ffffff6b;
+  --card-shadow:0 3px 10px -5px #4a3b5120,0 12px 34px -17px #67405421;
+  --card-blur:blur(19px) saturate(1.32);
+  --glass-fill:rgb(255 255 255 / .38);
+  --glass-edge:inset 0 1px 1.2px #fffffff5,inset 1.2px 0 1.7px #ffffff7d,
+    inset -1px -.8px 1.5px #ffffffbf,inset 0 -3px 6px #60688112;
+  --depth-shadow:0 8px 18px -7px #42314529,0 2px 6px -1.5px #28344c13;
   --glass-shadow:var(--glass-edge),var(--depth-shadow);
-  /* Figma 404:207 has a radius of 4, increased by 10% for Ava. */
-  --glass-radius:4.4px;
-  --frost:blur(var(--glass-radius)) saturate(1.24);
-  --sheen:linear-gradient(135deg,#ffffff24 0%,#ffffff08 22%,transparent 51%,#ffffff0d 98%);
+  --glass-radius:11px;
+  --frost:blur(var(--glass-radius)) saturate(1.68);
+  --sheen:linear-gradient(147deg,#ffffff4d,transparent 37% 68%,#ffffff21);
   --coat-weather:saturate(1);
   color:var(--text);background:var(--base);
 }
@@ -25,6 +30,14 @@
   --base:#161523;--quiet:#211d30e6;--pane:#272336e8;--control:#e4ecff15;--control-dense:#383245de;
   --panel:rgb(22 24 46 / .39);--under:#ffffff0d;--edge-light:#ffffff6b;--rim:#e4edff2a;
   --shadow:#0503155c;--line:#ffffff24;--scrim:#15112752;
+  --card-color:rgb(54 56 80 / .55);
+  --card-edge:inset 0 .8px .8px #e3efff36,inset 0 0 0 .65px #dce7ff1c;
+  --card-shadow:0 3px 10px -5px #04091c21,0 12px 32px -17px #08051b57;
+  --glass-fill:rgb(75 85 113 / .23);
+  --glass-edge:inset .7px 1.1px 1.1px #fff6,inset .9px 0 2px #ffffff28,
+    inset -1px -.9px 1.4px #deeaff38,inset 0 -3px 6px #e8eaff08;
+  --depth-shadow:0 7px 21px -7px #03051763,0 2px 5px -1px #05102b26;
+  --sheen:linear-gradient(143deg,#fbfdff1c,transparent 36% 63%,#e3edff0d);
   --tint:#ff9b7c;--tint-soft:#ff9b7c2d;--accent-bg:#713d41;--sky-caption:#ffcda6;
 }
 :root[data-palette=dawn]{--sky-caption:#963965;--tint:#eb7897}
@@ -62,9 +75,9 @@
 .duo select,.weather-sheet select{font-family:var(--font-ui);color:inherit}
 .duo option,.weather-sheet option{background:var(--base);color:var(--text)}
 .duo .back::before,.duo .conversation .round,
-.duo .profile-save,.duo .empty-emblem,.duo .library-tabs,
-.duo .composer,.duo .weather-chip,.duo .chat-search,.board-tools nav,.board-tools .tools button{
-  background:var(--control);box-shadow:var(--glass-shadow);
+.duo .profile-save,.duo .edit-account,.duo .empty-emblem,.duo .library-tabs,
+.duo .composer,.duo .weather-chip,.duo .chat-search,.board-tools .tools button{
+  background:var(--sheen),var(--glass-fill);box-shadow:var(--glass-shadow);
   -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);
 }
 .duo :is(.more,.back)::before{width:42px;height:42px;border:0}
@@ -139,7 +152,8 @@
 .duo .credential:has([aria-invalid=true]) label span{color:var(--danger)}
 .duo .layer-panel{background:var(--quiet);box-shadow:var(--sheet-shadow)}
 .duo .sheet-layer .layer-panel{
-  background:var(--sheen),color-mix(in srgb,var(--base) 76%,transparent);
+  background:var(--sheen),color-mix(in srgb,var(--base) 72%,transparent);
+  -webkit-backdrop-filter:saturate(1.52) blur(26px);backdrop-filter:saturate(1.52) blur(26px);
 }
 .duo .conversation:has(.full-layer) .conversation-content{visibility:hidden}
 .duo .full-layer .layer-panel{
@@ -154,7 +168,8 @@
   color:var(--text);--ink:var(--text);--sub:var(--secondary);--muted:var(--secondary);
   --group:var(--control);--blue:var(--link);--hairline:var(--line);--ring:var(--focus);--accent:var(--link);
 }
-.duo .shade{background:var(--scrim);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.duo .shade{background:var(--scrim)}
+.duo .conversation:has(.sheet-layer) .conversation-content{filter:blur(6px)}
 .duo .sheet-layer .layer-panel:before{background:var(--line)}
 .duo .layer-panel .profile-save{color:var(--link)}
 .duo .trait-tabs button,.duo .new-agent .name-field input::placeholder{color:var(--secondary)}
@@ -167,11 +182,20 @@
 .duo .studio-hero:before{opacity:.33}
 .duo .conversation .header-portrait:after{display:none}
 .duo .conversation .open-profile{background:transparent;box-shadow:none}
-.duo :is(.history-list,.library-list,.idea-list,.story,.task-list,.cal-page){
-  padding:12px;border-radius:26px;background:var(--panel);box-shadow:var(--glass-edge);
-  -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);
+/* Content uses a shared, quieter material. The optical edges belong to
+   the floating controls above it, not to the individual rows inside a card. */
+.duo .conversation :is(.widget,.history-list,.library-list,.idea-list,.story,.task-list,.cal-page,
+  .settings-group,.account-fields,.menu-options,.pref-group,.cal-fields,.answer-card,.sample-meeting,.suggestions button){
+  background:var(--card-color);border:0;border-radius:var(--card-radius);
+  box-shadow:var(--card-edge),var(--card-shadow);
+  -webkit-backdrop-filter:var(--card-blur);backdrop-filter:var(--card-blur);
+}
+.duo .sheet-layer :is(.menu-options,.account-fields,.cal-fields){
+  -webkit-backdrop-filter:none;backdrop-filter:none;
 }
 .duo :is(.history-list,.library-list,.idea-list,.task-list){padding:8px 13px}
+.duo .story{padding:14px}
+.duo .story+.story{margin-top:12px}
 .duo .cal-page{padding:10px 12px}
 @container phone (max-width:375px){
   .duo .cal-page{padding-inline:7px}
@@ -216,17 +240,16 @@
   color:var(--text);background:var(--pane);box-shadow:var(--glass-shadow);border:0;
   -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);
 }
-[data-period] :is(.guide p,.guide summary,.board-brand span,.caption,.caption bdi){color:var(--secondary)}
+[data-period] :is(.guide p,.guide summary,.board-brand span,.preview-number){color:var(--secondary)}
 [data-period] :is(.guide a,.guide .try bdi){color:var(--link)}
 [data-period] .guide .try{background:var(--control)}
 [data-period] .context-popup [role=menuitem]:is([data-highlighted],:hover){background:var(--under)}
 [data-period] .context-popup [role=separator]{background:var(--line)}
-[data-period] .board-tools nav [aria-pressed=true]{background:var(--control-dense);box-shadow:var(--glass-shadow)}
 [data-period] .frame{box-shadow:0 0 0 1px var(--line),0 0 0 6px var(--control),0 0 0 7px var(--line),0 22px 64px var(--shadow)}
 @media(hover:hover){
   .duo .service-row:hover,.duo .history-item:hover,.duo .start-agent:hover,.duo .story-actions button:hover,.duo .quick-actions button:hover,
   .duo .trait-tabs button[aria-pressed=false]:hover,.duo .cal-arrows button:hover,.duo .cal-board-toggle:hover,.duo .cal-day[aria-pressed=false]:hover .cal-day-number,
-  .board-tools nav button:hover,.board-tools .tools button:hover,.guide button:hover{background:var(--under)}
+  .board-tools .tools button:hover,.guide button:hover{background:var(--under)}
   .duo .conversation .round:not(.new-chat):hover,.duo .services button[aria-pressed=false]:hover,
   .duo .credential button:hover,.duo .weather-chip:hover{background:var(--control-dense)}
 }
@@ -234,6 +257,13 @@
   [data-period] .frame{box-shadow:none}
 }
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
-  :root[data-period]{--quiet:var(--base);--control:var(--base);--panel:var(--base);--pane:var(--base);--frost:none;--rim:var(--line)}
+  :root[data-period]{
+    --quiet:var(--base);--control:var(--base);--panel:var(--base);--pane:var(--base);--frost:none;--rim:var(--line);
+    --card-color:var(--base);--glass-fill:var(--base);--card-blur:none;
+    --card-edge:inset 0 0 0 1px var(--secondary);--glass-edge:var(--card-edge);--sheen:none;
+  }
+  .duo .sheet-layer .layer-panel{background:var(--base);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .duo .conversation:has(.sheet-layer) .conversation-content{filter:none}
+  .duo .shade{background:color-mix(in srgb,var(--base) 87%,transparent)}
   .sky-scene{opacity:.25}
 }

@@ -92,24 +92,38 @@ class Pattern:
             return front(x + radius * radial * cos(theta), y + radius * radial * sin(theta), rise + lift)
         self.mesh(cloth, 16, 4, dome, True)
 
-    def shirt(self, tie):
-        self.panel('Oxford' if tie else 'Poplin', [(-.345, -.300), (-.22, -.528), (-.016, -.78)],
+    def shirt(self):
+        self.panel('Poplin', [(-.345, -.300), (-.22, -.528), (-.016, -.78)],
                    [(.345, -.300), (.22, -.528), (.016, -.78)], .043, .01, across=14)
         for side in (-1, 1):
             self.panel('Fold', [(.012, -.335), (.136, -.462), (.177, -.503)],
                        [(.332, -.302), (.215, -.459), (.181, -.505)], .056, .005, side)
             self.panel('Collar', [(.036, -.326), (.115, -.418), (.168, -.478)],
                        [(.332, -.296), (.226, -.447), (.174, -.479)], .071, .016, side)
-        if tie:
-            self.panel('Wine', [(-.023, -.388), (-.071, -.615), (0, -.735)],
-                       [(.023, -.388), (.071, -.615), (.005, -.735)], .068, .013)
-            self.panel('Wine', [(-.088, -.337), (-.043, -.421)],
-                       [(.088, -.337), (.043, -.421)], .094, .014, down=4)
-            self.panel('Gold', [(-.057, -.521), (-.057, -.539)],
-                       [(.057, -.513), (.057, -.531)], .093, .003, down=2)
-        else:
-            for y in (-.58, -.668):
-                self.stud(0, y, .021, 'Onyx', .064)
+        for y in (-.58, -.668):
+            self.stud(0, y, .021, 'Onyx', .064)
+
+    def oxford(self):
+        # The opening ends inside the peaks. Turn both tails down under the
+        # lapels and follow the rolled neckline instead of cutting straight.
+        def bib(u, v):
+            half_width, y = sample([(.282, -.354), (.213, -.500), (.121, -.631), (.022, -.719)], v)
+            x = (2 * u - 1) * half_width
+            y += .18 * x * x * (1 - v)
+            tuck = max(0., (v - .88) / .12)
+            return front(x, y, .044 + .006 * sin(pi * u) - .035 * tuck)
+        self.mesh('Oxford', 20, 21, bib)
+        for side in (-1, 1):
+            self.panel('Fold', [(.038, -.362), (.108, -.449), (.155, -.490)],
+                       [(.258, -.344), (.216, -.430), (.165, -.492)], .057, .005, side)
+            self.panel('Collar', [(.035, -.352), (.097, -.418), (.149, -.468)],
+                       [(.256, -.337), (.207, -.414), (.162, -.475)], .069, .010, side)
+        self.panel('Wine', [(-.033, -.412), (-.061, -.585), (-.053, -.642), (0, -.690)],
+                   [(.033, -.412), (.061, -.585), (.053, -.642), (0, -.690)], .065, .010)
+        self.panel('Wine', [(-.076, -.358), (-.065, -.394), (-.032, -.429)],
+                   [(.076, -.358), (.065, -.394), (.032, -.429)], .087, .011, down=6)
+        self.panel('Gold', [(-.047, -.527), (-.047, -.541)],
+                   [(.047, -.520), (.047, -.534)], .083, .003, down=2)
 
     def butterfly(self):
         # Two pleats meeting under the central knot, with rolled outer tips.
@@ -175,13 +189,13 @@ def patterns(emit):
     block.shell()
     block.finish()
     dinner = Pattern(emit, 'Velvet')
-    dinner.shirt(False)
+    dinner.shirt()
     dinner.shawl('Satin')
     dinner.butterfly()
     dinner.pocket('Emerald', .477, -.514)
     dinner.finish()
     blazer = Pattern(emit, 'Naval')
-    blazer.shirt(True)
+    blazer.oxford()
     blazer.peaks()
     blazer.pocket('Flannel', .478, -.503)
     blazer.finish()

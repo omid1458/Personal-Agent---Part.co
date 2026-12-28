@@ -1,3 +1,4 @@
+import {brimWidth,brimFront,brimBack,hatDepth} from './fedora'
 import {calm} from './climate'
 import {
   BackSide, BufferAttribute, BufferGeometry, Color, DoubleSide, Group, Mesh,
@@ -40,11 +41,19 @@ const vertexShader=windGLSL+clothGLSL+inkProjection+`
     vec3 p=anchor;
     float lift=fiber.w;
     if(finish>.5) p.xy*=${smoothScale};
-    // Both hats follow the head. Constrain strands and the high lobes
-    // of the star in the actual tilted plane of the brim.
     vec2 up=brim.zw;
     float height=dot(p.xy-brim.xy,up);
-    float underCap=cap*smoothstep(-.30,-.025,height);
+    float coverage=min(cap,1.);
+    float ceiling=-.064;
+    if(cap>1.5){
+      // Follow the felt roll and feather the nap only under the brim.
+      float x=dot(p.xy-brim.xy,vec2(up.y,-up.x))/${brimWidth};
+      float z=(p.z-${hatDepth})/(p.z>${hatDepth}?${brimFront}:${brimBack});
+      float reach=length(vec2(x,z));
+      coverage=1.-smoothstep(.96,1.12,reach);
+      ceiling=-.071+(.069*x*x+(z>0.?-.065:.071)*z*z)*min(reach,1.);
+    }
+    float underCap=coverage*smoothstep(-.246,.039,height-ceiling);
     vec3 strand=comb(position,fiber.xyz,lift,phase,hand,sway);
     // Rain pulls tufts into damp clumps. Protect the brows and glasses.
     float clump=.5+.24*sin(p.x*67.+3.*sin(15.*p.y+9.*p.z))
@@ -71,7 +80,7 @@ const vertexShader=windGLSL+clothGLSL+inkProjection+`
       nap*=1.-.97*warm;
     }
     p+=nap*(1.-.967*underCap);
-    p.xy-=cap*up*max(0.,dot(p.xy-brim.xy,up)+.064)*.95;
+    p.xy-=coverage*up*max(0.,dot(p.xy-brim.xy,up)-ceiling)*(cap>1.5?.992:.95);
     p.xy*=1.+outline;
     vec3 n=normalize(normalMatrix*position);
     float key=dot(n,normalize(vec3(-.59,.8,.51)));
@@ -228,7 +237,7 @@ export function coat(parent:Group,compact:boolean,blocks:Patterns){
     if(fleece.visible)fitFleece(look.shape)
     uniforms.phase.value=phase
     uniforms.glasses.value=Number(look.prop===1||climate.sunny)
-    uniforms.cap.value=Number(!!hat)
+    uniforms.cap.value=look.prop===6 ? 2 : Number(!!hat)
     if(hat){
       uniforms.brim.value.set(hat.position.x,hat.position.y,-Math.sin(hat.rotation.z),Math.cos(hat.rotation.z))
     }

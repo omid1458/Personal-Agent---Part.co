@@ -5,9 +5,9 @@ import sharp from 'sharp'
 
 const classic=process.argv.includes('--four')
 const {version}=JSON.parse(await fs.readFile('package.json','utf8'))
-const filename=classic?'Ava-Four.html':'Ava-Duo.html'
+const filename=classic?'Ava-Four.html':'Ava-V16.html'
 const destination=resolve('outputs',filename)
-const title=classic?'آوا · ورود و انتخاب دستیار':'آوا · تقویم، گفت‌وگو و دستیار صوتی'
+const title=classic?'آوا · ورود و انتخاب دستیار':'آوا V16 · تقویم، گفت‌وگو و دستیار صوتی'
 const images={
   name:'inline-encoded-art',
   setup(builder){

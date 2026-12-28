@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict')
-const { base, convo, send } = require('./journey.cjs')
+const { phones, base, convo, send } = require('./journey.cjs')
 
 // Exercise the real composer, call UI and media pipeline without contacting
 // a speech provider. Keep the old callbacks so we can deliver late events.
@@ -25,8 +25,8 @@ function installAudio() {
   }
 }
 
-async function check(browser, version) {
-  const size = version === 16 ? [320, 568] : [390, 844]
+async function check(browser, size) {
+  const version = 16
   const page = await base(browser, ...size, { hasTouch: true, reducedMotion: 'reduce' })
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
@@ -208,5 +208,5 @@ async function check(browser, version) {
 }
 
 module.exports = async function call(browser) {
-  for (const id of [21, 16]) await check(browser, id)
+  for (const size of phones) await check(browser, size)
 }

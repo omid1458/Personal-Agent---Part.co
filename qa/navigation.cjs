@@ -1,11 +1,11 @@
 const assert = require('node:assert/strict')
-const { base, convo, answer, send } = require('./journey.cjs')
+const { phones, base, convo, answer, send } = require('./journey.cjs')
 
 module.exports = async function navigation(b) {
-  for (const id of [21, 16]) {
-    const [width, height] = id === 21 ? [390, 844] : [320, 568]
+  const id = 16
+  for (const [width, height] of phones) {
     const p = await base(b, width, height, {
-      hasTouch: true, reducedMotion: id === 16 ? 'reduce' : 'no-preference'
+      hasTouch: true, reducedMotion: width === 320 ? 'reduce' : 'no-preference'
     })
     await convo(p, id)
     const field = p.locator('.composer textarea')
@@ -16,15 +16,16 @@ module.exports = async function navigation(b) {
     const button = (root, name) => root.getByRole('button', { name, exact: true })
     async function checkTab(key) {
       await p.locator(`.hub-scroll[data-section="${key}"]`).waitFor()
-      const slot = ['home', 'calendar', 'inbox', 'apps'].includes(key) ? key : 'apps'
-      assert.equal(await tab(slot).getAttribute('aria-current'), 'page')
-      assert.equal(await nav.locator('[aria-current=page]').count(), 1)
+      const slot = ['calendar', 'inbox'].includes(key) ? key : 'home'
+      assert.equal(await tab(slot).getAttribute('aria-current'), key===slot ? 'page' : 'location')
+      assert.equal(await nav.locator('[aria-current]').count(), 1)
       assert.ok(await panel.getAttribute('aria-label'))
     }
     async function visit(key) {
       if (await tab(key).count()) await tab(key).click()
       else {
-        await tab('apps').click()
+        await tab('home').click()
+        await p.locator('.open-account').click()
         await p.locator('[data-destination="' + key + '"]').click()
       }
       await checkTab(key)
@@ -44,9 +45,30 @@ module.exports = async function navigation(b) {
     await tab('inbox').press('ArrowLeft')
     await nav.locator('[data-tab="agent"]:focus').press('ArrowLeft')
     await nav.locator('[data-tab="calendar"]:focus').press('ArrowLeft')
-    await nav.locator('[data-tab="apps"]:focus').press('Enter')
-    await checkTab('apps')
-    await p.locator('[data-destination=feed]').click()
+    await nav.locator('[data-tab="home"]:focus').press('Enter')
+    await checkTab('home')
+    assert.ok(await tab('apps').isDisabled())
+    await tab('apps').evaluate(button => button.click())
+    await checkTab('home')
+    await tab('home').press('End')
+    await nav.locator('[data-tab="calendar"]:focus').press('Home')
+    await nav.locator('[data-tab="home"]:focus').waitFor()
+    await panel.locator('.tasks-widget .wink-emoji').waitFor()
+    const widgets = panel.locator('.widget')
+    assert.equal(await widgets.count(), 5)
+    const decorated = await widgets.evaluateAll(cards => cards.filter(card => {
+      const before = getComputedStyle(card, '::before')
+      return getComputedStyle(card).backgroundImage !== 'none' ||
+        before.content !== 'none' || before.backgroundImage !== 'none'
+    }).map(card => card.className))
+    assert.deepEqual(decorated, [], 'Home cards should have a flat surface without a ::before layer')
+    assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'Home must fit horizontally')
+    await panel.locator('.tasks-widget').click()
+    await panel.locator('.no-items .wink-emoji').waitFor()
+    await panel.locator('.section-back').click()
+    await checkTab('home')
+    assert.equal(await p.locator('.app-grid').count(), 0)
+    await visit('feed')
     await checkTab('feed')
 
     const stories = panel.locator('.story')

@@ -123,7 +123,7 @@ export async function friend(compact:boolean):Promise<Artwork>{
       expression(mood===look.mood?look:{...look,mood},cue,pupilX,gaze,blink,gleam,pressure)
       finish(look)
       suit(climate.cold?{...look,outfit:0}:look,breath,drag,still)
-      ears(look,breath,hearing,drag,frame.dt,still)
+      ears(look,breath,hearing,drag,frame.dt,still,brim)
     }
   }
 }

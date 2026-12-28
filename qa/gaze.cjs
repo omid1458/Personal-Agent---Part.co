@@ -56,7 +56,7 @@ module.exports = async function gaze(browser) {
       keyboard.getLayoutMap = async () => new Map([['KeyA', 'a']])
       Object.defineProperty(navigator, 'keyboard', { value: keyboard, configurable: true })
     })
-    await page.goto(preview.href + '?v=21')
+    await page.goto(preview.href)
     const lead = '[data-partner="0"] .stage[data-render=ready]'
     const portrait = '.presence .stage[data-render=ready]'
     await page.locator(lead).waitFor()
@@ -80,7 +80,7 @@ module.exports = async function gaze(browser) {
     await check('[name=username]', lead, 'A', left)
     await check('[name=username]', lead, 'ش', right)
     await check('[name=username]', lead, '', right)
-    await convo(page, 21)
+    await convo(page, 16)
     await page.locator(portrait).waitFor()
     await check('.composer textarea', portrait, 'Hi', left)
     await check('.composer textarea', portrait, 'ن', right)

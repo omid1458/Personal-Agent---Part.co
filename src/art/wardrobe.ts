@@ -1,7 +1,8 @@
-import {Group, Mesh, MeshStandardMaterial, TorusGeometry, CylinderGeometry} from 'three'
+import {Group, Mesh, MeshStandardMaterial, TorusGeometry} from 'three'
 import {arc, ball, hoop, ink} from './parts'
 import type {Look} from '../companions'
 import {rim} from './silhouette'
+import {fedora,seatFedora} from './fedora'
 
 function glasses(){
   const frames=new Group()
@@ -77,24 +78,6 @@ function daisy(){
   return group
 }
 
-function fedora(){
-  const group=new Group()
-  group.rotation.z=-.11
-  const felt='#282337'
-  ball(group,felt,[0,-.074,.09],[1.016,.079,.92],.86)
-  function band(y:number,top:number,bottom:number,height:number,color:string){
-    const piece=new Mesh(new CylinderGeometry(top,bottom,height,56),new MeshStandardMaterial({color,roughness:.68}))
-    piece.position.y=y
-    piece.scale.z=.93
-    group.add(piece)
-  }
-  band(.153,.523,.711,.49,felt)
-  ball(group,felt,[0,.385,0],[.524,.083,.488],.74)
-  band(.034,.65,.704,.123,'#814047')
-  ball(group,'#ffcf82',[-.414,.042,.493],[.052,.049,.036])
-  return group
-}
-
 function monocle(){
   const group=new Group()
   const gold='#dda54f'
@@ -127,7 +110,7 @@ export function wardrobe(body:Group) {
       const crown=rim(shape,Math.PI/2,plush)
       const top = Math.min(.99,crown.y) + (plush ? .055 : 0)
       items[2].position.set(.113,top-.094,.155)
-      items[5].position.set(.042,top-(plush ? .125 : .066),.1)
+      seatFedora(items[5],shape,plush)
       items[1].scale.set(Math.min(1.09,rim(shape,0,plush).x*.74+.217),top*.45+.54,1)
       for(const [item,angle] of [[items[3],2.31],[items[4],.77]] as const){
         const anchor=rim(shape,angle,plush)
@@ -141,7 +124,7 @@ export function wardrobe(body:Group) {
     items[2].rotation.z=-.16-tilt*.18
     items[3].rotation.z=.51+tilt*.35+.064*Math.sin(breath*2)
     items[4].rotation.z=tilt*.71+.083*Math.sin(breath*2)
-    items[5].rotation.z=-.11-tilt*.29
+    items[5].rotation.z=-.11-tilt*.16
     return prop===6?items[5]:prop===3?items[2]:undefined
   }
 }

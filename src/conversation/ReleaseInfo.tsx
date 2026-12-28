@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react'
-import {ArrowUpLeft,AudioLines,Check,Cloud,LoaderCircle,MessagesSquare,RefreshCw} from 'lucide-react'
+import {ArrowUpLeft,LayoutGrid,LoaderCircle,RefreshCw,Shirt,Star,UserRound} from 'lucide-react'
 import {Brand} from '../EntryParts'
 
 const repository='omid1458/Personal-Agent---Part.co'
@@ -90,10 +90,10 @@ function ReleaseCheck(){
 }
 
 const changes=[
-  {icon:Cloud,title:'ظاهر دلخواه',detail:'تم روشن، تیره، هماهنگ با سیستم یا پویا بر اساس زمان و هوا.'},
-  {icon:AudioLines,title:'صدای هر دستیار',detail:'صدای نمونه را بشنو و برای هر دستیار جداگانه انتخاب کن.'},
-  {icon:MessagesSquare,title:'متن زندهٔ تماس',detail:'هم‌زمان با صحبت، حرفت را ببین و پاسخ دستیار را در همان گفت‌وگو بخوان.'},
-  {icon:Check,title:'شروع سریع',detail:'با رد کردن تور آموزشی، مستقیم وارد خانه شو.'}
+  {icon:LayoutGrid,title:'خانه و نوار پایین',detail:'کارت‌ها زمینهٔ یکدست دارند. وقتی کاری نمانده، یک لبخند چشمک‌زن می‌بینی.'},
+  {icon:Star,title:'مدیریت دستیارها',detail:'انگشتت را روی دستیار نگه دار تا نامش را عوض کنی، دستیار اصلی‌ات را انتخاب کنی یا او را حذف کنی.'},
+  {icon:UserRound,title:'پروفایل من',detail:'رنگ تصویر، نام، سمت و تیمت را ویرایش کن. کارها، خوراک روز، ایده‌ها و کتابخانه هم اینجا هستند.'},
+  {icon:Shirt,title:'ظاهر دستیار',detail:'یقهٔ کت سرمه‌ای و لبهٔ کلاه شاپو بهتر با فرم دستیار هماهنگ می‌شوند.'}
 ]
 
 export function ReleaseInfo(){

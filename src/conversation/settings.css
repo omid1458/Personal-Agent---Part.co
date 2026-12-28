@@ -1,4 +1,3 @@
-/* Settings use the weather scene through the same tinted material as the dock. */
 .profile-settings .layer-scroll>div{max-width:492px;margin:auto;padding:5px 1px 14px}
 .profile-settings fieldset{border:0;padding:0;min-width:0;margin:0}
 .profile-settings h3,.profile-settings legend{
@@ -6,10 +5,6 @@
   padding:0;margin:22px 10px 8px;text-align:start;
 }
 .profile-settings legend{margin-block:0 10px}
-.settings-group,.open-settings{
-  background:var(--sheen),var(--panel);box-shadow:var(--glass-shadow);
-  -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);border-radius:23px;
-}
 .settings-row{
   min-height:57px;width:100%;padding:11px 16px;display:flex;align-items:center;gap:12px;
   text-align:start;font-size:15px;font-weight:580;line-height:1.6;position:relative;cursor:pointer;
@@ -20,10 +15,11 @@
 .settings-group .settings-row+.settings-row:before{
   content:"";position:absolute;inset-block-start:0;inset-inline:49px 14px;height:1px;background:var(--line);
 }
+.settings-row .library-glyph{margin-inline:-1.5px}
 .settings-row>svg{flex:none;stroke-width:1.75}
 .settings-row>svg:first-child{color:var(--link)}
 .settings-row>svg:last-child{color:var(--faint)}
-.settings-row>span:first-of-type{flex:1;min-width:0;overflow-wrap:anywhere}
+.settings-row>span:first-of-type:not(.library-glyph),.settings-row>.library-glyph+span{flex:1;min-width:0;overflow-wrap:anywhere}
 .settings-row small,.release-header small{
   color:var(--secondary);display:block;font-size:13px;font-weight:440;line-height:1.65;margin-top:2px;
 }

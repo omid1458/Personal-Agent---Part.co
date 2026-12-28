@@ -3,11 +3,14 @@ import {
   ArrowUpLeft,AudioLines,CalendarDays,ChevronLeft,CircleCheck,Cloud,
   Lightbulb,Newspaper,NotebookText,Phone,Plus,UserRound,Sparkles,SquareCheck,Volume2,Square
 } from 'lucide-react'
+import {Stage} from '../art/Stage'
+import {useAgentPress} from './useAgentPress'
 import {useAtmosphere} from '../atmosphere/Atmosphere'
 import {persian} from '../model'
 import {newTask,type OpenSheet} from '../calendar/actions'
 import {clockText,labelDay,labelMonth,parts} from '../calendar/dates'
 import {isOverdue,onDay,type Task} from '../calendar/schedule'
+import {StateEmoji} from './StateEmoji'
 import {Layer} from './Layer'
 import type {SectionProps} from './Sections'
 import {titles,type Workspace} from './workspace'
@@ -17,7 +20,7 @@ export function LibraryIcon(){
   return <span aria-hidden="true" className="library-glyph"/>
 }
 
-const tools=[
+export const tools=[
   ['tasks',SquareCheck,'پیگیری و انجام کارها'],
   ['feed',Newspaper,'گزارش‌ها و خبرهای تیم'],
   ['ideas',Lightbulb,'پیشنهاد برای گفت‌وگو'],
@@ -43,6 +46,7 @@ type HomeProps={
   open:OpenSheet
   brief:(target:HTMLElement,attention:boolean)=>void
   create:(target:HTMLElement)=>void
+  manage:(agent:number,button:HTMLElement)=>void
 }
 
 function agenda(work:Workspace){
@@ -56,13 +60,17 @@ function agenda(work:Workspace){
   return {today,events,pending,tasks,attention}
 }
 
-export function Home({data,nickname,open,brief,create}:HomeProps){
+export function Home({data,nickname,open,brief,create,manage}:HomeProps){
   const {chat,work,pals}=data
   const {day,system,showDay}=work.planner
   const {period}=useAtmosphere()
   const {today,tasks,attention,events}=agenda(work)
   const date=parts(day,system)
   const agent=pals[work.mainAgent]
+  const primaryPress=useAgentPress(
+    ()=>chat.enterAgent(work.mainAgent),
+    agent?button=>manage(work.mainAgent,button):undefined
+  )
   const urgent=attention.length>0
   const next=urgent?attention[0]:events[0]??tasks[0]
   const [weekday]=labelDay(day,system).split(' ')
@@ -72,7 +80,13 @@ export function Home({data,nickname,open,brief,create}:HomeProps){
     work.visit('calendar')
   }
   return <div className="dashboard">
-    <h1 tabIndex={-1}><span>{greetings[period]}،</span><br/><bdi>{nickname}</bdi></h1>
+    <div className="greeting">
+      <h1 tabIndex={-1}><span>{greetings[period]}،</span><br/><bdi>{nickname}</bdi></h1>
+      {agent&&<button className="greeting-agent" type="button" {...primaryPress}
+        aria-label={'باز کردن گفت‌وگوی '+agent.name}>
+        <Stage id="friends" still={data.still} compact={false} pal={agent} expression="idle"/>
+      </button>}
+    </div>
     <div className="widgets">
       <button type="button" className="widget attention" onClick={event=>{
         if(urgent)brief(event.currentTarget,true)
@@ -108,7 +122,7 @@ export function Home({data,nickname,open,brief,create}:HomeProps){
         {tasks.slice(0,3).map(task=><span className="tiny-task" key={task.id} data-tone={task.color}>
           <i/><bdi>{task.title}</bdi>
         </span>)}
-        {!tasks.length&&<span className="caught-up"><CircleCheck size={24}/>{today.some(t=>t.done)?'همه انجام شدند':'کاری باقی نمونده'}</span>}
+        {!tasks.length&&<span className="caught-up"><StateEmoji/>{today.some(t=>t.done)?'همه انجام شدند':'کاری باقی نمونده'}</span>}
       </button>
     </div>
   </div>

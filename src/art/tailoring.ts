@@ -43,11 +43,11 @@ const vertexShader = inkProjection + `
   varying vec2 panelUV;
   uniform float border;
   void main(){
-    grain = pattern.xy;
+    grain = normalize(pattern).xy;
     panelUV = uv;
     normalView = normalMatrix * normal;
     // Keep the neckline stitched in. Adjacent fabric layers move together.
-    float fall = smoothstep(.395,.83,-pattern.y);
+    float fall = smoothstep(.395,.83,-grain.y);
     float wave = sin(11.*grain.x + 3.*grain.y) * fall * drape;
     vec3 fitted = position * (1. + wave);
     fitted.xy *= 1.+border;

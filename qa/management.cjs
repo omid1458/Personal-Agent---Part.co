@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict')
-const {base, preview, convo, create, send, answer} = require('./journey.cjs')
+const {phones, base, preview, convo, create, send, answer} = require('./journey.cjs')
 
 async function checkHeader(page) {
   const overlaps = await page.evaluate(() => {
@@ -92,6 +92,8 @@ async function check(browser, version, width, height) {
     await find('.cal-line').filter({hasText:'مرور قرارداد'}).waitFor()
     await tab('home')
     await tap('.open-account')
+    await tap('.edit-account')
+    assert.ok(await profile.locator('.profile-save').isDisabled())
     const nickname = profile.locator('[name=nickname]')
     const username = profile.locator('[name=username]')
     const role = profile.locator('[name=role]')
@@ -102,6 +104,8 @@ async function check(browser, version, width, height) {
     await username.fill('omid.work')
     await nickname.fill('آرش')
     await role.fill('مدیر محصول')
+    await profile.locator('[name=team]').fill('پارت')
+    await profile.locator('[data-tone="2"][aria-pressed]').tap()
     assert.equal(await role.evaluate(field=>getComputedStyle(field).textAlign),'start')
     assert.equal(await role.getAttribute('dir'),'rtl')
     assert.equal(await username.getAttribute('dir'),'ltr')
@@ -122,8 +126,13 @@ async function check(browser, version, width, height) {
     await find('.open-account img').waitFor()
     assert.match(await find('.dashboard h1').innerText(), /آرش/)
     await tap('.open-account')
+    assert.match(await find('.profile-identity').innerText(),/مدیر محصول · پارت/)
+    await tap('.edit-portrait')
     await nickname.fill('تغییر موقت')
     await tap('.user-profile .profile-cancel')
+    await find('.edit-account:focus').waitFor()
+    assert.equal(await find('.profile-identity h3').innerText(),'آرش')
+    await tap('.profile-overview .close-layer')
     assert.match(await find('.dashboard h1').innerText(), /آرش/)
     await tab('inbox')
     assert.equal(await find('.section-title h1').innerText(), 'دستیار ها')
@@ -142,6 +151,14 @@ async function check(browser, version, width, height) {
     assert.equal(await find('.composer textarea').inputValue(),'پیش‌نویس سپید')
     await tap('.open-history')
     const first = row('باربد').locator('.agent-chat')
+    const pointer={pointerId:42,pointerType:'touch',isPrimary:true,clientX:70,clientY:60,button:0}
+    await first.dispatchEvent('pointerdown',pointer)
+    await first.dispatchEvent('pointermove',{...pointer,clientX:80})
+    await first.dispatchEvent('contextmenu',{...pointer,button:2})
+    await first.dispatchEvent('pointerup',pointer)
+    await first.dispatchEvent('click',{detail:1})
+    await page.waitForTimeout(520)
+    assert.equal(await find('[role=dialog],.composer').count(),0)
     await first.press('Shift+F10')
     await tap('.edit-agent')
     assert.equal(await settings.locator('[name=agent-name]').inputValue(),'باربد')
@@ -164,6 +181,8 @@ async function check(browser, version, width, height) {
     await page.reload()
     await find('.open-account img').waitFor()
     await tap('.open-account')
+    await tap('.edit-account')
+    assert.equal(await profile.locator('[name=team]').inputValue(),'پارت')
     assert.equal(await username.inputValue(), 'omid.work')
     assert.equal(await nickname.inputValue(), 'آرش')
     assert.equal(await role.inputValue(), 'مدیر محصول')
@@ -173,6 +192,7 @@ async function check(browser, version, width, height) {
     await page.reload()
     await find('.open-account').waitFor()
     assert.equal(await find('.open-account img').count(),0)
+    assert.equal(await find('.open-account .account-photo').getAttribute('data-tone'),'2')
     await tab('calendar')
     await find('.cal-line').filter({hasText:'مرور قرارداد'}).waitFor()
     await tab('inbox')
@@ -216,7 +236,7 @@ async function restoredWorkspace(browser) {
   try {
     // A pre-profile session with distinct active and first assistants and a stale preference.
     await page.addInitScript(()=>{
-      const key='ava.preview.session.21'
+      const key='ava.preview.session.16'
       if(sessionStorage.getItem(key))return
       const agents=['نیلوفر','سروش','بردیا'].map((name,color)=>{
         const profile={name,color,role:'',shape:0,prop:0,mood:0,style:0}
@@ -227,7 +247,7 @@ async function restoredWorkspace(browser) {
         nickname:'امید',agents,active:1,preferences:{2:quiet,3:quiet}
       }))
     })
-    await page.goto(preview.href+'?v=21')
+    await page.goto(preview.href)
     await find('.dashboard').waitFor()
     assert.match(await main.getAttribute('aria-label'),/نیلوفر/)
     await find('[data-tab=home]').press('ArrowLeft')
@@ -238,6 +258,21 @@ async function restoredWorkspace(browser) {
     }
     await manage('بردیا')
     await click('.make-main')
+    await main.click({button:'right'})
+    await click('.change-name')
+    const quickName=find('.rename-agent input')
+    await quickName.fill('   ')
+    assert.ok(await find('.save-rename').isDisabled())
+    await quickName.fill('بامداد')
+    await click('.save-rename')
+    assert.match(await main.getAttribute('aria-label'),/بامداد/)
+    await page.reload()
+    await find('.dashboard').waitFor()
+    assert.match(await main.getAttribute('aria-label'),/بامداد/)
+    await main.press('Shift+F10')
+    await click('.change-name')
+    await quickName.fill('بردیا')
+    await quickName.press('Enter')
     await page.reload()
     await find('.dashboard').waitFor()
     assert.match(await main.getAttribute('aria-label'),/بردیا/)
@@ -307,8 +342,9 @@ async function restoredWorkspace(browser) {
     await click('.delete-agent')
     await click('.confirm-delete')
     assert.match(await main.getAttribute('aria-label'),/نیلوفر/)
-    await tab('apps')
-    await click('.tools-profile button')
+    await tab('home')
+    await click('.open-account')
+    await click('.edit-account')
     await page.evaluate(()=>{
       const store=Storage.prototype.setItem
       Storage.prototype.setItem=function(key,value){
@@ -319,7 +355,8 @@ async function restoredWorkspace(browser) {
     await find('.user-profile [name=role]').fill('سرپرست محصول')
     await click('.user-profile .profile-save')
     await find('.account-saved').filter({hasText:'بارگذاری دوباره'}).waitFor()
-    assert.match(await find('.tools-profile').innerText(),/سرپرست محصول/)
+    await click('.open-account')
+    assert.match(await find('.profile-identity').innerText(),/سرپرست محصول/)
     assert.deepEqual(errors,[])
     console.log('Legacy restore, pin, in-flight reply, task ownership, preference isolation and storage failure passed')
   } finally {
@@ -328,7 +365,6 @@ async function restoredWorkspace(browser) {
 }
 
 module.exports = async function management(browser) {
-  await check(browser,16,320,568)
-  await check(browser,21,390,844)
+  for(const [width,height] of phones)await check(browser,16,width,height)
   await restoredWorkspace(browser)
 }

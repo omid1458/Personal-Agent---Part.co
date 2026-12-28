@@ -1,8 +1,9 @@
 const assert = require('node:assert/strict')
-const { base, convo, create, answer } = require('./journey.cjs')
+const { phones, base, convo, create, answer } = require('./journey.cjs')
 
 module.exports = async function scope(browser) {
-  for (const [id, width, height] of [[16, 320, 568], [21, 390, 844]]) {
+  const id = 16
+  for (const [width, height] of phones) {
     const p = await base(browser, width, height, { hasTouch: true, reducedMotion: 'reduce' })
     const find = selector => p.locator(selector)
     const tap = selector => find(selector).tap()
@@ -97,8 +98,8 @@ module.exports = async function scope(browser) {
     await checkReply(false, false)
 
     await tap('.open-history')
-    await tap('[data-tab=apps]')
-    await tap('[data-destination=tasks]')
+    await tap('[data-tab=home]')
+    await tap('.tasks-widget')
     const rows = find('[data-section=tasks] [data-group=recurring] .task-line')
     assert.equal(await rows.locator('small').textContent(), saved + ' · هر هفته')
     assert.deepEqual(await rows.locator('strong').allTextContents(), [task])

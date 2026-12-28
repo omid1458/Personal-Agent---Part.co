@@ -28,8 +28,7 @@
 .duo .history-view:has([data-stop=home]) [data-tab=home],
 .duo .history-view:has([data-stop=agent]) [data-tab=agent],
 .duo .history-view:has([data-stop=calendar]) [data-tab=calendar],
-.duo .history-view:has([data-stop=inbox]) [data-tab=inbox],
-.duo .history-view:has([data-stop=apps]) [data-tab=apps]{
+.duo .history-view:has([data-stop=inbox]) [data-tab=inbox]{
   outline:2px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 6px var(--tint-soft);
   animation:soft-ring 1.65s ease-in-out infinite alternate;
 }

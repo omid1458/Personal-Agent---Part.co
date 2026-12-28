@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict')
-const {base, welcome, convo, answer, send} = require('./journey.cjs')
+const { phones,base, welcome, convo, answer, send} = require('./journey.cjs')
 
 const instant = '2026-12-22T05:10:00Z' // 08:40 Tehran, Tuesday 1 Dey
 const title = 'بررسی قرارداد شعبه'
@@ -44,8 +44,8 @@ async function noAgent(page, id) {
   await tap('.cal-prompt [type=submit]')
   assert.equal(await view('.cal-title-field').inputValue(), 'تماس با سارا')
   await tap('.close-layer')
-  await tap('[data-tab=apps]')
-  await tap('[data-destination=tasks]')
+  await tap('[data-tab=home]')
+  await tap('.tasks-widget')
   assert.deepEqual(await view('.task-line strong').allTextContents(), ['کار شخصی'])
   await tap('.remove-task')
   await view('.confirm-remove button').first().tap()
@@ -151,8 +151,8 @@ async function manual(page,today) {
   await view('.cal-reminder').filter({hasText:title}).waitFor()
   await byName('بستن یادآور').tap()
   await row(title).locator('.cal-check').tap()
-  await tap('[data-tab=apps]')
-  await tap('[data-destination=tasks]')
+  await tap('[data-tab=home]')
+  await tap('.tasks-widget')
   await view('[data-group=done] .task-line').filter({hasText:title}).waitFor()
   await tap('.task-check')
   await tap('.task-calendar-link')
@@ -294,8 +294,8 @@ async function overdue(page,today){
   await tap('.cal-manual')
   await view('.cal-title-field').fill(name)
   await save()
-  await tap('[data-tab=apps]')
-  await tap('[data-destination=tasks]')
+  await tap('[data-tab=home]')
+  await tap('.tasks-widget')
   const past=view('[data-group=overdue] .task-line').filter({hasText:name})
   await past.locator('.task-calendar-link').tap()
   await byName('انتقال به امروز').tap()
@@ -309,8 +309,9 @@ async function overdue(page,today){
 }
 
 module.exports = async function calendar(browser) {
-  for (const [id,width,height] of [[21,390,844],[16,320,568]]) {
-    const page = await base(browser,width,height,{hasTouch:true,reducedMotion:id===16?'reduce':'no-preference'})
+  const id = 16
+  for (const [width, height] of phones) {
+    const page = await base(browser,width,height,{hasTouch:true,reducedMotion:width===320?'reduce':'no-preference'})
     const errors = []
     page.on('pageerror',error=>errors.push(error.message))
     page.setDefaultTimeout(10500)
@@ -330,7 +331,7 @@ module.exports = async function calendar(browser) {
           abort() {}
         }
       })
-      if(id===16)await noAgent(page,id)
+      if(width===320)await noAgent(page,id)
       await convo(page,id)
       const today=await navigate(page)
       await manual(page,today)

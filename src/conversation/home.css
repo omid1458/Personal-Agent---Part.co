@@ -1,14 +1,30 @@
 .duo .conversation[data-home=true] .art-trigger{align-items:center;min-height:50px}
-.weather-chip,.return-tools{
+.weather-chip,.section-back{
   display:inline-flex;align-items:center;gap:7px;min-height:44px;
   padding:0 13px;border-radius:30px;font-size:13px;font-weight:630;
 }
 .weather-chip bdi{direction:ltr}
-.return-tools{padding-inline:6px;color:var(--link)}
+.section-back{padding-inline:6px;color:var(--link)}
 .dashboard{
   display:flex;flex-direction:column;justify-content:space-between;min-height:100%;
-  padding:clamp(24px,6.6cqh,72px) 0 2px;gap:clamp(44px,9cqh,96px);
+  padding:4px 0 2px;gap:clamp(12px,2.4cqh,20px);
 }
+.greeting{
+  flex:1;display:flex;align-items:center;justify-content:space-between;
+  margin-inline:calc(-1 * var(--gutter));padding-inline:var(--gutter);overflow-x:clip;
+  padding-bottom:clamp(8px,3.6cqh,34px);
+}
+.greeting h1{min-width:0}
+.greeting-agent{
+  position:relative;width:min(48%,27cqh,208px);flex:none;aspect-ratio:1;
+  touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  border-radius:50%;transform:translateY(10%);transition:scale .2s;
+}
+.greeting-agent .stage,.greeting-agent .still-pal{
+  inset:-19%;width:138%;height:138%;pointer-events:none;
+}
+@media(hover:hover){.greeting-agent:hover{scale:1.035}}
+
 .duo .dashboard h1{
   color:var(--ink);font-weight:490;line-height:1.55;font-size:clamp(28px,9.3cqw,42px);
   letter-spacing:-.9px;padding-inline:5px;max-width:70%;
@@ -22,23 +38,12 @@
   position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
   gap:clamp(9px,2.7cqw,14px);
 }
-.widgets:before{
-  content:"";position:absolute;bottom:calc(100% + 13px);width:32px;height:4px;
-  border-radius:9px;justify-self:center;background:color-mix(in srgb,var(--ink) 24%,transparent);
-}
 .widget{
-  position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;gap:9px;
-  text-align:start;border-radius:clamp(22px,6.75cqw,33px);
-  padding:clamp(13px,4cqw,19px);box-shadow:var(--glass-shadow);
-  background:linear-gradient(140deg,var(--control),transparent 49%),var(--panel);
-  -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);
-  transition:scale .24s cubic-bezier(.17,.8,.42,1.3);
+  position:relative;overflow:hidden;display:flex;align-items:center;gap:9px;
+  text-align:start;padding:clamp(13px,4cqw,19px);
+  transition:scale .24s cubic-bezier(.17,.8,.42,1.3),background-color .2s;
 }
-.widget:before{
-  position:absolute;content:"";inset:0;z-index:-1;
-  background:radial-gradient(ellipse 78% 84% at 18% 110%,var(--glow,#ed917554),transparent);
-}
-.widget.attention{grid-column:span 2;--glow:#759ff778;min-height:clamp(80px,11cqh,103px);gap:13px}
+.widget.attention{grid-column:span 2;min-height:clamp(80px,11cqh,103px);gap:13px}
 .widget .focus-symbol{
   display:grid;place-items:center;flex:none;width:43px;aspect-ratio:1;border-radius:50%;
   color:#355693;background:#dfebffcf;box-shadow:var(--glass-edge);
@@ -54,24 +59,22 @@
   font-size:13px;color:var(--sub);font-weight:485;
 }
 .focus-copy+svg{color:var(--faint)}
-.widget.daily,.widget.shortcuts{border-radius:48px;min-height:clamp(51px,6.8cqh,65px);padding-block:3px}
-.widget.daily{font-weight:655;--glow:#f198ad47;font-size:14px}
+.widget.daily,.widget.shortcuts{min-height:clamp(51px,6.8cqh,65px);padding-block:3px}
+.widget.daily{font-weight:655;font-size:14px}
 .widget.daily svg:first-child{color:var(--link)}
 .widget.daily svg:last-child{margin-inline-start:auto}
-.widget.shortcuts{padding-inline:3px;justify-content:space-evenly;gap:0;--glow:#ecb87336}
+.widget.shortcuts{padding-inline:3px;justify-content:space-evenly;gap:0;}
 .shortcuts button{position:relative;isolation:isolate;width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
-.shortcuts button:before{
-  content:"";position:absolute;z-index:-1;inset:3px;background:var(--control);
-  box-shadow:var(--glass-edge);border-radius:50%;
+.shortcuts button:last-child{color:var(--link)}
+.shortcuts button+button:before{
+  position:absolute;content:"";inset-inline-start:-3px;width:1px;height:17px;background:var(--line);
 }
-.shortcuts button:last-child:before{background:var(--tint-soft)}
 .widget.day-widget,.widget.tasks-widget{
   min-height:clamp(132px,18.3cqh,172px);flex-direction:column;align-items:start;gap:5px;
 }
-.widget.day-widget{--glow:#9881ff7a;justify-content:space-between;font-size:14px;font-weight:585}
+.widget.day-widget{justify-content:space-between;font-size:14px;font-weight:585}
 .day-widget>svg{position:absolute;top:17px;left:17px;opacity:.72}
 .widget.day-widget strong{font-size:clamp(45px,14.4cqw,66px);font-weight:535;line-height:1.05;letter-spacing:-1px}
-.widget.tasks-widget{--glow:#ff9b5496}
 .tasks-widget strong{justify-content:space-between;width:100%;margin-bottom:3px}
 .tasks-widget .tiny-task{
   display:flex;gap:6px;max-width:100%;align-items:center;
@@ -83,13 +86,7 @@
   display:grid;gap:7px;place-items:center;align-content:center;flex:1;
   width:100%;color:var(--secondary);font-size:12px;font-weight:530;
 }
-.tasks-widget .caught-up svg{color:var(--success)}
-.sorbet .widget.day-widget{--glow:#ff8c8885}
-.sorbet .widget.tasks-widget{--glow:#fdce7099}
-.sorbet .dashboard .widget.attention{--glow:#c193ee77}
-[data-night=true] .dashboard .widget{background-color:#1716258f}
 [data-night=true] .widget .focus-symbol{background:#6689dd43;color:#b8d5ff}
-[data-night=true] .widget:before{opacity:.83}
 .brief-summary,.brief-row{
   width:100%;display:flex;align-items:center;gap:11px;justify-content:space-between;
   min-height:53px;padding:7px 4px;font-size:14px;text-align:start;overflow-wrap:anywhere;
@@ -122,7 +119,9 @@
   .duo .widget:is(button):hover,.duo .app-grid>button:hover,.tools-profile:hover,.brief-row:hover,.shortcuts button:hover{background-color:var(--control-dense)}
 }
 @container phone (max-height:690px){
-  .dashboard{padding-top:2cqh;gap:28px}
+  .dashboard{gap:8px}
+  .greeting{padding-bottom:8px}
+  .greeting-agent{width:min(40%,21cqh);transform:none}
   .duo .dashboard h1{font-size:clamp(24px,5.3cqh,35px);line-height:1.38}
   .widget.attention{min-height:68px}
   .widget.day-widget,.widget.tasks-widget{min-height:110px}
@@ -130,7 +129,6 @@
   .widgets{gap:8px}
   .widget{padding:10px 13px}
   .widget.tasks-widget{gap:3px}
-  .widgets:before{bottom:calc(100% + 9px)}
   .tasks-widget .tiny-task{font-size:12px}
 }
 @container phone (max-width:350px){

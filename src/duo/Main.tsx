@@ -31,15 +31,14 @@ import '../atmosphere/sky.css'
 import '../atmosphere/materials.css'
 import '../atmosphere/weather.css'
 import '../conversation/home.css'
+import '../conversation/emoji.css'
 import '../conversation/presence.css'
 import '../conversation/tour.css'
 import '../conversation/dock.css'
 import '../conversation/profile.css'
 import '../conversation/settings.css'
 
-const variants:Variant[]=[21,16]
-const requested=Number(new URL(location.href).searchParams.get('v'))
-const initial=variants.find(version=>version===requested)
+const variant:Variant=16
 const mobile=matchMedia('(max-width:739px), (max-height:539px) and (pointer:coarse)')
 
 function Guide({close}:{close:()=>void}){
@@ -52,7 +51,7 @@ function Guide({close}:{close:()=>void}){
         <h2 id="guide-title">ورود آزمایشی به آوا</h2>
         <button type="button" onClick={()=>ref.current?.close()} aria-label="بستن"><X size={20}/></button>
       </header>
-      <p>برای امتحان هر دو طرح از حساب نمونه استفاده کنید.</p>
+      <p>برای ورود به آوا از حساب نمونه استفاده کنید.</p>
       <div className="try">
         <span>نام کاربری سازمانی <bdi>{demo.username}</bdi></span>
         <span>رمز عبور <bdi>{demo.password}</bdi></span>
@@ -61,7 +60,7 @@ function Guide({close}:{close:()=>void}){
       <p>از نوار پایین یا دکمهٔ + در چت وارد «تقویم» شو. روز را انتخاب کن، روی + بزن و «ساخت دستی» یا «با دستیار» را انتخاب کن. برای امتحان نماها، «دیدن برنامهٔ نمونه» را انتخاب کن.</p>
       <p>به دستیار بگو «فردا ساعت ۹ گزارش فروش رو یادم بنداز». روز و ساعت را بررسی و پیش‌نویس را ثبت کن. یادآور هنگام باز بودن آوا نمایش داده می‌شود.</p>
       <p>مجوز اعلان و میکروفون با انتخاب خودت از مرورگر درخواست می‌شود.</p>
-      <p>تقویم هر طرح در این مرورگر با نام اولیه‌ات ذخیره می‌شود. تغییر نام در پروفایل برنامه‌هایت را جابه‌جا نمی‌کند. ساعت‌ها به وقت تهران هستند. نام و تنظیمات دستیارها تا بستن تب یا شروع دوباره می‌مانند. بارگذاری مجدد، خانه را با گفت‌وگوهای خالی باز می‌کند.</p>
+      <p>تقویم تو در این مرورگر با نام اولیه‌ات ذخیره می‌شود. تغییر نام در پروفایل برنامه‌هایت را جابه‌جا نمی‌کند. ساعت‌ها به وقت تهران هستند. نام و تنظیمات دستیارها تا بستن تب یا شروع دوباره می‌مانند. بارگذاری مجدد، خانه را با گفت‌وگوهای خالی باز می‌کند.</p>
       <p>ورود، اتصال ابزارها و پاسخ‌های دستیار آزمایشی‌اند. برای ویرایش دستیار روی نامش در بالای مکالمه بزن.</p>
       <p>در «دستیار ها» یک دستیار را نگه دار یا روی آن راست‌کلیک کن تا دستیار اصلی را برای وسط نوار انتخاب کنی. در خانه برای تغییر نام، سمت یا عکس روی تصویر پروفایل بزن. برای تغییر نور و آسمان، وضعیت هوا را لمس کن.</p>
       <div className="guide-links">
@@ -91,28 +90,15 @@ function Preview(){
   const sky=useAtmosphere()
   useLayoutEffect(trackTypingDirection,[])
   const [narrow,setNarrow]=useState(mobile.matches)
-  const [selected,select]=useState<Variant|undefined>(initial)
-  const [active,activate]=useState<Variant>(initial??21)
   const [editorFor,setEditorFor]=useState<Variant|null>(null)
-  const [epochs,setEpochs]=useState({21:0,16:0})
+  const [epoch,setEpoch]=useState(0)
   const [guide,showGuide]=useState(false)
   const [paused,setPaused]=useState(false)
   const restricted=sky.appearance.systemStill||sky.appearance.reduceMotion
   const still=restricted||paused
-  const single=selected??(narrow?editorFor??active:undefined)
-  function choose(version?:Variant){
-    select(version)
-    const url=new URL(location.href)
-    url.search=version?'?v='+version:''
-    try{history.replaceState(null,'',url)}catch{/* File previews can restrict history changes. */}
-  }
-  function replay(version?:Variant){
-    const reset=variants.filter(id=>(!version||version===id)&&clearSession(id))
-    if(!reset.length)return false
-    setEpochs(state=>({
-      21:state[21]+Number(reset.includes(21)),
-      16:state[16]+Number(reset.includes(16))
-    }))
+  function replay(){
+    if(!clearSession(variant))return false
+    setEpoch(value=>value+1)
     return true
   }
   function pause(){setPaused(value=>!value)}
@@ -147,31 +133,21 @@ function Preview(){
       <main className="duo-board">
         {!narrow&&<header className="board-tools" inert={editorFor!==null}>
           <div className="board-brand">آوا<span>دستیار شخصی مدیران</span></div>
-          <nav aria-label="انتخاب طرح">
-            {[undefined,...variants].map(id=><button key={id??'both'} onClick={()=>choose(id)}
-              aria-pressed={single===id}>{id?<bdi>V{id}</bdi>:'هر دو'}</button>)}
-          </nav>
+          <bdi className="preview-number">V16</bdi>
           <div className="tools">
             <button aria-label={pauseLabel} title={pauseLabel} onClick={pause} disabled={restricted}>
               {still?<Play size={18}/>:<Pause size={18}/>}</button>
-            <button aria-label="شروع دوباره" title="شروع دوباره" onClick={()=>replay(single)}><RotateCcw size={18}/></button>
+            <button aria-label="شروع دوباره" title="شروع دوباره" onClick={replay}><RotateCcw size={18}/></button>
             <button aria-label="راهنمای ورود آزمایشی" title="راهنمای ورود آزمایشی" onClick={info}><Info size={19}/></button>
           </div>
         </header>}
         <div className="compare">
-          {variants.map(id=>{
-            const visible=!single||single===id
-            const blocked=editorFor!==null&&editorFor!==id
-            return <div className="version" key={id} inert={blocked} hidden={!visible}
-              onPointerDownCapture={()=>activate(id)} onFocusCapture={()=>activate(id)}>
-              <div className="frame">
-                <Device key={epochs[id]} variant={id} still={still||blocked} help={info} signOut={()=>replay(id)} visible={visible}
-                  paused={blocked||guide||sky.open}
-                  setEditor={setEditorFor}/>
-              </div>
-              {!narrow&&<div className="caption"><bdi>V{id}</bdi>{id===21?'جمع آوا':'پشمالو'}</div>}
+          <div className="version">
+            <div className="frame">
+              <Device key={epoch} variant={variant} still={still} help={info} signOut={replay}
+                visible paused={guide||sky.open} setEditor={setEditorFor}/>
             </div>
-          })}
+          </div>
         </div>
       </main>
       {guide&&<Guide close={()=>showGuide(false)}/>}

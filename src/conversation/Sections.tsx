@@ -1,10 +1,11 @@
 import {useLayoutEffect,useRef,useState} from 'react'
 import {motion} from 'motion/react'
 import {
-  ArrowUpLeft, Bookmark, CalendarDays, Check, ChevronLeft, CircleCheck, FolderOpen,
-  ListPlus, NotebookPen, Plus, RotateCcw, Trash2
+  ArrowUpLeft, Bookmark, CalendarDays, Check, ChevronLeft,
+  ListPlus, Plus, RotateCcw, Trash2
 } from 'lucide-react'
 import type {Pal} from '../companions'
+import {StateEmoji} from './StateEmoji'
 import {Poster} from '../art/Poster'
 import {labelDay,clockText} from '../calendar/dates'
 import {isOverdue} from '../calendar/schedule'
@@ -144,7 +145,7 @@ export function Tasks({work,pals,create,inspect}:SectionProps & {
         </div>)}
       </section>
     })}
-    {!work.tasks.length&&<div className="no-items"><CircleCheck size={28}/><h3>کاری برای پیگیری نداری</h3></div>}
+    {!work.tasks.length&&<div className="no-items" role="status"><StateEmoji/><h3>کاری برای پیگیری نداری</h3></div>}
     <button type="button" className="add-task" onClick={e=>create(e.currentTarget)}><Plus size={19}/>کار جدید</button>
   </div>
 }
@@ -162,9 +163,9 @@ export function Library({work,chat,pals,still}:SectionProps){
       <button type="button" aria-pressed={saved} onClick={()=>work.showCollection('saved')}>ذخیره‌ها</button>
       <button type="button" aria-pressed={!saved} onClick={()=>work.showCollection('notes')}>یادداشت‌ها</button>
     </div>
-    <motion.div key={work.collection} initial={still?false:{opacity:0,x:saved?15:-15}} animate={{opacity:1,x:0}}>
+    <motion.div className="library-list" key={work.collection} initial={still?false:{opacity:0,x:saved?15:-15}} animate={{opacity:1,x:0}}>
       {!entries.length&&<div className="no-items" role="status">
-        {saved?<FolderOpen size={29}/>:<NotebookPen size={29}/>}
+        <StateEmoji symbol={saved?'🔖':'📝'}/>
         <h3>{saved?'هنوز پاسخی ذخیره نکردی':'هنوز یادداشتی نداری'}</h3>
         <p>{saved?'برای دسترسی سریع، نشانک زیر پاسخ دستیار را بزن.':'یادداشت‌های همهٔ گفت‌وگوها را اینجا می‌بینی.'}</p>
         {saved&&<button type="button" onClick={()=>work.visit('inbox')}><RotateCcw size={16}/>گفت‌وگوها</button>}

@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict')
 const sharp = require('sharp')
-const {base, welcome, create} = require('./journey.cjs')
+const { phones,base, welcome, create} = require('./journey.cjs')
 
 // A masked crown can paint over the jacket and eyes even when every
 // expected layer exists. Compare the actual pixels below the brim.
@@ -11,7 +11,8 @@ async function centerPixels(hero) {
 }
 
 module.exports = async function wardrobe(browser) {
-  for (const [id,width,height] of [[16,320,568],[21,390,844]]) {
+  const id = 16
+  for (const [width, height] of phones) {
     const page = await base(browser,width,height,{hasTouch:true,reducedMotion:'reduce'})
     const find = selector => page.locator(selector)
     const tab = key => find('[data-trait='+key+']').tap()
@@ -29,7 +30,7 @@ module.exports = async function wardrobe(browser) {
     page.on('pageerror',error => errors.push(error.message))
     try {
       page.setDefaultTimeout(15000)
-      if (id === 21) {
+      if (width === 390) {
         await page.addInitScript(() => {
           const original = HTMLCanvasElement.prototype.getContext
           HTMLCanvasElement.prototype.getContext = function(type,...args) {
@@ -67,7 +68,7 @@ module.exports = async function wardrobe(browser) {
         }
         await tab('prop')
         const hero = find('.studio-hero .still-pal')
-        const reference = id === 21 ? await centerPixels(hero) : null
+        const reference = width === 390 ? await centerPixels(hero) : null
         for (const prop of [3,6,2]) {
           await pick('prop',prop)
           const trimmed = prop !== 2 || [1,2,4].includes(style)

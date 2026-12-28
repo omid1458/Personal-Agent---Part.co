@@ -1,4 +1,5 @@
-import {BackSide, BufferAttribute, BufferGeometry, Color, Group, Mesh, ShaderMaterial, Vector3, Vector4} from 'three'
+import {BackSide, BufferAttribute, BufferGeometry, Color, Group, Matrix4, Mesh, ShaderMaterial, Vector3, Vector4} from 'three'
+import {brimWidth,brimBack} from './fedora'
 import {colors, type Look} from '../companions'
 import {rim, silhouette, smoothScale} from './silhouette'
 import {illustration, inkProjection} from './artDirection'
@@ -6,6 +7,9 @@ import type {Patterns} from './tailoring'
 
 const vertexShader = inkProjection + `
   uniform float flex;
+  uniform mat4 hatSpace;
+  uniform vec3 tuck;
+  uniform float fedora;
   uniform float splay;
   uniform float listening;
   varying float band;
@@ -33,6 +37,18 @@ const vertexShader = inkProjection + `
     p.z += weight*(.08*flex-.06*splay);
     p.xz = swivel*p.xz;
     p.y += .05*listening*weight;
+    if(fedora>0.){
+      // Bend behind the back edge in the moving hat's local coordinates.
+      // Both lining and outline use the same clearance, even at full flex.
+      vec3 q=(hatSpace*vec4(p,1.)).xyz;
+      // The rolled edge rises to .05. Leave another half triangle of
+      // clearance before easing the ear forward alongside the crown.
+      float brim=1.-smoothstep(.118,.295,q.y);
+      float x=q.x/mix(.69,${brimWidth}+.035,brim);
+      float back=mix(.641,${brimBack}+.046,brim)*sqrt(max(.0,1.-x*x));
+      float contact=smoothstep(-.31,-.132,q.y)*(1.-smoothstep(.97,1.04,abs(x)));
+      p-=tuck*contact*max(0.,q.z+back);
+    }
     gl_Position = projectLayer(p,border);
   }
 `
@@ -113,6 +129,7 @@ function earNap(source:BufferGeometry) {
 
 function ear(geometry:BufferGeometry, anime:boolean) {
   const uniforms = {
+    hatSpace:{value:new Matrix4()},tuck:{value:new Vector3()},fedora:{value:0},
     flex:{value:0}, splay:{value:0}, listening:{value:0}, finish:{value:0}, border:{value:0},
     base:{value:new Color()}, tip:{value:new Color()}
   }
@@ -141,8 +158,9 @@ export function softEars(body:Group, blocks:Patterns) {
     pair.add(kitten.mesh,rounded.mesh)
     return {side,kitten,rounded}
   })
+  const inverseHat = new Matrix4()
   let listening = 0
-  return (look:Look, beat:number, hearing:boolean, inertia:number, dt:number, still:boolean) => {
+  return (look:Look, beat:number, hearing:boolean, inertia:number, dt:number, still:boolean, headwear?:Group) => {
     const {style,prop,shape,color} = look
     const anime = style === 2
     pair.visible = anime || style === 4 || style === 1
@@ -150,6 +168,11 @@ export function softEars(body:Group, blocks:Patterns) {
     if (!pair.visible) return
     const hat = prop === 3 || prop === 6
     const covered = hat || prop === 2
+    const fedora = prop===6 && headwear
+    if(fedora){
+      fedora.updateMatrix()
+      inverseHat.copy(fedora.matrix).invert()
+    }
     const swing = still ? 0 : .086
     for (const {side,kitten,rounded} of ears) {
       kitten.mesh.visible = anime
@@ -168,6 +191,13 @@ export function softEars(body:Group, blocks:Patterns) {
       mesh.position.set(.56*top.x, .51*top.y, hat ? -.285 : prop === 2 ? .13 : -.065)
       mesh.scale.set(side*widthScale,(height-mesh.position.y)/(anime ? .85 : .71),1)
       mesh.rotation.y = side*.19
+      uniforms.fedora.value = Number(!!fedora)
+      if(fedora){
+        mesh.updateMatrix()
+        uniforms.hatSpace.value.multiplyMatrices(inverseHat,mesh.matrix)
+        // Inverse of the ear's yaw and mirrored scale, per unit of hat depth.
+        uniforms.tuck.value.set(-Math.sin(mesh.rotation.y)/mesh.scale.x,0,Math.cos(mesh.rotation.y))
+      }
       uniforms.listening.value = listen
       const flutter = Math.sin(beat*2+side) + .36*Math.sin(beat*5-side)
       uniforms.flex.value = swing*flutter + side*inertia*.127 - .166*listen - (hat ? .145 : 0)

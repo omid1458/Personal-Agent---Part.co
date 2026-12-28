@@ -58,13 +58,7 @@
 .duo .empty-chat[data-guided=true] .welcome-bubble h2{font-size:18px}
 .duo .empty-chat[data-guided=true] .sample-meeting{background:var(--control-dense)}
 .duo .empty-chat[data-guided=false] .welcome-bubble h2{margin-bottom:20px;text-shadow:0 2px 18px var(--base)}
-.duo .empty-chat[data-guided=false] .sample-meeting,.duo .suggestions button{box-shadow:var(--glass-shadow)}
-.duo .empty-chat[data-guided=false] .suggestions button{background:var(--panel)}
-.duo .sample-meeting,.duo .suggestions button,.duo .response .answer{
-  background:var(--panel);box-shadow:var(--glass-edge);
-  -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);
-}
-.duo .sample-meeting{font-size:14px;border-radius:24px;min-height:76px;padding:13px 15px;box-shadow:var(--glass-shadow)}
+.duo .sample-meeting{font-size:14px;min-height:76px;padding:13px 15px}
 .duo .sample-meeting .row-symbol{color:var(--link);background:var(--control-dense)}
 .duo .suggestions{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;

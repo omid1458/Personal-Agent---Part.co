@@ -1,7 +1,8 @@
 const { resolve } = require('node:path')
 const { pathToFileURL } = require('node:url')
 
-const preview = pathToFileURL(resolve(__dirname, '../outputs/Ava-Duo.html'))
+const phones = [[390, 844], [320, 568]]
+const preview = pathToFileURL(resolve(__dirname, '../outputs/Ava-V16.html'))
 
 async function base(browser, width, height, options) {
   const page = await browser.newPage({ viewport: { width, height }, ...options })
@@ -10,7 +11,8 @@ async function base(browser, width, height, options) {
 }
 
 async function welcome(page, id) {
-  await page.goto(preview.href + '?v=' + id)
+  await page.goto(preview.href)
+  await page.locator('.phone[data-version="' + id + '"]').waitFor()
   await page.locator('[name=username]').fill('demo')
   await page.locator('[name=password]').fill('ava123')
   await page.locator('.submit-login').click()
@@ -55,4 +57,4 @@ async function send(page, text) {
   await page.locator('.send-message').click()
 }
 
-module.exports = { preview, base, welcome, create, convo, answer, send }
+module.exports = { phones, preview, base, welcome, create, convo, answer, send }

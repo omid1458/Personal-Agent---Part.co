@@ -27,7 +27,7 @@ async function main() {
     await wardrobe(browser)
     await navigation(browser)
     await scope(browser)
-    console.log('V16 and V21 passed navigation and independent agent settings')
+    console.log('V16 passed navigation and independent agent settings')
     await calendar(browser)
   } finally {
     await browser.close()

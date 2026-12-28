@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict')
-const {base,preview,welcome,create,send,answer}=require('./journey.cjs')
+const { phones,base,preview,welcome,create,send,answer}=require('./journey.cjs')
 const {version}=require('../package.json')
 
 async function checkUpdate(page){
@@ -58,8 +58,9 @@ async function checkUpdate(page){
   await find('.open-release:focus').waitFor()
 }
 
-async function settings(browser,id){
-  const size=id===16?[320,568]:[390,844]
+async function settings(browser,size){
+  const id=16
+  const compact=size[0]===320
   const page=await base(browser,...size,{hasTouch:true,reducedMotion:'reduce',colorScheme:'light'})
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
@@ -89,16 +90,18 @@ async function settings(browser,id){
     await tap('.start-direct')
     await find('[data-home=true][data-empty=true] .dashboard').waitFor()
     assert.equal(await find('.new-agent,.open-settings').count(),0)
-    await tap('[data-tab=apps]')
-    assert.equal(await find('.open-settings').count(),0)
+    assert.ok(await find('[data-tab=apps]').isDisabled())
+    await tap('.open-account')
     const icon=await find('[data-destination=library] .library-glyph').evaluate(node=>{
       const css=getComputedStyle(node)
       return [node.offsetWidth,node.offsetHeight,css.maskImage||css.webkitMaskImage]
     })
     assert.deepEqual(icon.slice(0,2),[24,24])
     assert.match(icon[2],/data:image\/svg\+xml/)
-    await tap('.tools-profile button')
+    await tap('.edit-account')
     await find('[name=nickname]').fill('پرهام')
+    await tap('.user-profile .profile-save')
+    await tap('.open-account')
     await tap('.open-settings')
     await theme('adaptive',true)
     assert.equal(await find('.motion-switch').getAttribute('aria-disabled'),'true')
@@ -126,7 +129,7 @@ async function settings(browser,id){
     await choose('adaptive')
     await find('.change-sky').press('Enter')
     await find('.weather-sheet[open]').waitFor()
-    if(id===16){
+    if(compact){
       await page.evaluate(()=>{
         const store=Storage.prototype.setItem
         Storage.prototype.setItem=function(key,value){
@@ -174,8 +177,8 @@ async function settings(browser,id){
     await find('.leave-account:focus').waitFor()
     await tap('.close-layer')
     await find('.open-settings:focus').waitFor()
-    assert.equal(await find('[name=nickname]').inputValue(),'پرهام')
-    await tap('.user-profile .profile-save')
+    assert.equal(await find('.profile-identity h3').innerText(),'پرهام')
+    await tap('.profile-overview .close-layer')
     await tap('[data-tab=home]')
     assert.match(await find('.dashboard h1').innerText(),/پرهام/)
     await page.reload()
@@ -194,7 +197,7 @@ async function settings(browser,id){
     await tap('.open-account')
     await tap('.open-settings')
     await tap('.leave-account')
-    if(id===16){
+    if(compact){
       await page.evaluate(()=>{
         const remove=Storage.prototype.removeItem
         const read=Storage.prototype.getItem
@@ -222,7 +225,7 @@ async function settings(browser,id){
     await page.reload()
     await find('html[data-theme=dark][data-night=true][data-still] .sign-in').waitFor()
     assert.equal(await page.evaluate(v=>sessionStorage.getItem('ava.preview.session.'+v),id),null)
-    if(id===21){
+    if(!compact){
       await welcome(page,id)
       await tap('.start-tour')
       await find('.tour-tip button').press('Enter')
@@ -236,7 +239,7 @@ async function settings(browser,id){
 
 // Replace only OS speech services to exercise multiple voices on hosts without Persian TTS.
 function installSpeech(){
-  const store='ava.preview.session.21'
+  const store='ava.preview.session.16'
   if(!sessionStorage.getItem(store)){
     const agents=['باربد','نیلا'].map((name,color)=>{
       const profile={name,color,role:'',shape:0,prop:0,mood:0,style:0}
@@ -280,7 +283,7 @@ async function voices(browser){
   const tap=selector=>find(selector).tap()
   const picker=find('.sound-target select')
   const choice=id=>tap('.voice-choice input[value="'+id+'"]')
-  const session=()=>page.evaluate(()=>JSON.parse(sessionStorage.getItem('ava.preview.session.21')))
+  const session=()=>page.evaluate(()=>JSON.parse(sessionStorage.getItem('ava.preview.session.16')))
   const addVoices=()=>page.evaluate(()=>{
     window.testVoices=['مینا','کاوه','راه دور','David'].map((name,index)=>({
       name,voiceURI:'voice'+index,lang:index===3?'en-US':'fa-IR',localService:index!==2
@@ -290,7 +293,7 @@ async function voices(browser){
   page.setDefaultTimeout(9000)
   try{
     await page.addInitScript(installSpeech)
-    await page.goto(preview.href+'?v=21')
+    await page.goto(preview.href)
     await tap('.open-account')
     await tap('.open-settings')
     await tap('.open-sound')
@@ -377,6 +380,6 @@ async function voices(browser){
 }
 
 module.exports=async browser=>{
-  for(const id of [21,16])await settings(browser,id)
+  for(const size of phones)await settings(browser,size)
   await voices(browser)
 }

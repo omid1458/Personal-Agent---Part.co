@@ -154,6 +154,12 @@ export function usePlanner(variant:number,nickname:string){
     setGrid(false)
   }
 
+  function renameAuthor(agent:number,name:string){
+    const update=(row:Task)=>row.agent===agent?{...row,author:name}:row
+    setItems(rows=>rows.map(update))
+    setReminders(rows=>rows.map(update))
+  }
+
   function detachAgent(index:number,name:string){
     // Retain all scheduled occurrences and the original author's display name.
     function adjust(item:Task){
@@ -173,10 +179,9 @@ export function usePlanner(variant:number,nickname:string){
     const additions=routines.filter(row=>row.id<0).map(row=>({...row,author:name,id:allocateId()}))
     const kept=new Set(routines.map(row=>row.id))
     setItems(rows=>[...additions,...rows
-      .filter(row=>row.agent!==agent||row.kind==='event'||row.repeat==='once'||kept.has(row.id))
-      .map(row=>row.agent===agent&&row.author!==name?{...row,author:name}:row)])
+      .filter(row=>row.agent!==agent||row.kind==='event'||row.repeat==='once'||kept.has(row.id))])
   }
-  return {items,tasks,save,saveRoutines,detachAgent,toggle,remove,previewSample,temporary,day,now,selected,selectDay,showDay,
+  return {items,tasks,save,saveRoutines,renameAuthor,detachAgent,toggle,remove,previewSample,temporary,day,now,selected,selectDay,showDay,
     period,setPeriod,system,setSystem,grid,setGrid,filters,setFilters,target,reveal,
     reminder:reminders[0],dismissReminder}
 }

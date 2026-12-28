@@ -1,0 +1,49 @@
+.wink-emoji,.empty-emoji{
+  flex:none;display:inline-block;position:relative;line-height:1;
+  font-size:clamp(46px,8cqh,62px);margin-block:3px 7px;
+}
+.empty-emoji{animation:page-nod 4.6s ease-in-out infinite}
+.wink-emoji{
+  width:1em;height:1em;border-radius:50%;
+  background:
+    radial-gradient(ellipse 19% 11% at 29% 13%,#fffbd6b8,transparent),
+    radial-gradient(circle at 30% 27%,#fff18b,#ffd044 46%,#ffab1c 77%,#ec7810);
+  box-shadow:inset 0 .025em .033em #fff5c4ad,inset 0 -.044em .064em #b8571645,0 .065em .12em #4a240620;
+  animation:happy-nod 4.3s infinite;
+}
+.wink-emoji:before{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(ellipse 14% 9% at 19% 59%,#ff7a52a1,transparent),
+    radial-gradient(ellipse 14% 9% at 81% 59%,#ff7a52a1,transparent);
+}
+.wink-eye{
+  position:absolute;width:.115em;height:.182em;top:32%;left:25%;border-radius:50%;
+  background:radial-gradient(ellipse 30% 24% at 37% 24%,#fff8de,transparent),linear-gradient(#582916,#32170e);
+}
+.wink-eye.blinking{left:auto;right:25%;animation:wink 4.3s infinite}
+.wink-eye.blinking:after{
+  content:"";position:absolute;top:30%;left:-.06em;width:.225em;height:.11em;
+  border-radius:50% 50% 0 0/100% 100% 0 0;border-top:.066em solid #502813;
+  rotate:6deg;opacity:1;animation:wink-fold 4.3s infinite;
+}
+.wink-smile{
+  position:absolute;left:28%;top:51%;height:.226em;width:.46em;rotate:-9deg;
+  border-radius:0 0 55% 55%/0 0 100% 100%;border-bottom:.065em solid #692f13;
+}
+.tasks-widget .wink-emoji{font-size:clamp(32px,4.8cqh,43px);margin:0}
+@keyframes wink{
+  0%,10%,26%,100%{background-color:#492111;background-image:radial-gradient(ellipse 30% 24% at 37% 24%,#fff8de,transparent)}
+  13%,23%{background-color:transparent;background-image:none}
+}
+@keyframes wink-fold{0%,10%,26%,100%{opacity:0}13%,23%{opacity:1}}
+@keyframes happy-nod{
+  0%,6%,35%,100%{transform:none}
+  15%{transform:translateY(-.065em) rotate(10deg) scale(1.065)}
+  25%{transform:translateY(.02em) rotate(-3deg)}
+}
+@keyframes page-nod{0%,12%,42%,100%{transform:none}24%{transform:translateY(-.06em) rotate(-8deg)}}
+@media(prefers-reduced-motion:reduce){
+  .wink-emoji,.empty-emoji,.wink-eye.blinking,.wink-eye.blinking:after{animation:none}
+}
+[data-still] .wink-eye.blinking{background:none}
+@media(prefers-reduced-motion:reduce){.wink-eye.blinking{background:none}}

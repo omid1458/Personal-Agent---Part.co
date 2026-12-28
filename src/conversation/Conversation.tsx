@@ -16,7 +16,7 @@ import {Presence} from './Presence'
 import {dockSteps,TourDock} from './Tour'
 import type {Setup,Variant} from '../duo/useSetup'
 import {useConversation} from './useConversation'
-import {titles,useWorkspace,type Section} from './workspace'
+import {titles,toolsEnabled,useWorkspace,type Section} from './workspace'
 import {History,SearchChats} from './History'
 import {AgentSettings} from './AgentSettings'
 import {Feed,Ideas,Library,Tasks,type SectionProps} from './Sections'
@@ -79,7 +79,7 @@ function Hub({data,show,guided,skip,open,manage,dockTour,guideDock}:HubProps){
     item.querySelector('button')?.focus({preventScroll:true})
   },[section,work.taskTarget])
   function page(){
-    if(section==='home')return <Home data={data} nickname={work.account.nickname} open={open} create={make}
+    if(section==='home')return <Home data={data} nickname={work.account.nickname} open={open} create={make} manage={manage}
       brief={(button,urgent)=>show(urgent?'attention':'brief',button)}/>
     if(section==='apps')return <AppGrid work={work} settings={
       <button type="button" onClick={e=>show('account',e.currentTarget)}>
@@ -116,7 +116,7 @@ function Hub({data,show,guided,skip,open,manage,dockTour,guideDock}:HubProps){
     }
   }
   return <div className="history-view" data-guide={guided}>
-    <Dock data={data} create={make} navigate={tab=>{
+    <Dock data={data} create={make} manage={manage} navigate={tab=>{
       if(guided)skip()
       visit(tab)
     }}
@@ -127,7 +127,8 @@ function Hub({data,show,guided,skip,open,manage,dockTour,guideDock}:HubProps){
       animate={{x:0,opacity:1}} transition={{duration:.26,ease:[.22,.75,.22,1]}}>
       {section!=='calendar'&&section!=='home'&&<div className="section-title">
         <h1 tabIndex={-1}>{titles[section]}</h1>
-        {isTool&&<button type="button" className="return-tools" onClick={()=>visit('apps')}><ChevronRight size={17}/>ابزارها</button>}
+        {isTool&&<button type="button" className="section-back" onClick={()=>visit(toolsEnabled?'apps':'home')}>
+          <ChevronRight size={17}/>{toolsEnabled?'ابزارها':'خانه'}</button>}
         {section==='inbox'&&<div className="inbox-actions">
           {!first&&<button type="button" className="round open-search" onClick={e=>show('search',e.currentTarget)} aria-label="جست‌وجو در گفت‌وگوها">
             <Search size={20}/></button>}
@@ -235,9 +236,11 @@ export function Conversation({setup,still,signOut,visible,paused,setEditor}:Prop
     show('manage',button)
   }
   function removeAgent(){
+    const orbit=trigger.current?.closest<HTMLButtonElement>('.agent-orbit,.greeting-agent')
+      ?screen.current?.querySelector<HTMLButtonElement>('.agent-orbit'):null
     const row=trigger.current?.closest('.agent-row')
     const neighbor=row?.nextElementSibling??row?.previousElementSibling
-    trigger.current=neighbor?.querySelector<HTMLButtonElement>('.manage-agent')??
+    trigger.current=orbit??neighbor?.querySelector<HTMLButtonElement>('.manage-agent')??
       screen.current?.querySelector<HTMLButtonElement>('.new-chat')??null
     const main=work.removeAgent(targetAgent)
     chat.removeAgent(targetAgent,main)
@@ -306,7 +309,7 @@ export function Conversation({setup,still,signOut,visible,paused,setEditor}:Prop
       if(guide)skipGuide()
       if(dockTour!==undefined){
         guideDock(undefined)
-        screen.current?.querySelector<HTMLElement>('[data-tab][aria-current=page]')?.focus({preventScroll:true})
+        screen.current?.querySelector<HTMLElement>('[data-tab][aria-current]')?.focus({preventScroll:true})
       }
     }}>
     <div className="conversation-content" inert={!!panel}>
@@ -359,10 +362,11 @@ export function Conversation({setup,still,signOut,visible,paused,setEditor}:Prop
           <button type="button" onClick={()=>visit(work.added!.date,undefined,work.added!.id)}>دیدن در تقویم</button>}
       </motion.div>}
     </div>
-    {panel==='account'&&<UserProfile work={work} active={visible&&!paused} still={still} close={close}
+    {panel==='account'&&<UserProfile work={work} navigate={section=>{trigger.current=null;openHub(section)}} active={visible&&!paused} still={still} close={close}
       temporary={temporary} save={value=>{work.setAccount(value);setAccountSaved(true);close()}} signOut={signOut}/>}
     {panel==='manage'&&selected&&<AgentMenu pal={selected} main={targetAgent===work.mainAgent}
       still={still} close={close} edit={()=>show('profile')} remove={removeAgent}
+      rename={name=>{work.editAgent(targetAgent,{...selected,name});close()}}
       select={()=>{work.setMainAgent(targetAgent);close()}}
       start={()=>{chat.create(targetAgent);close()}}/>}
     {selected&&panel==='profile'&&<ClimateContext.Provider value={calm}>

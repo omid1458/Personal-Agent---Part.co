@@ -113,7 +113,7 @@ async function testGuide(browser) {
   const errors=[]
   page.on('pageerror',err=>errors.push(err.message))
   try{
-    await welcome(page,21)
+    await welcome(page,16)
     await tap('.start-tour')
     await tap('.new-chat')
     assert.equal(await find('.manner,[data-cue=hearing]').count(),0)
@@ -158,7 +158,7 @@ async function testGuide(browser) {
     await tap('[data-tab=home]')
     await find('.dock-tour[data-stop=home]').waitFor()
     await tap('.coach-back')
-    for(const step of ['calendar','home','agent','inbox','apps']){
+    for(const step of ['calendar','home','agent','inbox']){
       assert.equal(await find('.dock-tour').getAttribute('data-stop'),step)
       if(step!=='agent')assert.equal(await find('.hub-scroll').getAttribute('data-section'),step)
       assert.equal(await find('[data-tab='+step+']').evaluate(el=>getComputedStyle(el).outlineStyle),'solid')
@@ -198,7 +198,7 @@ async function keyboard(browser){
   })
   page.setDefaultTimeout(6000)
   try {
-    await page.goto(preview.href+'?v=16')
+    await page.goto(preview.href)
     const user=page.locator('[name=username]')
     await user.focus()
     assert.equal(await user.getAttribute('dir'),'rtl')

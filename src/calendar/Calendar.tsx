@@ -4,6 +4,7 @@ import {
   Bell,CalendarCheck2,CalendarDays,Check,ChevronDown,Flag,
   List,MapPin,Plus,Repeat2,Search,SlidersHorizontal,Table2,X
 } from 'lucide-react'
+import {GlassRim} from '../conversation/GlassRim'
 import {Poster} from '../art/Poster'
 import type {SectionProps} from '../conversation/Sections'
 import type {Workspace} from '../conversation/workspace'
@@ -29,6 +30,7 @@ export function CalendarActions({work,open}:Links){
 
 export function CalendarDock({open}:{open:OpenSheet}){
   return <div className="cal-dock">
+    <GlassRim/>
     <button type="button" className="cal-create" aria-label="افزودن کار یا رویداد" aria-haspopup="dialog"
       onClick={event=>open({type:'create'},event.currentTarget)}><Plus size={29} strokeWidth={2.1}/></button>
   </div>

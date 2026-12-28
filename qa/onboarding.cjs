@@ -1,9 +1,9 @@
 const assert = require('node:assert/strict')
-const { preview, base, create, answer } = require('./journey.cjs')
+const { phones, preview, base, create, answer } = require('./journey.cjs')
 
 async function entry(page, id, still) {
   const view = selector => page.locator(selector)
-  await page.goto(preview.href + '?v=' + id)
+  await page.goto(preview.href)
   const user = view('[name=username]')
   const password = view('[name=password]')
   const app = view('.phone')
@@ -129,12 +129,12 @@ async function entry(page, id, still) {
   await field.fill('')
   await direction(field, 'rtl')
   await view('.sample-meeting').tap()
-  if (id === 16) await field.fill((await field.inputValue()).replace('۱۰', '۱۴:۳۰'))
+  if (still) await field.fill((await field.inputValue()).replace('۱۰', '۱۴:۳۰'))
   await view('.send-message').tap()
   await answer(page, 'appointment')
   assert.equal(await view('.turn').count(), 1)
   assert.equal(await view('.row-value strong').textContent(), 'جلسه با خانم حبیبی کیا')
-  assert.equal(await view('.row-value small').textContent(), 'امروز، ساعت ' + (id === 16 ? '۱۴:۳۰' : '۱۰:۰۰'))
+  assert.equal(await view('.row-value small').textContent(), 'امروز، ساعت ' + (still ? '۱۴:۳۰' : '۱۰:۰۰'))
   assert.equal(await view('.tour-tip,.prompt-hint').count(), 0)
   await view('.to-talk').tap()
   await view('.to-chat').tap()
@@ -159,15 +159,17 @@ async function entry(page, id, still) {
 }
 
 module.exports = async function onboarding(browser) {
-  for (const [id, width, height] of [[21, 390, 844], [16, 320, 568]]) {
+  const id = 16
+  for (const [width, height] of phones) {
+    const still = width === 320
     const page = await base(browser, width, height, {
-      hasTouch: true, reducedMotion: id === 16 ? 'reduce' : 'no-preference'
+      hasTouch: true, reducedMotion: still ? 'reduce' : 'no-preference'
     })
     const errors = []
     page.on('pageerror', err => errors.push(err.message))
     page.setDefaultTimeout(12000)
     try {
-      await entry(page, id, id === 16)
+      await entry(page, id, still)
       assert.deepEqual(errors, [])
       console.log('V' + id + ' direction, tour, creator and sample meeting passed')
     } finally {

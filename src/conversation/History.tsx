@@ -6,6 +6,7 @@ import {textDirection} from '../duo/direction'
 import type {Pal} from '../companions'
 import type {ConversationState,Thread} from './useConversation'
 import {matchingText,normalize} from './assistant'
+import {useAgentPress} from './useAgentPress'
 import {Layer} from './Layer'
 import {time,type Workspace} from './workspace'
 
@@ -68,78 +69,14 @@ function AssistantRow({pal,agent,threads,work,chat,manage}:{
   const primary=agent===work.mainAgent
   const [latest,...others]=threads
   const unread=threads.some(t=>t.unread)&&work.options(agent).notify
-  const press=useRef<{id:number,x:number,y:number,timer:number}|undefined>(undefined)
-  const ignoreClick=useRef(false)
-  const button=useRef<HTMLButtonElement>(null)
-
-  function cancelPress(){
-    if(press.current)window.clearTimeout(press.current.timer)
-    press.current=undefined
-  }
-  useLayoutEffect(()=>{
-    const control=button.current!
-    const list=control.closest('.hub-scroll')
-    // The synthetic tap after a long press would otherwise hit the newly opened sheet.
-    function finishTouch(event:TouchEvent){
-      if(ignoreClick.current&&event.cancelable)event.preventDefault()
-    }
-    function scroll(){
-      if(press.current)ignoreClick.current=true
-      cancelPress()
-    }
-    control.addEventListener('touchend',finishTouch,{passive:false})
-    list?.addEventListener('scroll',scroll)
-    window.addEventListener('blur',cancelPress)
-    return ()=>{
-      cancelPress()
-      control.removeEventListener('touchend',finishTouch)
-      list?.removeEventListener('scroll',scroll)
-      window.removeEventListener('blur',cancelPress)
-    }
-  },[])
-
-  function showMenu(target:HTMLElement){
-    cancelPress()
-    if(target.closest('[inert]'))return
-    ignoreClick.current=true
-    manage(agent,target)
-  }
+  const press=useAgentPress(()=>{
+    if(latest)chat.resume(latest.id)
+    else chat.create(agent)
+  },button=>manage(agent,button))
 
   return <div className="agent-row" data-main={primary}>
     <div className="agent-summary">
-      <button type="button" ref={button} className={'agent-chat '+(latest?'history-item':'start-agent')}
-        onPointerDown={event=>{
-          cancelPress()
-          ignoreClick.current=false
-          if(!event.isPrimary||event.button!==0)return
-          const target=event.currentTarget
-          press.current={id:event.pointerId,x:event.clientX,y:event.clientY,
-            timer:window.setTimeout(()=>showMenu(target),510)}
-        }}
-        onPointerMove={event=>{
-          const start=press.current
-          if(!start||start.id!==event.pointerId)return
-          if(Math.hypot(event.clientX-start.x,event.clientY-start.y)>9){
-            ignoreClick.current=true
-            cancelPress()
-          }
-        }}
-        onPointerCancel={cancelPress} onPointerUp={cancelPress} onPointerLeave={cancelPress}
-        onContextMenu={event=>{
-          event.preventDefault()
-          showMenu(event.currentTarget)
-        }}
-        onKeyDown={event=>{
-          if(event.key==='ContextMenu'||event.key==='F10'&&event.shiftKey){
-            event.preventDefault()
-            showMenu(event.currentTarget)
-          }
-        }}
-        onClick={event=>{
-          if(event.detail&&ignoreClick.current)return
-          if(latest)chat.resume(latest.id)
-          else chat.create(agent)
-        }}>
+      <button type="button" {...press} className={'agent-chat '+(latest?'history-item':'start-agent')}>
         <span className="list-portrait" data-color={pal.color}><Poster look={pal}/></span>
         <span className="history-lines">
           <span className="history-title">

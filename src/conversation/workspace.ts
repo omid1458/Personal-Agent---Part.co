@@ -8,6 +8,7 @@ import {prompts} from './assistant'
 import type {Pal} from '../companions'
 import type {VoiceId} from './voices'
 
+export const toolsEnabled=false
 export const sections=['home','inbox','calendar','apps','feed','tasks','ideas','library'] as const
 export type Section=typeof sections[number]
 export const titles:Record<Section,string>={
@@ -69,6 +70,7 @@ export function useWorkspace(variant:number,nickname:string,tour:boolean,session
     return nextMain
   }
   function editAgent(agent:number,profile:Pal){
+    if(profile.name!==agents[agent].profile.name)planner.renameAuthor(agent,profile.name)
     setAgents(previous=>previous.map((item,i)=>i===agent?{...item,profile}:item))
   }
 
@@ -79,6 +81,7 @@ export function useWorkspace(variant:number,nickname:string,tour:boolean,session
   },[added])
 
   function visit(next:Section,taskId?:number){
+    if(next==='apps'&&!toolsEnabled)return
     locate(taskId)
     showAdded(undefined)
     slide(sections.indexOf(next)>sections.indexOf(section)?-1:1)
