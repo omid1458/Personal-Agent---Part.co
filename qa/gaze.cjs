@@ -51,6 +51,11 @@ module.exports = async function gaze(browser) {
   }
   try {
     await page.addInitScript(observeHead)
+    await page.addInitScript(() => {
+      const keyboard = new EventTarget()
+      keyboard.getLayoutMap = async () => new Map([['KeyA', 'a']])
+      Object.defineProperty(navigator, 'keyboard', { value: keyboard, configurable: true })
+    })
     await page.goto(preview.href + '?v=21')
     const lead = '[data-partner="0"] .stage[data-render=ready]'
     const portrait = '.presence .stage[data-render=ready]'
@@ -58,7 +63,20 @@ module.exports = async function gaze(browser) {
     const right = 1
     const left = -1
     await check('[name=username]', lead, undefined, right)
+    await page.evaluate(() => {
+      navigator.keyboard.dispatchEvent(new Event('layoutchange'))
+      const target = document.activeElement
+      target.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyA', key: 'a', bubbles: true }))
+      target.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }))
+      const composing = {data:'s', inputType:'insertCompositionText', isComposing:true, bubbles:true}
+      target.dispatchEvent(new InputEvent('beforeinput', composing))
+      target.value='s'
+      target.dispatchEvent(new InputEvent('input', composing))
+    })
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve())))
+    assert.equal(await page.locator('[name=username]').getAttribute('dir'), 'rtl')
     await check('[name=username]', lead, 'آ', right)
+    await page.evaluate(() => document.activeElement.dispatchEvent(new CompositionEvent('compositionend', {data:'آ',bubbles:true})))
     await check('[name=username]', lead, 'A', left)
     await check('[name=username]', lead, 'ش', right)
     await check('[name=username]', lead, '', right)

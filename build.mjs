@@ -4,6 +4,7 @@ import {dirname,join,resolve} from 'node:path'
 import sharp from 'sharp'
 
 const classic=process.argv.includes('--four')
+const {version}=JSON.parse(await fs.readFile('package.json','utf8'))
 const filename=classic?'Ava-Four.html':'Ava-Duo.html'
 const destination=resolve('outputs',filename)
 const title=classic?'آوا · ورود و انتخاب دستیار':'آوا · تقویم، گفت‌وگو و دستیار صوتی'
@@ -20,8 +21,12 @@ const result=await build({
   entryPoints:[classic?'src/Preview.tsx':'src/duo/Main.tsx'],outdir:'outputs',metafile:true,
   plugins:[images],bundle:true,format:'iife',jsx:'automatic',platform:'browser',
   target:['chrome113','safari16.4','firefox123'],minify:true,charset:'utf8',
-  loader:{'.glb':'binary','.woff2':'dataurl','.webp':'dataurl','.mp3':'dataurl'},
-  write:false,legalComments:'inline',define:{'process.env.NODE_ENV':'"production"'}
+  loader:{'.glb':'binary','.woff2':'dataurl','.webp':'dataurl','.mp3':'dataurl','.svg':'dataurl'},
+  write:false,legalComments:'inline',define:{
+    'process.env.NODE_ENV':'"production"',
+    __AVA_VERSION__:JSON.stringify(version),
+    __AVA_BUILT_AT__:JSON.stringify(new Date().toISOString())
+  }
 })
 const data=ext=>result.outputFiles.find(f=>f.path.endsWith(ext)).text
 const js=data('.js').replace(/<\/script/gi,'<\\/script')

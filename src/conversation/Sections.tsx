@@ -17,11 +17,11 @@ function Miniature({index}:{index:number}){
   return <i className="idea-art" style={{backgroundPosition:(index*25)+'% center'}} aria-hidden/>
 }
 
-export function Ideas({chat}:SectionProps){
+export function Ideas({chat,work}:SectionProps){
   return <div className="idea-list">
     {ideas.map(({title,prompt,detail,icon},index)=>
       <button type="button" className="idea-item" key={icon}
-        onClick={()=>chat.create(chat.thread.agent,prompt)}>
+        onClick={()=>chat.create(work.mainAgent,prompt)}>
         <Miniature index={index}/>
         <span><strong>{title}</strong><small>{detail}</small></span>
         <ArrowUpLeft size={17} aria-hidden/>
@@ -62,12 +62,12 @@ export function Feed({chat,work,still}:SectionProps){
           {answer.rows?.map(row=><div key={row.title}><strong>{row.title}</strong><span>{row.detail}</span></div>)}
         </motion.div>}
         <div className="story-actions">
-          <button type="button" onClick={()=>chat.create(chat.thread.agent,prompt)}>
+          <button type="button" onClick={()=>chat.create(work.mainAgent,prompt)}>
             <ArrowUpLeft size={17}/>گفت‌وگو
           </button>
           <button type="button" className="track-story" onClick={()=>{
             if(task)work.visit('tasks',task.id)
-            else work.add({title:story.task,storyId:story.id,agent:chat.thread.agent,repeat:'once'})
+            else work.add({title:story.task,storyId:story.id,agent:work.mainAgent,repeat:'once'})
           }}>
             {task?<Check size={17}/>:<ListPlus size={18}/>}
             {task?(task.done?'انجام‌شده':'دیدن در کارها'):'افزودن به کارها'}
@@ -181,7 +181,7 @@ export function Library({work,chat,pals,still}:SectionProps){
           <Bookmark size={18} fill="currentColor"/>
         </button>}
       </div>)}
-      {!saved&&<button type="button" className="add-task" onClick={()=>chat.create(chat.thread.agent,ideas[3].prompt)}>
+      {!saved&&<button type="button" className="add-task" onClick={()=>chat.create(work.mainAgent,ideas[3].prompt)}>
         <Plus size={18}/>یادداشت تازه</button>}
     </motion.div>
   </div>

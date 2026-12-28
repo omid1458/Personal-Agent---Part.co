@@ -1,17 +1,21 @@
+import {restoreAccount} from './account'
+import type {WorkspaceSession} from '../duo/session'
 import {useEffect,useRef,useState} from 'react'
 import {usePlanner} from '../calendar/usePlanner'
 import type {Task,TaskDraft} from '../calendar/schedule'
 export {repeats,type Task} from '../calendar/schedule'
 import {prompts} from './assistant'
 import type {Pal} from '../companions'
+import type {VoiceId} from './voices'
 
-export const sections=['home','calendar','inbox','apps','feed','tasks','ideas','library'] as const
+export const sections=['home','inbox','calendar','apps','feed','tasks','ideas','library'] as const
 export type Section=typeof sections[number]
 export const titles:Record<Section,string>={
-  home:'خانه',apps:'ابزارها',inbox:'گفت‌وگوها',feed:'خوراک روز',calendar:'تقویم',ideas:'ایده‌ها',tasks:'کارها',library:'کتابخانه'
+  home:'خانه',apps:'ابزارها',inbox:'دستیار ها',feed:'خوراک روز',calendar:'تقویم',ideas:'ایده‌ها',tasks:'کارها',library:'کتابخانه'
 }
 
 export type AgentOptions={
+  voiceId?:VoiceId
   brief:boolean
   followUp:boolean
   notify:boolean
@@ -27,22 +31,42 @@ export const ideas=[
   {icon:'bell',title:'یادآوری جلسه',detail:'یک پیش‌نویس برای مرور گزارش فروش پیش از جلسه بساز.',prompt:'یادم بنداز فردا ساعت ۹ گزارش فروش را مرور کنم.'}
 ] as const
 
-export function useWorkspace(variant:number,nickname:string){
-  const [section,change]=useState<Section>('inbox')
+export function useWorkspace(variant:number,nickname:string,tour:boolean,session?:WorkspaceSession){
+  const [section,change]=useState<Section>(tour?'inbox':'home')
   const scrollPositions=useRef<Partial<Record<Section,number>>>({})
   const [taskTarget,locate]=useState<number>()
   const [added,showAdded]=useState<Task>()
   const [direction,slide]=useState(1)
-  const [preferences,setPreferences]=useState<Record<number,AgentOptions>>({})
+  const [preferences,setPreferences]=useState<Record<number,AgentOptions>>(session?.preferences??{})
+  const [defaultVoice,setDefaultVoice]=useState<VoiceId>(session?.defaultVoice??'ava')
   const [collection,showCollection]=useState<'saved'|'notes'>('saved')
   const [topic,filter]=useState('همه')
-  const planner=usePlanner(variant,nickname)
-  const [agents,setAgents]=useState<{original:Pal,profile:Pal}[]>([])
+  const calendarOwner=session?.calendarOwner??nickname
+  const planner=usePlanner(variant,calendarOwner)
+  const [account,setAccount]=useState(()=>restoreAccount(nickname,session))
+  const [mainAgent,setMainAgent]=useState(session?.mainAgent??0)
+  const [agents,setAgents]=useState(()=>(session?.agents??[]).map((item,rowId)=>({...item,rowId})))
+  const nextRow=useRef(agents.length)
 
-  // Indices stay stable for existing threads, tasks and pending replies.
+  // The selected chat and the primary shortcut are independent.
   function addAgent(profile:Pal){
-    setAgents(previous=>[...previous,{original:profile,profile}])
+    const rowId=nextRow.current++
+    setAgents(previous=>[...previous,{original:profile,profile,rowId}])
     return agents.length
+  }
+  function removeAgent(index:number){
+    const nextMain=mainAgent===index?0:mainAgent-Number(mainAgent>index)
+    const remaining=agents.filter((_,i)=>i!==index)
+    const options:Record<number,AgentOptions>={}
+    for(const [key,value] of Object.entries(preferences)){
+      const old=Number(key)
+      if(old!==index)options[old>index?old-1:old]=value
+    }
+    planner.detachAgent(index,agents[index].profile.name)
+    setMainAgent(nextMain)
+    setAgents(remaining)
+    setPreferences(options)
+    return nextMain
   }
   function editAgent(agent:number,profile:Pal){
     setAgents(previous=>previous.map((item,i)=>i===agent?{...item,profile}:item))
@@ -63,6 +87,15 @@ export function useWorkspace(variant:number,nickname:string){
   function options(agent:number){
     return preferences[agent]??defaults
   }
+  function voiceFor(agent:number){
+    return options(agent).voiceId??defaultVoice
+  }
+  function saveVoice(agent:number|undefined,voiceId?:VoiceId){
+    if(agent===undefined)setDefaultVoice(voiceId??'ava')
+    else if(agents[agent]){
+      setPreferences(old=>({...old,[agent]:{...(old[agent]??defaults),voiceId}}))
+    }
+  }
   function add(input:TaskDraft){
     const item=planner.save({...input,author:agents[input.agent]?.profile.name})
     showAdded(item)
@@ -72,6 +105,7 @@ export function useWorkspace(variant:number,nickname:string){
     planner.saveRoutines(agent,name,routines)
   }
   return {section,direction,visit,scrollPositions,collection,showCollection,topic,filter,added,showAdded,taskTarget,
-    agents,addAgent,editAgent,options,saveSettings,planner,tasks:planner.tasks,add,locate}
+    account,setAccount,calendarOwner,mainAgent,setMainAgent,removeAgent,
+    agents,preferences,defaultVoice,voiceFor,saveVoice,addAgent,editAgent,options,saveSettings,planner,tasks:planner.tasks,add,locate}
 }
 export type Workspace=ReturnType<typeof useWorkspace>

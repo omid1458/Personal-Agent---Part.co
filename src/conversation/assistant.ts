@@ -3,7 +3,7 @@ import {calendarReply,type CalendarContext} from '../calendar/chat.ts'
 import type {ParsedPlan} from '../calendar/parse.ts'
 
 export const prompts={
-  appointment:'برای امروز ساعت ۱۰ یک جلسه با خانم حبیبی خیا تنظیم کن.',
+  appointment:'برای امروز ساعت ۱۰ یک جلسه با خانم حبیبی کیا تنظیم کن.',
   meetings:'دو ماه آینده در مشهد چه جلسه‌هایی دارم؟',
   progress:'طراحی صفحهٔ فرود تمام شده؟',
   report:'گزارش امروز تیم محصول را بده',

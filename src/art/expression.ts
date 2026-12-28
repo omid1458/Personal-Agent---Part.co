@@ -2,13 +2,13 @@ import type {Frame} from './state'
 import {joy} from './joy'
 
 export type Expression =
-  | 'idle' | 'private' | 'checking' | 'mistake' | 'welcome' | 'curious'
+  | 'idle' | 'private' | 'peek' | 'checking' | 'mistake' | 'welcome' | 'curious'
   | 'listening' | 'present' | 'linking' | 'linked' | 'unlinked'
   | 'chosen' | 'thinking' | 'delight' | 'reading'
   | 'acknowledge' | 'composing' | 'ready' | 'hearing' | 'working' | 'speaking' | 'narrating'
 
 export function protectedLook(action?:Expression) {
-  return action==='private'||action==='checking'||action==='mistake'
+  return action==='private'||action==='peek'||action==='checking'||action==='mistake'
 }
 
 // Rig values are measured in body radii and radians. Each cue is local to
@@ -27,7 +27,7 @@ export function performanceCue(frame:Frame) {
   const nod=accent(.33,.128)-.46*accent(.14,.08)+.32*accent(.59,.12)
   const closed=protectedLook(action)
   const pose={
-    closed, tilt:0, pitch:0, yaw:0, lift:0, squash:0, glint:0,
+    closed, peek:0, tilt:0, pitch:0, yaw:0, lift:0, squash:0, glint:0,
     smile:0, size:1, brows:0, pondering:false, wink:false, speech:0, attention:false
   }
   switch(action){
@@ -63,6 +63,19 @@ export function performanceCue(frame:Frame) {
       pose.brows=.46
       pose.smile=.36
       break
+    case 'peek': {
+      // A single staged sidelong glance. The password field never feeds the gaze rig.
+      const t=Math.min(1,Math.max(0,(age-index*.055)/.29))
+      pose.peek=turn*t*t*(3-2*t)
+      pose.pitch=.16
+      pose.tilt=-turn*.105*settle
+      pose.yaw=-turn*.115*settle
+      pose.brows=.72
+      pose.glint=.33
+      pose.size=1.2
+      pose.smile=.72
+      break
+    }
     case 'private':
       pose.pitch=.14*settle
       pose.tilt=turn*.105*settle
@@ -144,7 +157,8 @@ export function performanceCue(frame:Frame) {
       // Vary syllable spacing and leave room for a breath at phrase ends.
       pose.speech=(.5+.24*pulse(19)+.16*pulse(29)+.075*pulse(7))*
         Math.min(1,1.3-.96*Math.cos(3.7*age+.5*pulse(2.8))*live)
-      pose.lift=pose.speech*.061
+      if(frame.speechPaused)pose.speech=0
+      pose.lift=.022*pulse(3.2)+pose.speech*.022
       pose.glint=.27+.17*pulse(4.5)
       pose.tilt=.09*pulse(3.2)
       pose.pitch=.064*pulse(7)+.13*nod

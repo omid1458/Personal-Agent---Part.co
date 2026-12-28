@@ -42,7 +42,7 @@
 .duo[data-reaction=private] .contact{animation-play-state:paused}
 .duo .company .pal-stage{transition:translate .17s ease-out}
 .duo[data-reaction=private]:has(input[name=password]:focus) .company .pal-stage{translate:0 1.5%}
-.duo[data-reaction=private]:has(.show-password[data-show=true]) .company .pal-stage{translate:0 4%}
+.duo[data-reaction=peek] .company .pal-stage{translate:0 .4%}
 .duo[data-reaction=welcome] .submit-login svg{animation:pop .3s ease-out}
 .duo[data-reaction=welcome] .still-pal{animation:cheer .48s ease-out alternate 2}
 .duo[data-reaction=checking] .still-pal{animation:nod .37s ease-in-out alternate infinite}

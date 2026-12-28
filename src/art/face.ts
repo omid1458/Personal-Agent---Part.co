@@ -68,7 +68,8 @@ function createEye(face:Group,side:number){
     const expressive=!pose.attention&&!pose.closed
     const heartEyes=mood===4&&expressive
     const wink=(mood===5&&expressive)||pose.wink
-    const shut=pose.closed||(wink&&side===1)
+    const peek=pose.peek*side>0
+    const shut=(pose.closed&&!peek)||(wink&&side===1)
     const crescent=mood===2&&pose.glint===0&&expressive
     const startled=mood===6&&expressive
     pupil.visible=!shut&&!crescent&&!heartEyes
@@ -90,8 +91,13 @@ function createEye(face:Group,side:number){
     oval.position.z=anime?-.009:comic||startled?.022:0
     oval.scale.set(anime?.114:style===4?.082:.066,
       anime?.142:mood===0?.066:mood===3?.079:startled?.073:.101,.061)
-    socket.scale.y=shut?1:(1-blink*.93)*(1-.065*Math.max(0,y))
-    pupil.position.set(x*(anime?.027:.052),-y*.048,0)
+    if(peek){
+      socket.scale.y=.19+Math.abs(pose.peek)*.56
+      pupil.position.set(-side*.033,-.044,0)
+    }else{
+      socket.scale.y=shut?1:(1-blink*.93)*(1-.065*Math.max(0,y))
+      pupil.position.set(x*(anime?.027:.052),-y*.048,0)
+    }
     happy.rotation.z=side*.13
     const tailored=style===3
     brow.visible=!shut&&(tailored||mood===3||mood===1||startled||pose.brows>0)

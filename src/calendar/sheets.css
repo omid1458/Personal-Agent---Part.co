@@ -248,7 +248,10 @@
 .cal-confirm{margin-top:16px;display:flex;flex-direction:column;text-align:center;gap:6px}
 .cal-confirm strong{font-weight:610;margin-bottom:5px}
 .cal-confirm button[data-danger=true]{background:#ffedf1}
+.cal-search .layer-scroll{display:flex;flex-direction:column;overflow:hidden}
+.cal-search-results{overflow:auto;overscroll-behavior:contain;padding:0 3px}
 .cal-find{
+  flex:none;
   display:flex;align-items:center;gap:7px;
   border-radius:26px;padding-inline:14px 5px;
   background:var(--group);height:50px;color:#686875;
@@ -290,7 +293,7 @@
 .cal-prompt .cal-dictate{margin-inline-start:auto;color:var(--ink);background:white}
 .cal-prompt .cal-dictate[data-active=true]{background:#b6203c;color:white}
 .cal-prompt button:disabled,.cal-examples button:disabled{opacity:.42;cursor:default}
-.calendar-sheet .cal-voice-note{font-size:12px;line-height:1.75;color:var(--sub);margin:7px 4px 0;max-width:none}
+
 .cal-examples{margin:12px 2px 0}
 .cal-examples svg:first-child{color:#7054bf}
 @media (hover:hover){

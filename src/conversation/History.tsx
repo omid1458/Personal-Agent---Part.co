@@ -1,5 +1,6 @@
 import {useLayoutEffect,useRef,useState,type ReactNode} from 'react'
-import {ChevronLeft, Search, X} from 'lucide-react'
+import {ChevronLeft, ChevronDown, Search, Settings2, Star, X} from 'lucide-react'
+import {persian} from '../model'
 import {Poster} from '../art/Poster'
 import {textDirection} from '../duo/direction'
 import type {Pal} from '../companions'
@@ -58,17 +59,123 @@ function AgentRow({pal,open,preview,thread,unread}:RowProps){
   </button>
 }
 
-export function History({chat,pals,work}:Props){
-  const threads=chat.threads.filter(hasMessages).sort(byTime)
-  const unused=pals.map((pal,agent)=>({pal,agent})).filter(item=>!threads.some(t=>t.agent===item.agent))
-  return <div className="history-list">
-    {threads.map(t=><AgentRow key={t.id} thread={t} pal={pals[t.agent]} open={()=>chat.resume(t.id)}
-      preview={summary(t)} unread={t.unread&&work.options(t.agent).notify}/>)}
-    {unused.length>0&&<>
-      {threads.length>0&&<h2 className="list-section">گفت‌وگو با دستیارهای دیگر</h2>}
-      {unused.map(({pal,agent})=><AgentRow key={'new'+agent} pal={pal}
-        preview="شروع گفت‌وگو" open={()=>chat.create(agent)}/>)}
+type Manage=(index:number,trigger:HTMLElement)=>void
+
+function AssistantRow({pal,agent,threads,work,chat,manage}:{
+  pal:Pal,agent:number,threads:Thread[],work:Workspace,chat:ConversationState,manage:Manage
+}){
+  const [expanded,setExpanded]=useState(false)
+  const primary=agent===work.mainAgent
+  const [latest,...others]=threads
+  const unread=threads.some(t=>t.unread)&&work.options(agent).notify
+  const press=useRef<{id:number,x:number,y:number,timer:number}|undefined>(undefined)
+  const ignoreClick=useRef(false)
+  const button=useRef<HTMLButtonElement>(null)
+
+  function cancelPress(){
+    if(press.current)window.clearTimeout(press.current.timer)
+    press.current=undefined
+  }
+  useLayoutEffect(()=>{
+    const control=button.current!
+    const list=control.closest('.hub-scroll')
+    // The synthetic tap after a long press would otherwise hit the newly opened sheet.
+    function finishTouch(event:TouchEvent){
+      if(ignoreClick.current&&event.cancelable)event.preventDefault()
+    }
+    function scroll(){
+      if(press.current)ignoreClick.current=true
+      cancelPress()
+    }
+    control.addEventListener('touchend',finishTouch,{passive:false})
+    list?.addEventListener('scroll',scroll)
+    window.addEventListener('blur',cancelPress)
+    return ()=>{
+      cancelPress()
+      control.removeEventListener('touchend',finishTouch)
+      list?.removeEventListener('scroll',scroll)
+      window.removeEventListener('blur',cancelPress)
+    }
+  },[])
+
+  function showMenu(target:HTMLElement){
+    cancelPress()
+    if(target.closest('[inert]'))return
+    ignoreClick.current=true
+    manage(agent,target)
+  }
+
+  return <div className="agent-row" data-main={primary}>
+    <div className="agent-summary">
+      <button type="button" ref={button} className={'agent-chat '+(latest?'history-item':'start-agent')}
+        onPointerDown={event=>{
+          cancelPress()
+          ignoreClick.current=false
+          if(!event.isPrimary||event.button!==0)return
+          const target=event.currentTarget
+          press.current={id:event.pointerId,x:event.clientX,y:event.clientY,
+            timer:window.setTimeout(()=>showMenu(target),510)}
+        }}
+        onPointerMove={event=>{
+          const start=press.current
+          if(!start||start.id!==event.pointerId)return
+          if(Math.hypot(event.clientX-start.x,event.clientY-start.y)>9){
+            ignoreClick.current=true
+            cancelPress()
+          }
+        }}
+        onPointerCancel={cancelPress} onPointerUp={cancelPress} onPointerLeave={cancelPress}
+        onContextMenu={event=>{
+          event.preventDefault()
+          showMenu(event.currentTarget)
+        }}
+        onKeyDown={event=>{
+          if(event.key==='ContextMenu'||event.key==='F10'&&event.shiftKey){
+            event.preventDefault()
+            showMenu(event.currentTarget)
+          }
+        }}
+        onClick={event=>{
+          if(event.detail&&ignoreClick.current)return
+          if(latest)chat.resume(latest.id)
+          else chat.create(agent)
+        }}>
+        <span className="list-portrait" data-color={pal.color}><Poster look={pal}/></span>
+        <span className="history-lines">
+          <span className="history-title">
+            <strong dir="auto">{pal.name}</strong>
+            {primary&&<span className="main-mark"><Star size={12} fill="currentColor"/>اصلی</span>}
+          </span>
+          <span className="history-snippet">
+            {unread&&<i className="unread-dot" aria-label="پاسخ تازه" role="img"/>}
+            <span dir="auto">{latest?summary(latest):pal.role||'شروع گفت‌وگو'}</span>
+          </span>
+        </span>
+      </button>
+      <button className="manage-agent" type="button" aria-haspopup="dialog" aria-label={'مدیریت دستیار '+pal.name}
+        title="مدیریت دستیار" onClick={event=>manage(agent,event.currentTarget)}
+        onContextMenu={event=>{event.preventDefault();manage(agent,event.currentTarget)}}>
+        <Settings2 size={19}/><span aria-hidden>مدیریت</span>
+      </button>
+    </div>
+    {others.length>0&&<>
+      <button type="button" className="earlier" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
+        {persian(others.length)} گفت‌وگوی قبلی <ChevronDown size={16}/>
+      </button>
+      {expanded&&others.map(t=><button key={t.id} type="button" className="past-chat" onClick={()=>chat.resume(t.id)}>
+        <span dir="auto">{summary(t)}</span><time>{time.format(t.updated)}</time>
+      </button>)}
     </>}
+  </div>
+}
+
+export function History({chat,pals,work,manage}:Props&{manage:Manage}){
+  const threads=chat.threads.filter(hasMessages).sort(byTime)
+  const rows=pals.map((pal,agent)=>({pal,agent,items:threads.filter(t=>t.agent===agent)}))
+  rows.sort((a,b)=>(b.items[0]?.updated??0)-(a.items[0]?.updated??0))
+  return <div className="history-list">
+    {rows.map(({pal,agent,items})=><AssistantRow key={work.agents[agent].rowId} pal={pal} agent={agent}
+      threads={items} chat={chat} work={work} manage={manage}/>)}
   </div>
 }
 

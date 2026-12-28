@@ -1,3 +1,5 @@
+import type {Precipitation} from '../atmosphere/precipitation'
+import type {Climate} from './climate'
 import type { Pal } from '../companions'
 import type { Camera, Scene } from 'three'
 import type {Expression} from './expression'
@@ -18,6 +20,9 @@ export type Frame = {
   happyAge:number
   expression?:Expression
   expressionAge?:number
+  speechPaused?:boolean
+  climate?:Climate
+  precipitation?:Precipitation
   partner?:number
   x: number
   y: number

@@ -1,5 +1,7 @@
-import {useEffect, useLayoutEffect, useRef} from 'react'
-import {Mesh} from 'three'
+import {precipitation,type Precipitation} from '../atmosphere/precipitation'
+import {ClimateContext} from './climate'
+import {useContext, useEffect, useLayoutEffect, useRef} from 'react'
+import {InstancedMesh,type Mesh} from 'three'
 import {crewStills} from '../stills'
 import {Poster} from './Poster'
 import type {Pal} from '../companions'
@@ -22,6 +24,8 @@ type Props={
   selected?:number
   expression?:Expression
   cueId?:number
+  speechPaused?:boolean
+  falling?:Precipitation
   partner?:number
 }
 
@@ -29,6 +33,7 @@ function release(art:Artwork) {
   art.release?.()
   art.scene.traverse(node=>{
     const mesh=node as Mesh
+    if(mesh instanceof InstancedMesh)mesh.dispose()
     mesh.geometry?.dispose()
     if (Array.isArray(mesh.material)) mesh.material.forEach(item=>item.dispose())
     else mesh.material?.dispose()
@@ -36,19 +41,21 @@ function release(art:Artwork) {
 }
 
 async function buildScene(id:string,compact:boolean) {
+  if (id==='weather')return precipitation()
   if (id==='friends') return friend(compact)
   if (id==='crew') return characters()
   return surface(id)
 }
 
-export function Stage({id,compact,still,focus=false,pal,pals,happy=false,selected,expression,partner,cueId}:Props){
+export function Stage({id,compact,still,focus=false,pal,pals,happy=false,selected,expression,partner,cueId,speechPaused,falling}:Props){
+  const climate=useContext(ClimateContext)
   const slot=useRef<HTMLSpanElement>(null)
-  const demand=useRef({focus,still,pal,pals,happy,selected,expression,partner,cueId})
+  const demand=useRef({focus,still,pal,pals,happy,selected,expression,partner,cueId,speechPaused,falling,climate})
   const redraw=useRef<()=>void>(()=>{})
   useLayoutEffect(()=>{
-    demand.current={focus,still,pal,pals,happy,selected,expression,partner,cueId}
+    demand.current={focus,still,pal,pals,happy,selected,expression,partner,cueId,speechPaused,falling,climate}
     redraw.current()
-  },[focus,still,pal,pals,happy,selected,expression,partner,cueId])
+  },[focus,still,pal,pals,happy,selected,expression,partner,cueId,speechPaused,falling,climate])
   useEffect(()=>{
     const container=slot.current!
     const {element,renderer,release:recycle}=mountRenderer(container,id,compact)
@@ -74,6 +81,7 @@ export function Stage({id,compact,still,focus=false,pal,pals,happy=false,selecte
     let watching=false
     let dirty=false
     let previousControl:HTMLElement|undefined
+    let hadLetter=false
     let previousDirection=''
     function observeCaret(){
       if(!watchesForm||!active)return
@@ -84,7 +92,7 @@ export function Stage({id,compact,still,focus=false,pal,pals,happy=false,selecte
       dirty=false
       const hidden=protectedLook(demand.current.expression)
       const field=hidden?null:formScope?.querySelector<HTMLInputElement|HTMLTextAreaElement>(
-        'input[type=tel],input[type=email],input:is([name=nickname],[name=username],[name=agent-name],[name=agent-title]):focus,textarea:focus'
+        'input[type=tel]:focus,input[type=email]:focus,input:is([name=nickname],[name=username],[name=agent-name],[name=agent-title]):focus,textarea:focus'
       )
       const otp=hidden?null:formScope?.querySelector<HTMLInputElement>('.otp-field')
       // The composer keeps keyboard focus after sending. Let the character
@@ -110,13 +118,15 @@ export function Stage({id,compact,still,focus=false,pal,pals,happy=false,selecte
       }
       // Never interpolate across a field boundary or from the previous
       // keyboard's leading edge. Smooth motion starts at the correct caret.
-      if(control!==previousControl||control.dir!==previousDirection||!control.value){
+      const hasLetter=/\p{L}/u.test(control.value)
+      if(control!==previousControl||control.dir!==previousDirection||hadLetter!==hasLetter){
         frame.focus=1
         frame.gazeX=target.caretX
         frame.gazeY=target.caretY
       }
       previousControl=control
       previousDirection=control.dir
+      hadLetter=hasLetter
     }
     let down=false
     let lastCue:number|undefined
@@ -135,6 +145,18 @@ export function Stage({id,compact,still,focus=false,pal,pals,happy=false,selecte
       frame.dt=dt
       frame.still=demand.current.still
       frame.partner=demand.current.partner
+      frame.speechPaused=demand.current.speechPaused
+      if(id==='weather'){
+        frame.precipitation=demand.current.falling
+        frame.climate=demand.current.climate
+      }
+      if(id==='friends'){
+        const climate=demand.current.climate
+        if(climate!==frame.climate){
+          frame.climate=climate
+          element.dataset.climate=[climate.cold&&'coat',climate.wet&&'wet',climate.sunny&&'shades'].filter(Boolean).join(' ')||'mild'
+        }
+      }
       if (newCue) {
         lastCue=demand.current.cueId
         frame.expressionAge=0

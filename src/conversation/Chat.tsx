@@ -2,7 +2,7 @@ import {useLayoutEffect,useRef,useState,type RefObject} from 'react'
 import {motion} from 'motion/react'
 import {
   ArrowDown,ArrowUp,AudioLines,Bookmark,CalendarDays,CalendarPlus,ChartNoAxesColumn,ChevronLeft,
-  ClipboardCheck,Mic,NotebookPen,Plus,Square,Volume2,X
+  Check,ClipboardCheck,LoaderCircle,Mic,NotebookPen,Plus,Square,Volume2,X
 } from 'lucide-react'
 import type {Pal} from '../companions'
 import {Poster} from '../art/Poster'
@@ -29,7 +29,6 @@ type ChatProps={
   still:boolean
   nickname:string
   guided:boolean
-  minimize:(value:boolean)=>void
   skip:()=>void
   behavior:AgentOptions
   actions:(trigger:HTMLButtonElement)=>void
@@ -60,14 +59,22 @@ function Suggestions({chat,nickname,guided,skip,insert}:ChatProps & {insert:()=>
 
 type ComposerProps=Pick<ChatProps,'chat'|'actions'|'pal'|'guided'> & {field:RefObject<HTMLTextAreaElement|null>}
 function Composer({chat,actions,pal,field,guided}:ComposerProps){
-  const {thread,busy,setDraft,send}=chat
+  const {thread,busy,setDraft,send,voice}=chat
+  const dictating=['connecting','listening','finishing'].includes(voice.activity)
+  const inserted=useRef(false)
   useLayoutEffect(()=>{
     const el=field.current!
     el.style.height='auto'
     el.style.height=el.scrollHeight+'px'
+    if(inserted.current){
+      inserted.current=false
+      el.focus({preventScroll:true})
+      el.setSelectionRange(el.value.length,el.value.length)
+      el.scrollTop=el.scrollHeight
+    }
   },[thread.draft])
   function submit(){
-    if(busy||!thread.draft.trim())return
+    if(busy||dictating||!thread.draft.trim())return
     send(thread.draft)
     if(guided)field.current?.blur()
     else field.current?.focus({preventScroll:true})
@@ -78,6 +85,11 @@ function Composer({chat,actions,pal,field,guided}:ComposerProps){
         <span>ارسال دوباره</span><bdi>{thread.stopped}</bdi>
       </button>
       <button type="button" aria-label="بستن" onClick={chat.dismissStopped}><X size={16}/></button>
+    </div>}
+    {dictating&&<div className="dictation" role="status">
+      <button type="button" className="cancel-dictation" onClick={voice.cancel} aria-label="لغو دیکته"><X size={18}/></button>
+      <span className="transcript" dir={textDirection(voice.partial)}>{voice.partial||status[voice.activity]}</span>
+      <span className="dictation-meter" aria-hidden="true"><i/><i/><i/><i/><i/></span>
     </div>}
     <button className="round add-tools" type="button" aria-label="ابزارهای گفت‌وگو" onClick={e=>actions(e.currentTarget)}>
       <Plus size={24} strokeWidth={1.85}/>
@@ -97,10 +109,15 @@ function Composer({chat,actions,pal,field,guided}:ComposerProps){
         chat.stop()
         field.current?.focus({preventScroll:true})
       }}><Square size={15} fill="currentColor"/></button>
-      :thread.draft.trim()?<button key="send" type="submit" className="send-message" aria-label="ارسال پیام">
-        <ArrowUp size={21}/></button>
-      :<button key="mic" type="button" className="to-talk" aria-label="گفت‌وگوی صوتی" onClick={()=>chat.open('talk')}>
-        <Mic size={20} strokeWidth={1.9}/></button>}
+      :dictating?<button key="finish" type="button" className="finish-dictation" aria-label="پایان دیکته و درج متن"
+        disabled={voice.activity!=='listening'} onClick={voice.finish}>
+        {voice.activity==='listening'?<Check size={20}/>:<LoaderCircle className="spin" size={18}/>}
+      </button>:<>
+        <button key="mic" type="button" className="dictate" aria-label="تبدیل گفتار به متن" title="دیکتهٔ پیام"
+          onClick={()=>chat.dictate(()=>{inserted.current=true})}><Mic size={20} strokeWidth={1.9}/></button>
+        {thread.draft.trim()&&<button key="send" type="submit" className="send-message" aria-label="ارسال پیام">
+          <ArrowUp size={21}/></button>}
+      </>}
     </form>
   </div>
 }
@@ -141,16 +158,11 @@ export function Chat(props:ChatProps){
     view.scrollTo({top,behavior:!still&&(newMessage||busy)?'smooth':'instant'})
     showDown(view.scrollHeight-view.scrollTop-view.clientHeight>120)
   },[thread.id,thread.turns.length,busy?.turn,target])
-  useLayoutEffect(()=>{if(empty)props.minimize(false)},[empty])
   return <div className="chat-view" data-guided={props.guided}>
     <div className="chat-log" ref={scroll} role="log" aria-label="گفت‌وگو" aria-relevant="additions"
       onScroll={event=>{
         const el=event.currentTarget
         showDown(el.scrollHeight-el.scrollTop-el.clientHeight>120)
-        if(!empty){
-          if(el.scrollTop>68)props.minimize(true)
-          else if(el.scrollTop<=4)props.minimize(false)
-        }
       }}>
       {empty&&<Suggestions {...props} insert={insert}/>}
       {thread.turns.map(({question,answer,via,time:stamp,savedAt},i)=>{
@@ -191,10 +203,12 @@ export function Chat(props:ChatProps){
     {aboveEnd&&<button className="round scroll-end" aria-label="رفتن به آخر گفت‌وگو" type="button"
       onClick={()=>scroll.current?.scrollTo({top:scroll.current.scrollHeight,behavior:still?'instant':'smooth'})}>
       <ArrowDown size={20}/></button>}
-    {voice.error&&<p className="voice-error" role="alert">{voice.error}</p>}
+    {voice.error&&<div className="voice-error" role="alert">{voice.error}
+      <button type="button" onClick={voice.cancel} aria-label="بستن پیام صدا"><X size={17}/></button>
+    </div>}
     {props.guided&&chat.last&&!chat.last.answer.plan&&chat.last.answer.calendarDay===undefined&&
       <div className="guide-finish"><Coach skip={props.skip} next={props.skip} last>
-        برای مکالمهٔ صوتی روی میکروفون بزن. از بالای صفحه هم می‌تونی دستیار رو ویرایش کنی.
+        با گوشیِ بالای صفحه تماس بگیر. با میکروفون پایین پیامت رو بنویس و بعد بفرست.
       </Coach></div>}
     <Composer {...props} field={field}/>
   </div>

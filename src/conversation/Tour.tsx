@@ -51,8 +51,8 @@ export function MakerCoach({step,move,skip}:{step:MakerStep,move:(step:MakerStep
 export const dockSteps=[
   ['calendar','برنامه‌ات اینجاست. با + کار یا رویداد تازه بساز.'],
   ['home','در خانه می‌تونی برنامهٔ امروز و کارهای مهم رو یک‌جا ببینی.'],
-  ['agent','دکمهٔ وسط تو رو به گفت‌وگوی دستیار فعال برمی‌گردونه.'],
-  ['inbox','اینجا گفت‌وگوهای قبلی رو پیدا کن یا دستیار جدید بساز.'],
+  ['agent','با دکمهٔ وسط، گفت‌وگو با دستیار اصلی‌ات رو باز کن.'],
+  ['inbox','برای انتخاب دستیار اصلی یا تنظیماتش، روی دستیار نگه دار.'],
   ['apps','از اینجا به کارها، خبرها، ایده‌ها و کتابخانه دسترسی داری.']
 ] as const
 export function TourDock({step,move}:{step:number,move:(next?:number)=>void}){

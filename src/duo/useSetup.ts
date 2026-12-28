@@ -1,24 +1,25 @@
 import {useState} from 'react'
 import {initialPals} from '../companions'
+import {readSession} from './session'
 import type {Expression} from '../art/expression'
 
 export type Variant=21|16
 export type Service='kartamoon'|'cyject'
-export type Page='login'|'nickname'|'intro'|'services'|'notifications'|'welcome'|'conversation'
+export type Page='login'|'nickname'|'services'|'notifications'|'welcome'|'conversation'
 export type Start='tour'|'direct'
 
-export const steps:Page[]=['nickname','intro','services','notifications']
+export const steps:Page[]=['nickname','services','notifications']
 
 // Credentials stay in the native form and unmount before profile setup.
 export const demo={username:'demo',password:'ava123'}
 
 export function useSetup(variant:Variant) {
-  const [page,setPage]=useState<Page>('login')
-  const [nickname,setNickname]=useState('')
+  const [session]=useState(()=>readSession(variant))
+  const [page,setPage]=useState<Page>(session?'conversation':'login')
+  const [nickname,setNickname]=useState(session?.nickname??'')
   const [linked,setLinked]=useState<Service[]>([])
   const [reaction,react]=useState<Expression>('idle')
   const [returning,setReturning]=useState(false)
-  const [taskExample,setTaskExample]=useState(false)
   const [start,setStart]=useState<Start>('direct')
   // Ava introduces the product. The workspace only contains user-created agents.
   const [mascot]=useState(()=>({...initialPals[variant===21?2:0],name:'آوا',role:''}))
@@ -30,24 +31,18 @@ export function useSetup(variant:Variant) {
   }
 
   function back(){
-    if(page==='intro')visit('nickname','curious',true)
-    if(page==='services')visit('intro','present',true)
+    if(page==='services')visit('nickname','curious',true)
     if(page==='notifications')visit('services','curious',true)
     if(page==='welcome')visit('notifications','curious',true)
   }
 
   function acceptName(value:string){
     setNickname(value)
-    visit('intro','delight')
+    visit('services','delight')
   }
 
   function toggleService(id:Service){
     setLinked(old=>old.includes(id)?old.filter(item=>item!==id):[...old,id])
-  }
-
-  function swapExample(){
-    setTaskExample(value=>!value)
-    react(taskExample?'delight':'present')
   }
 
   function begin(path:Start){
@@ -56,11 +51,10 @@ export function useSetup(variant:Variant) {
   }
 
   return {
-    page,variant,nickname,linked,mascot,returning,taskExample,swapExample,start,
-    canBack:page==='intro'||page==='services'||page==='notifications'||page==='welcome',
+    page,variant,session,nickname,linked,mascot,returning,start,
+    canBack:page==='services'||page==='notifications'||page==='welcome',
     reaction,react,back,acceptName,toggleService,begin,
     enter:()=>visit('nickname','welcome'),
-    introduce:()=>visit('services','curious'),
     notifications:()=>visit('notifications','curious'),
     welcome:()=>visit('welcome','welcome')
   }

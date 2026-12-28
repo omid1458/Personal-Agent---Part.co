@@ -1,17 +1,21 @@
 import {outfitIndex, type Look} from '../companions'
+import type {Climate} from './climate'
 import {protectedLook, type Expression} from './expression'
 
 // Only the crown changes with a hat. Pack two upper halves per square,
 // keeping the collar and pressed fleece independent of headwear.
 export const columns = 32
-export const rows = 31
+export const rows = 32
 const variations = 6*6 // silhouettes × dyes
 const pressed = 5*variations
 const faces = pressed + 3*variations
 const tailoring = faces + 5*7
 const props = tailoring + 5*6*3
 const cues = props + 2 + 5*5*6
-const crowns = cues + 144 + 7
+const weather = cues + 144 + 7
+// The fuzzy and smooth head blocks each have six fitted coats and raindrop
+// patterns. The sunglasses sit at the same bridge across all silhouettes.
+const crowns = weather + 12 + 12 + 1
 
 export function placement(index:number) {
   if (index < crowns) return {column:index%columns, row:Math.floor(index/columns), half:false}
@@ -52,20 +56,26 @@ function signal({style,shape,prop,color}:Look, cue?:Expression) {
   if (cue==='speaking') return cues+150
 }
 
-export function portrait(look:Look, expression?:Expression) {
+export function portrait(look:Look, expression?:Expression, climate?:Climate) {
   const {style,shape,color} = look
-  const outfit = outfitIndex(look)
+  const outfit = climate?.cold ? 0 : outfitIndex(look)
+  const fit = Number(style!==0)*6+shape
+  const sunny = climate?.sunny && !protectedLook(expression) && expression!=='reading' && expression!=='listening' && expression!=='composing' && expression!=='hearing'
   const base = style===0 && outfit>0 ? pressed+(outfit-1)*variations : style*variations
   const cue = signal(look,expression)
   let mood = look.mood
+  if (expression==='peek') mood=5
   if (expression==='delight'||expression==='welcome') mood=2
   if (expression==='reading'||expression==='listening'||(expression==='ready'&&mood===3)||cue!==undefined) mood=1
   return {
     body:base+shape*6+color,
     crown:crown(look),
     tailoring:outfit ? tailoring+style*18+shape*3+outfit-1 : undefined,
-    face:protectedLook(expression) ? undefined : faces+style*7+mood,
-    accessory:accessory(look),
+    face:protectedLook(expression)&&expression!=='peek' ? undefined : faces+style*7+mood,
+    accessory:sunny&&(look.prop===1||look.prop===7)?undefined:accessory(look),
+    'winter-jacket':climate?.cold ? weather+fit : undefined,
+    'rain-beads':climate?.wet ? weather+12+fit : undefined,
+    'sun-glasses':sunny ? weather+24 : undefined,
     signal:cue
   }
 }

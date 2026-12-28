@@ -1,9 +1,9 @@
-.alias-form,.brief,.integrations{
+.alias-form,.integrations{
   flex:1 0 auto;
   display:flex;flex-direction:column;align-items:stretch;
   padding-top:clamp(16px,4.4cqh,45px);
 }
-.duo :is(.alias-form,.brief,.integrations) header p{margin-top:6px}
+.duo :is(.alias-form,.integrations) header p{margin-top:6px}
 .duo .flow>div>header h1,.duo .alias-form h1{font-size:clamp(22px,6.78cqw,29px)}
 .duo .alias-form .alias-art{
   flex:1 0 190px;display:flex;flex-direction:column;
@@ -16,53 +16,21 @@
   color:#1d1e25;background:white;font-size:16px;font-weight:625;overflow-wrap:anywhere;
   box-shadow:var(--glass),0 0 0 1px var(--hairline);
 }
-.speech bdi{
-  display:inline-block;vertical-align:middle;max-width:calc(100% - 3.4em);
-  white-space:nowrap;text-overflow:ellipsis;overflow:hidden;
-}
-.speech:after{
-  content:"";position:absolute;bottom:-7px;left:52%;width:17px;height:17px;background:white;
-  rotate:45deg;border-radius:0 0 4px 0;box-shadow:1px 1px 1px #17172308;
-}
+.speech bdi{white-space:normal;overflow-wrap:anywhere;unicode-bidi:isolate}
+.duo .alias-control .clear-name:disabled{visibility:hidden}
+.duo .alias-control .credential{backdrop-filter:var(--frost);box-shadow:var(--glass-shadow)}
 .alias-control{margin-bottom:clamp(18px,3.3cqh,33px)}
 .duo .alias-control .issue{margin-top:9px}
 .duo .alias-control input{text-align:start}
-.duo .brief header p{max-width:23em;margin-inline:auto}
-.duo .brief h1 bdi{
-  display:inline-block;vertical-align:bottom;max-width:calc(100% - 3.5em);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.brief .sample{flex:1 0 320px;display:flex;flex-direction:column;margin:0 0 2cqh;justify-content:center}
-.sample .company{max-height:min(41cqh,94cqw);flex-basis:172px}
-.sample .tasks{
-  flex:none;display:grid;place-items:center;position:relative;margin:5cqh auto 3cqh;
-  width:84%;max-width:342px;height:clamp(78px,10.9cqh,99px);
-  border-radius:24px;isolation:isolate;outline-offset:13px;
-}
-.task{
-  width:100%;height:100%;display:flex;gap:13px;align-items:center;text-align:right;
-  grid-area:1/1;background:#fff;border-radius:22px;padding:12px 16px;
-  border:1px solid #1314190c;box-shadow:0 1px 3px #23223108,0 11px 25px #14142513;
-}
-.task[data-front=false]{z-index:-1;background:#fafafb}
-.task[data-front=false]>*{opacity:0}
-.task>.swap-example{margin-inline-start:auto;color:#58585f}
-.task>*{transition:opacity .2s}
-.mark-box,.service-mark{
-  position:relative;display:grid;place-items:center;flex:none;isolation:isolate;color:#fff;
-}
-.mark-box{height:42px;width:42px}
-.mark-box:before,.service-mark:before{
+.service-mark{position:relative;display:grid;place-items:center;flex:none;isolation:isolate;color:#fff}
+.service-mark:before{
   content:"";position:absolute;inset:1px;z-index:-1;
-  border-radius:29%;background:linear-gradient(140deg,#5db6ff,#2864e0 86%);
+  background:linear-gradient(140deg,#5db6ff,#2864e0 86%);
   box-shadow:inset 0 1px 2px #fff6,inset 0 -1px 2px #0001;
 }
-.task.review .mark-box:before{background:linear-gradient(160deg,#6ed5ac,#057e61)}
-.task.meeting .mark-box:before{background:linear-gradient(160deg,#ffa080,#ec4e4e)}
-.mark-box svg,.service-mark svg{filter:drop-shadow(0 1px 1px #1111)}
-.task strong,.task small,.service-info strong,.service-info small{display:block}
-.task strong{font-size:clamp(13px,3.82cqw,17px);font-weight:670}
-.task small,.service-info small{font-size:13px;color:var(--muted);font-weight:490}
+.service-mark svg{filter:drop-shadow(0 1px 1px #1111)}
+.service-info strong,.service-info small{display:block}
+.service-info small{font-size:13px;color:var(--muted);font-weight:490}
 .integrations .company{margin:1.8cqh auto 2cqh;max-height:46cqh}
 .integrations .services{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
@@ -120,28 +88,15 @@
   margin:clamp(12px,2.4cqh,23px) auto 0;max-width:20em;
   color:var(--ink);font-weight:560;font-size:clamp(15px,4.35cqw,18px);
 }
-.narration{display:block;position:relative;text-wrap:balance;overflow-wrap:anywhere}
-.line-space{display:block;visibility:hidden;user-select:none}
-.typed{position:absolute;inset:0}
-.typed[data-typing=true]:after{
-  content:"";display:inline-block;vertical-align:middle;background:currentColor;
-  width:2px;height:1.04em;border-radius:4px;margin-inline:2px;opacity:.62;
-}
-.welcome-actions{width:100%;margin-top:clamp(19px,4cqh,39px);position:relative}
-.skip-intro{
-  display:flex;align-items:center;justify-content:center;gap:6px;position:absolute;
-  min-height:46px;inset:0;margin:auto;width:fit-content;height:fit-content;
-  font-size:14px;color:var(--muted);font-weight:560;border-radius:22px;padding:0 12px;
-}
-.start-paths{display:grid;gap:6px}
-.start-paths .start-direct{background:transparent;box-shadow:none;flex-direction:row-reverse}
-@media(hover:hover){
-  .skip-intro:hover,.start-paths .start-direct:hover{background:#12121608}
-}
+.narration{display:block;text-wrap:balance;overflow-wrap:anywhere}
+.line-space{visibility:hidden;user-select:none}
+.welcome-actions{width:100%;margin-top:clamp(19px,4cqh,39px)}
+.start-paths{display:grid;gap:12px}
+.start-paths .start-direct{flex-direction:row-reverse}
 @container phone (max-height:650px){
   .welcome-scene .arrival{flex-basis:130px;margin-block:0 6px}
   .welcome-actions{margin-top:14px}
-  .start-paths{gap:2px}
+  .start-paths{gap:9px}
   .duo .welcome-scene header p{font-size:13px}
   .duo .welcome-scene .tour-question{font-size:14px;margin-top:8px}
 }
@@ -180,9 +135,9 @@
   .services button[aria-pressed=false]:hover,.duo .services-next.secondary:hover{background:#f8f8fa}
 }
 @container phone (max-height:680px){
-  .alias-form,.brief,.integrations{padding-top:10px}
+  .alias-form,.integrations{padding-top:10px}
   .duo .flow>div>header h1,.duo .alias-form h1{font-size:22px}
-  .duo :is(.alias-form,.brief,.integrations) header p{font-size:13px;margin-top:2px}
+  .duo :is(.alias-form,.integrations) header p{font-size:13px;margin-top:2px}
   .services button{padding-block:14px 11px;gap:5px}
   .sorbet .services button{padding:9px 15px}
   .service-mark{width:48px;height:48px}
@@ -193,10 +148,6 @@
   .integrations .company{margin-block:6px 10px}
   .duo .alias-form .alias-art{margin:0 0 10px}
   .speech{padding-block:6px;font-size:14px}
-  .brief .sample{flex-basis:230px}
-  .sample .company{flex-basis:146px}
-  .task{padding:11px 12px;gap:10px}
-  .task small{font-size:12px}
 }
 @container phone (max-height:495px){
   .duo[data-view=nickname] .page{padding-block:0 max(8px,env(safe-area-inset-bottom))}

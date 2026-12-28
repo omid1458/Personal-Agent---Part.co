@@ -1,7 +1,7 @@
 import {useEffect, useId, useRef, useState, type FormEvent} from 'react'
 import {motion} from 'motion/react'
 import {
-  CalendarDays, Check, Layers, ListChecks, LoaderCircle, Plus, Repeat2, UserRound, X
+  Check, Layers, ListChecks, LoaderCircle, Plus, UserRound, X
 } from 'lucide-react'
 import {Action} from '../EntryParts'
 import {displayName, nameIssue} from './names'
@@ -36,7 +36,7 @@ export function Nickname({setup,still}:ScreenProps){
       <Company setup={setup} still={still}/>
       {name&&!nameIssue(name)&&
         <motion.span className="speech" initial={still?false:{scale:.85,opacity:0}} animate={{scale:1,opacity:1}}>
-          سلام، <bdi>{name}</bdi>!
+          سلام، <bdi dir="auto">{name}</bdi>!
         </motion.span>}
     </div>
     <div className="block alias-control">
@@ -50,49 +50,17 @@ export function Nickname({setup,still}:ScreenProps){
             onChange={e=>{setRaw(e.target.value);setIssue('');react('listening')}}/>
           <span>نام مستعار</span>
         </label>
-        {raw&&<button type="button" className="clear-name" aria-label="پاک کردن نام مستعار" onClick={()=>{
+        <button type="button" className="clear-name" disabled={!raw} aria-hidden={!raw} aria-label="پاک کردن نام مستعار" onClick={()=>{
           setRaw('')
           setIssue('')
           field.current?.focus()
           react('curious')
-        }}><X size={18}/></button>}
+        }}><X size={18}/></button>
       </div>
       {issue&&<p id={feedbackId} className="issue" role="alert">{issue}</p>}
     </div>
     <Action label="ادامه" className="block save-name"/>
   </form>
-}
-
-export function Intro({setup,still}:ScreenProps){
-  const swapped=setup.taskExample
-  const cards=[
-    {key:'meeting',icon:CalendarDays, title:'جلسه با تیم محصول',detail:'امروز، ساعت ۱۰ تا ۱۱'},
-    {key:'review',icon:ListChecks, title:'طراحی صفحهٔ فرود',detail:'آمادهٔ بررسی'}
-  ]
-  return <div className="brief">
-    <header className="block">
-      <h1 tabIndex={-1}>سلام، <bdi>{setup.nickname}</bdi>!</h1>
-      <p>با آوا زمان جلسه‌ها و وضعیت کارهای تیم را یک‌جا ببین.</p>
-    </header>
-    <div className="sample">
-      <Company setup={setup} still={still}/>
-      <button type="button" className="tasks" aria-label="نمایش نمونهٔ بعدی" onClick={setup.swapExample}>
-        {cards.map(({key,icon:Icon,title,detail},index)=>{
-          const front=swapped?index===1:index===0
-          return <motion.span className={'task '+key} key={key} data-front={front} aria-hidden={!front}
-            initial={false}
-            animate={{rotate:front?0:5,y:front?0:-17,x:front?0:5,scale:front?1:.93}}
-            transition={still?{duration:0}:{type:'spring',stiffness:235,damping:22}}>
-            <span className="mark-box"><Icon size={23}/></span>
-            <span><strong>{title}</strong><small>{detail}</small></span>
-            <Repeat2 className="swap-example" size={19}/>
-          </motion.span>
-        })}
-      </button>
-      <span className="sr-text" aria-live="polite">{cards[swapped?1:0].title}، {cards[swapped?1:0].detail}</span>
-    </div>
-    <Action label="ادامه" className="block intro-next" onClick={setup.introduce}/>
-  </div>
 }
 
 const services=[

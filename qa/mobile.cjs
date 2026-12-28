@@ -5,6 +5,9 @@ const scope = require('./scope.cjs')
 const wardrobe = require('./wardrobe.cjs')
 const calendar = require('./calendar.cjs')
 const atmosphere = require('./atmosphere.cjs')
+const call = require('./call.cjs')
+const management = require('./management.cjs')
+const settings = require('./settings.cjs')
 
 async function main() {
   const engine = process.argv[2] || 'chrome'
@@ -18,6 +21,9 @@ async function main() {
     console.log(engine, browser.version())
     await atmosphere(browser)
     await onboarding(browser)
+    await call(browser)
+    await management(browser)
+    await settings(browser)
     await wardrobe(browser)
     await navigation(browser)
     await scope(browser)

@@ -1,5 +1,6 @@
 import {Vector3} from 'three'
 import {loopSeconds,type Frame} from './state'
+import {performanceCue} from './expression'
 
 // An eyelid closes faster than it opens. The closed interval also survives
 // the lower cadence of the smaller companions in the login scene.
@@ -45,5 +46,25 @@ export function followThrough(){
     }
     offset.subVectors(head,trailing).multiplyScalar(5.2)
     return offset.clampScalar(-1,1)
+  }
+}
+
+// Ease the rig in real time. Privacy and the actual caret direction are
+// independent of this blend, so neither waits for an animation to settle.
+export function actingTransition(){
+  const channels=['pitch','yaw','tilt','lift','squash','size','brows','glint','speech'] as const
+  let previous:ReturnType<typeof performanceCue>|undefined
+  return (frame:Frame)=>{
+    const pose=performanceCue(frame)
+    if(previous&&!frame.still){
+      for(const key of channels){
+        const rate=key==='speech'?29:key==='squash'?21:13
+        const lag=Math.exp(-rate*Math.min(.05,frame.dt))
+        const delta=previous[key]-pose[key]
+        if(Math.abs(delta)>.001)pose[key]+=delta*lag
+      }
+    }
+    previous=pose
+    return pose
   }
 }

@@ -1,139 +1,151 @@
-/* Atmosphere supplies the light behind both phone variants. */
+/* The light field is continuous between views. Weather stays behind the content. */
 :root[data-period]{
-  --zenith:#e9ecff;--horizon:#fff6ee;--valley:#ffdcc6;
-  --sun:#fffbe7;--light:#ffd199;--twilight:#fb9a76;--flare:#dd4e33;
-  --sky-shift:0deg;--orbit:9%;--sky-x:14%;
-  --weather-color:#8faccf;--cloud-light:#fff;--cast:transparent;--dim:0%;
+  --zenith:#99ceee;--horizon:#fff4e8;--valley:#fff5ee;
+  --light:#ffe9bb;--twilight:#fb9a76;--flare:#dd4e33;
+  --cast:#96a8c9;--dim:0%;--cloud-exposure:1;--cloud-alpha:.92;
   --avatar-light:sepia(.09) saturate(1.02) brightness(1.015);
-  --mist-opacity:.8;
 }
-:root[data-period=dawn]{
-  --zenith:#d1d6f5;--horizon:#ffeada;--valley:#ffdeed;
-  --twilight:#f991af;--sky-shift:-14deg;--orbit:21%;--sky-x:7%;
+:root[data-palette=dawn]{
+  --zenith:#b4bded;--horizon:#ffe2d2;--valley:#fff1e9;
+  --twilight:#f991af;--light:#ffc097;
   --avatar-light:sepia(.16) hue-rotate(-8deg) brightness(1.03);
 }
-:root[data-period=noon]{
-  --zenith:#d6eafe;--horizon:#fffdf6;--valley:#ffe9cf;
-  --light:#ffdfa8;--twilight:#fb9c64;--sky-shift:8deg;--orbit:4%;--sky-x:20%;
+:root[data-palette=noon]{
+  --zenith:#82bced;--horizon:#e0f2ff;--valley:#f8f8f6;
+  --light:#fff1cc;--twilight:#fb9c64;
   --avatar-light:sepia(.06) brightness(1.045);
 }
-:root[data-period=afternoon]{
-  --zenith:#fbe2db;--horizon:#fff3e8;--valley:#ffdac0;
-  --sun:#fff6d5;--light:#ffab69;--twilight:#ff8551;--sky-shift:2deg;--orbit:16%;--sky-x:9%;
-  --avatar-light:sepia(.2) saturate(1.09) hue-rotate(-8deg);
+:root[data-palette=afternoon]{
+  --zenith:#a8c5e7;--horizon:#ffdbbf;--valley:#fff0e4;
+  --light:#ffbd75;--twilight:#ff8551;
+  --avatar-light:sepia(.18) saturate(1.06) hue-rotate(-8deg);
 }
 :root[data-night=true]{
-  --zenith:#10132b;--horizon:#292641;--valley:#160f25;
-  --sun:#fff6db;--light:#b199fb;--twilight:#a48bff;--flare:#ffc694;
-  --sky-shift:-115deg;--orbit:13%;--sky-x:13%;--cloud-light:#c2c8ea;
-  --avatar-light:brightness(.91) saturate(.86) hue-rotate(-8deg);
-  --mist-opacity:.44;
+  --zenith:#0d1832;--horizon:#2a3558;--valley:#1b1b2c;
+  --light:#b5caff;--twilight:#a48bff;--flare:#ffc694;
+  --avatar-light:brightness(.93) saturate(.87) hue-rotate(-7deg);
+  --cloud-exposure:.59;--cloud-alpha:.62;
 }
-:root[data-period=dusk]{
-  --zenith:#292745;--horizon:#6c3959;--valley:#2d1f38;
-  --sun:#ffe0a4;--light:#fbaa87;--twilight:#fe9776;--sky-shift:-29deg;
-  --orbit:23%;--sky-x:8%;--avatar-light:sepia(.27) brightness(.93) hue-rotate(-14deg);
+:root[data-palette=dusk]{
+  --zenith:#303452;--horizon:#914d62;--valley:#301f39;
+  --light:#ff955c;--twilight:#fe9776;
+  --avatar-light:sepia(.21) brightness(.95) hue-rotate(-10deg);
 }
-:root:is([data-sky=partly],[data-sky=cloud],[data-sky=fog],[data-sky=snow]){
-  --cast:#96a8c9;--dim:14%;
+:root:is([data-sky=cloud],[data-sky=fog],[data-sky=snow]){
+  --cast:#8ca9bb;--dim:23%;
 }
-:root:is([data-sky=rain],[data-sky=storm]){--cast:#7188ab;--dim:32%;--weather-color:#617b9f}
+:root[data-sky=snow]{--cast:#7794ae;--dim:34%}
+:root:is([data-sky=rain],[data-sky=storm]){--cast:#7d95ae;--dim:43%;--cloud-exposure:.92}
 :root[data-night=true]:is([data-sky=rain],[data-sky=storm],[data-sky=cloud],[data-sky=snow],[data-sky=fog]){
-  --cast:#26395d;--dim:48%;--weather-color:#dfebff;
+  --cast:#26395d;--dim:34%;--cloud-exposure:.46;
 }
 [data-period] .duo{
-  background:linear-gradient(165deg,var(--zenith) 0%,var(--horizon) 43%,var(--valley) 100%);
+  background:linear-gradient(179deg,var(--zenith),var(--horizon) 32%,var(--valley) 61%);
 }
-[data-period] .duo:not([data-view=conversation]):before{
-  mix-blend-mode:luminosity;opacity:.17;
-}
-[data-night=true] .duo:not([data-view=conversation]):before{mix-blend-mode:soft-light;opacity:.21}
+[data-period] .duo:not([data-view=conversation]):before{mix-blend-mode:luminosity;opacity:.08}
+[data-night=true] .duo:not([data-view=conversation]):before{mix-blend-mode:soft-light;opacity:.11}
 .sky-scene{
+  --cloud-y:calc(var(--pad-top) + 32px);
   position:absolute;inset:0;pointer-events:none;overflow:hidden;isolation:isolate;
-  background:color-mix(in srgb,var(--cast) var(--dim),transparent);
+  background:linear-gradient(color-mix(in srgb,var(--cast) var(--dim),transparent) 0% 40%,transparent 99%);
 }
-.sky-scene:after{
-  content:"";position:absolute;inset:0;
-  background:radial-gradient(ellipse at 68% 89%,color-mix(in srgb,var(--twilight) 22%, transparent),transparent 58%);
+.sky-glow{
+  position:absolute;inset:-8%;pointer-events:none;
+  background:
+    radial-gradient(ellipse 62% 36% at 12% 18%,color-mix(in srgb,var(--light) 52%,transparent),transparent 92%),
+    radial-gradient(ellipse 50% 30% at 91% 77%,color-mix(in srgb,var(--zenith) 45%,transparent),transparent 91%),
+    radial-gradient(ellipse 66% 32% at 6% 94%,color-mix(in srgb,var(--twilight) 25%,transparent),transparent 96%);
+  animation:sky-current 15s ease-in-out infinite alternate;
 }
-.sky-light{
-  position:absolute;left:var(--sky-x);top:var(--orbit);
-  width:clamp(47px,15cqw,76px);aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(circle at 54% 60%,var(--sun) 18%,#fffef2 70%,#fff9ec);
-  box-shadow:0 0 16px 3px var(--sun),0 0 55px 23px var(--light),0 0 122px 18px var(--light);
-  opacity:.73;transition:opacity 1s,top 1.4s,left 1.4s;
+[data-night=true] .sky-glow{
+  background:
+    radial-gradient(ellipse 56% 29% at 18% 16%,#528cec47,transparent 90%),
+    radial-gradient(ellipse 43% 25% at 94% 29%,color-mix(in srgb,var(--twilight) 19%,transparent),transparent 96%),
+    radial-gradient(ellipse 57% 39% at 7% 93%,#786cca36,transparent 86%),
+    radial-gradient(ellipse 41% 25% at 93% 95%,#17699642,transparent 96%);
 }
-[data-period=night] .sky-light{
-  width:clamp(32px,10.6cqw,51px);
-  background:radial-gradient(circle at 57% 28%,#dec8bc5c 0 7%,transparent 9%),
-    radial-gradient(circle at 26% 52%,#cfbfd440 0 10%,transparent 12%),
-    radial-gradient(circle at 40% 35%,#fffdf2,#f4dea9 71%,#eac2a9);
-  box-shadow:0 0 21px 2px #fff0c860,0 0 64px 8px #c5b7ff55;opacity:1;
+@keyframes sky-current{
+  from{transform:translate3d(-3%,-2%,0) scale(1.025);opacity:.76}
+  to{transform:translate3d(4%,2%,0) scale(1.075);opacity:1}
 }
-:is([data-sky=rain],[data-sky=storm],[data-sky=snow],[data-sky=cloud],[data-sky=fog]) .sky-light{opacity:.24;filter:blur(4px)}
-.duo:not([data-view=login],[data-view=conversation]) .sky-light{top:29%;left:5%;width:9cqw}
-.duo:has(.conversation[data-mode=history][data-home=false]) .sky-light{top:46%;left:7%;opacity:.23}
-.duo:has(.conversation[data-mode=chat]) .sky-light{left:10%;top:max(86px,12cqh)}
-@container phone (max-height:540px){
-  .duo .sky-scene .sky-light{width:8cqw;opacity:.34}
+.sky-stars,.sky-drops,.sky-mist,.still-drops{position:absolute;inset:0}
+.sky-stars{
+  inset:-4%;mask-image:linear-gradient(#000 12%,#0006 45%,#0001 80%,transparent);
+  animation:star-drift 32s ease-in-out infinite alternate;
 }
-.sky-silk{position:absolute;top:15%;width:100%;height:50%;opacity:.8;filter:hue-rotate(var(--sky-shift))}
-.sorbet .sky-silk{transform:scaleX(-1);top:18%}
-.duo:not([data-view=conversation]) .sky-silk{top:8%;height:52%}
-[data-night=true] .sky-silk{opacity:.4;mix-blend-mode:screen;filter:hue-rotate(var(--sky-shift)) saturate(1.35)}
-:is([data-sky=rain],[data-sky=storm],[data-sky=fog],[data-sky=snow],[data-sky=cloud]) .sky-silk{opacity:.3}
-.sky-silk:not(:has(.stage[data-render=ready])):before{
-  content:"";position:absolute;inset:32% -10%;transform:rotate(9deg);
-  background:radial-gradient(ellipse at 24% 40%,#ffb181aa,#ff93a899 42%,transparent 74%);
-  border-radius:50%;filter:blur(18px);animation:silk-sway 10s ease-in-out infinite alternate;
+@keyframes star-drift{
+  from{transform:translate3d(-2%,1.2%,0) rotate(-1.2deg)}
+  to{transform:translate3d(2%,-1.6%,0) rotate(1.2deg)}
 }
-.sky-stars,.sky-drops,.sky-mist{position:absolute;inset:0}
-.sky-stars{mask-image:linear-gradient(#000 12%,#0007 60%,transparent)}
-.sky-stars i,.sky-drops i{
-  position:absolute;top:var(--rest);width:var(--size);height:var(--size);border-radius:50%;
-  background:#fff;opacity:calc(.18 + var(--depth)*.64);
-  animation:starlight var(--speed) var(--offset) ease-in-out infinite alternate;
+.sky-stars i,.still-drops i{
+  position:absolute;width:var(--size);height:var(--size);border-radius:50%;
+  background:#fff;opacity:calc(.28 + var(--depth)*.62);
 }
-.sky-stars i:nth-child(4n){box-shadow:0 0 7px 1px #fff9}
-.sky-stars i:nth-child(12n):after,.sky-stars i:nth-child(12n):before{
-  content:"";position:absolute;inset:-1.6px 0;background:#fff9;border-radius:100%;
+.sky-stars i{animation:starlight var(--speed) var(--offset) ease-in-out infinite alternate}
+.sky-stars i:nth-child(4n){box-shadow:0 0 5px 1px #d8eaffab,0 0 11px 3px #bfd2ff40}
+.sky-stars i:nth-child(13n)::before{
+  content:"";position:absolute;inset:-3px;
+  background:radial-gradient(ellipse 12% 50%,#eff7ffca,transparent),
+    radial-gradient(ellipse 50% 12%,#eff7ffca,transparent);
 }
-.sky-stars i:nth-child(12n):after{rotate:90deg}
-:is([data-sky=rain],[data-sky=storm],[data-sky=fog],[data-sky=cloud],[data-sky=snow]) .sky-stars{opacity:.15}
-.sky-mist{opacity:var(--mist-opacity);filter:blur(9px)}
+:is([data-sky=rain],[data-sky=storm],[data-sky=fog],[data-sky=cloud],[data-sky=snow]) .sky-stars{opacity:.22}
+.sky-mist{
+  opacity:var(--cloud-alpha);
+  filter:brightness(var(--cloud-exposure));
+  mask-image:linear-gradient(#000 17%,#000b 29%,transparent 48%);
+}
 .sky-mist i{
-  position:absolute;top:8%;left:-24%;height:23%;width:124%;
-  background:radial-gradient(ellipse 32% 37% at 29% 42%,var(--cloud-light) 14%,transparent 84%),
-    radial-gradient(ellipse 28% 46% at 52% 43%,var(--cloud-light) 13%,transparent 81%),
-    radial-gradient(ellipse 62% 38% at 39% 61%,var(--weather-color),transparent 78%);
-  animation:mist-drift 23s ease-in-out infinite alternate;
+  position:absolute;display:block;width:113%;aspect-ratio:3;top:calc(var(--cloud-y) - 13cqw);left:20%;
+  background:url('../../assets/cumulus.webp') center/contain no-repeat;
+  transition:top .44s,opacity .36s;
 }
-.sky-mist i:nth-child(2){left:19%;top:0;animation-duration:27s;animation-delay:-14s}
-.sky-mist i:nth-child(3){left:30%;top:25%;opacity:.64;animation-duration:31s;animation-delay:-7s}
-[data-sky=partly] .sky-mist{opacity:.5}
-[data-sky=partly] .sky-mist i:nth-child(3){display:none}
-[data-sky=fog] .sky-mist{filter:blur(18px)}
-[data-sky=fog] .sky-mist i{height:45%;width:165%}
-[data-sky=storm] .sky-mist{animation:storm-light 11s ease-in-out infinite}
-.sky-drops{inset:-25% -12%;rotate:12deg;mask-image:linear-gradient(#0009,#000 38%,transparent 90%)}
-.sky-drops i{
-  background:linear-gradient(transparent,var(--weather-color));border-radius:2px;
-  top:0;width:1px;height:calc(13px + var(--depth)*24px);
-  animation:sky-fall var(--speed) var(--offset) linear infinite;
+.sky-mist i+i{
+  left:-46%;width:112%;top:calc(var(--cloud-y) - 4.7cqw);scale:-1 1;opacity:.9;
 }
-.sky-drops i:nth-child(3n){box-shadow:1px 0 1px #fff3;opacity:.72}
-[data-sky=storm] .sky-drops{rotate:18deg}
-[data-sky=snow] .sky-drops{rotate:0deg}
-[data-sky=snow] .sky-drops i{
-  background:white;border-radius:50%;height:calc(var(--size)*2);width:calc(var(--size)*2);
-  animation:sky-fall calc(7*var(--speed)) calc(7*var(--offset)) linear infinite,
-    snow-sway calc(2*var(--speed)) var(--offset) ease-in-out alternate infinite;
-  box-shadow:0 0 5px #fff8;
+[data-sky=partly] .sky-mist i:first-child{left:33%;width:84%}
+[data-sky=partly] .sky-mist i+i{left:-39%;width:90%;top:var(--cloud-y)}
+[data-sky=fog] .sky-mist{filter:blur(12px) brightness(var(--cloud-exposure))}
+[data-sky=storm] .sky-mist{animation:storm-light 14s ease-in-out infinite}
+[data-night=true] .sky-mist{mix-blend-mode:luminosity}
+.sky-drops .stage{width:100%;height:100%}
+.sky-drops:has(.stage[data-render=ready]) .still-drops{display:none}
+.still-drops{mask-image:linear-gradient(transparent,#000 12%,#000a 48%,transparent 83%)}
+.still-drops i{height:calc(10px + var(--depth)*24px);width:1.3px;box-shadow:1px 0 #2a4d7073;rotate:10deg}
+[data-sky=snow] .still-drops i{height:calc(var(--size)*2.1);width:calc(var(--size)*2.1);box-shadow:0 1px 2px #50608466}
+@keyframes starlight{
+  0%{opacity:calc(.12 + var(--depth)*.12);transform:scale(.68)}
+  65%{opacity:calc(.4 + var(--depth)*.55);transform:scale(1.13)}
+  100%{opacity:calc(.23 + var(--depth)*.46);transform:scale(.94)}
 }
-@keyframes sky-fall{to{transform:translateY(150cqh)}}
-@keyframes snow-sway{from{translate:-9px 0}to{translate:13px 0}}
-[data-still] .sky-drops i{top:var(--rest)}
-@keyframes starlight{50%{opacity:.12;scale:.63}}
-@keyframes silk-sway{to{translate:0 20px;rotate:-12deg}}
-@keyframes mist-drift{from{translate:-18% -3%}to{translate:10% 12%}}
-@keyframes storm-light{0%,63%,76%,100%{filter:blur(9px) brightness(1)}67%{filter:blur(10px) brightness(1.38)}}
+@keyframes storm-light{
+  0%,64%,71%,100%{filter:brightness(var(--cloud-exposure))}
+  66%{filter:brightness(calc(var(--cloud-exposure) + .28))}
+}
+
+.duo:is([data-view=nickname],[data-view=services]) .sky-mist{
+  mask-image:linear-gradient(#000 1%,#0002 calc(var(--pad-top) + 65px),#0001 26%,transparent 50%);
+}
+.duo:is([data-view=notifications],[data-view=welcome]) .sky-scene,
+.duo:has(.conversation:is([data-mode=chat],[data-mode=talk])) .sky-scene{
+  --cloud-y:calc(var(--pad-top) + clamp(65px,11cqh,96px))
+}
+.duo:has(.conversation[data-home=true]) .sky-scene{--cloud-y:clamp(110px,19cqh,196px)}
+.duo:has(.conversation[data-home=true]):not(:has(.full-layer)) .sky-mist i:first-child{
+  top:calc(var(--cloud-y) + 8cqw);opacity:.66;
+  mask-image:linear-gradient(transparent,#0005 36%,#000 89%);
+}
+.duo:has(.history-view):not(:has(.full-layer,[data-section=home])) .sky-mist{
+  mask-image:linear-gradient(transparent calc(var(--pad-top) + 38px),#000a 18%,transparent 40%);
+}
+.duo:has(.conversation:is([data-mode=chat],[data-mode=talk])) .sky-mist{
+  mask-image:radial-gradient(ellipse 29% 14% at 50% 24%,#0002 8%,#000 100%),linear-gradient(#000 14%,#000b 26%,transparent 42%);
+  mask-composite:intersect;
+}
+.duo:has(.conversation .full-layer) .sky-mist{opacity:calc(var(--cloud-alpha)*.45)}
+.sky-mist i{animation:cloud-breeze 26s ease-in-out infinite alternate}
+.sky-mist i+i{animation-duration:36s;animation-delay:-14s}
+@keyframes cloud-breeze{from{translate:-3.4% 0}to{translate:4% -3%}}
+.sky-scene[data-still] *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){
+  .sky-scene *{animation:none!important;transition:none!important}
+}

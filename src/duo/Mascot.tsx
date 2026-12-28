@@ -4,13 +4,13 @@ import type {Expression} from '../art/expression'
 import type {Setup} from './useSetup'
 
 type MascotProps={
-  pal:Pal,still:boolean,expression:Expression,partner?:number,cueId?:number
+  pal:Pal,still:boolean,expression:Expression,partner?:number,cueId?:number,paused?:boolean
 }
 
-export function Mascot({pal,still,expression,partner=0,cueId}:MascotProps){
+export function Mascot({pal,still,expression,partner=0,cueId,paused}:MascotProps){
   return <div className="pal-stage" data-partner={partner}>
     <Stage id="friends" still={still} pal={pal} compact={partner!==0}
-      expression={expression} partner={partner} cueId={cueId}/>
+      expression={expression} partner={partner} cueId={cueId} speechPaused={paused}/>
   </div>
 }
 

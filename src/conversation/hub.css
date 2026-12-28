@@ -36,26 +36,6 @@
   color:var(--sub);font-size:13px;font-weight:570;line-height:1.75;
   margin:16px 0 2px;padding:13px 0 3px;border-top:1px solid var(--hairline);
 }
-.hub-nav{
-  --inset:5px;
-  position:absolute;bottom:2px;inset-inline:var(--gutter);height:60px;padding:var(--inset);
-  display:grid;grid-template-columns:repeat(var(--tabs),minmax(0,1fr));align-items:center;z-index:1;
-  isolation:isolate;border-radius:38px;overflow:visible;background:#ffffffed;
-  box-shadow:0 8px 36px #16161f12,0 1px 6px #15151c05,0 0 0 .5px #1f1f2305,inset 0 1px #fff;
-  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
-}
-.hub-nav button{
-  display:grid;place-items:center;position:relative;height:100%;width:100%;border-radius:40px;
-  color:#202023;
-}
-.hub-nav button[aria-selected=true]{color:#09090b}
-.hub-nav button>span{position:relative}
-.hub-nav .unread-dot{position:absolute;top:-2px;right:-4px;box-shadow:0 0 0 2px white}
-.nav-indicator{
-  position:absolute;inset-block:var(--inset);right:var(--inset);
-  width:calc((100% - 2 * var(--inset)) / var(--tabs));border-radius:38px;
-  z-index:-1;background:#ededee;pointer-events:none;
-}
 .chat-search{
   display:flex;align-items:center;padding-inline:14px 4px;gap:9px;
   background:var(--group);border-radius:30px;min-height:48px;color:var(--sub);
@@ -173,7 +153,7 @@
 .locate-message{align-items:center}
 .library-item strong{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 @media(hover:hover){
-  .history-item:hover,.start-agent:hover,.remove-task:hover,.unsave:hover,.hub-nav button:hover{background:#16171b06}
+  .history-item:hover,.start-agent:hover,.remove-task:hover,.unsave:hover{background:#16171b06}
   .story-actions button:hover,.idea-item:hover strong,.story-title:hover strong,.task-check:hover strong,.locate-message:hover strong{color:var(--blue)}
 }
 @container phone (max-width:352px){
@@ -185,13 +165,11 @@
   .history-title{gap:5px}
 }
 @container phone (max-height:675px){
-  .hub-nav{height:55px;bottom:0}
   .hub-scroll{padding-bottom:73px}
   .section-title{min-height:46px;margin-block:3px 8px}
   .history-item,.start-agent{min-height:67px;padding-block:7px}
 }
 @container phone (max-height:490px){
-  .hub-nav{height:52px;--inset:4px}
   .section-title{margin:0 0 4px}
 }
 

@@ -3,6 +3,7 @@ import {respond,type Turn} from './assistant'
 import {today} from '../calendar/dates'
 import type {CalendarContext} from '../calendar/chat'
 import {useVoice} from './useVoice'
+import type {VoiceId} from './voices'
 import type {Expression} from '../art/expression'
 
 type Mode='chat'|'talk'|'history'
@@ -30,20 +31,52 @@ function clearJob(job:Job){
   for(const handle of job.handles)window.clearTimeout(handle)
 }
 
-export function useConversation(enabled:boolean,calendar:CalendarContext){
+export function useConversation(enabled:boolean,calendar:CalendarContext,voiceFor:(agent:number)=>VoiceId,firstAgent=0){
   const [mode,setMode]=useState<Mode>('history')
   // The initial empty composer belongs to the first agent once it is created.
-  const [threads,setThreads]=useState<Thread[]>(()=>[blank(1,0)])
+  const [threads,setThreads]=useState<Thread[]>(()=>[blank(1,firstAgent)])
   const [id,select]=useState(1)
   const [target,setTarget]=useState<number>()
-  const lastMode=useRef<Mode>('chat')
   const serial=useRef(1)
   const jobs=useRef(new Map<number,Job>())
-  const voice=useVoice(enabled)
   const thread=threads.find(t=>t.id===id)!
+  const voice=useVoice(enabled,voiceFor(thread.agent))
   const last=thread.turns.at(-1)
   const busy=thread.pending
   const activity=busy?.phase??voice.activity
+  const nextTurn=useRef<()=>void>(()=>{})
+  const [micOff,pauseMic]=useState(false)
+  const [listenRequest,requestTurn]=useState(0)
+  const handled=useRef(0)
+  const deferred=useRef<ReturnType<typeof voice.reserve>['lease']|null>(null)
+
+  function askAgain(){
+    deferred.current=null
+    requestTurn(n=>n+1)
+  }
+  // Only an explicit call, a resume or a completed answer requests a turn.
+  // Never start the mic merely because an error or cancellation went idle.
+  useLayoutEffect(()=>{
+    nextTurn.current=()=>{
+      if(enabled&&mode==='talk'&&!micOff&&!document.hidden)askAgain()
+    }
+    if(handled.current===listenRequest)return
+    const canListen=enabled&&mode==='talk'&&!micOff&&!document.hidden
+    // A call opened during a text answer starts listening once it finishes.
+    if(canListen&&(busy||jobs.current.has(id))){
+      // Reserve after the new thread and voice have mounted. Cleanup of a
+      // previous panel or voice must not cancel this request to listen.
+      deferred.current??=voice.reserve().lease
+      return
+    }
+    handled.current=listenRequest
+    const reservation=deferred.current
+    deferred.current=null
+    if(canListen&&(!reservation||reservation.active()))voice.listen(send)
+  })
+  useLayoutEffect(()=>{
+    if(!enabled&&mode==='talk')pauseMic(true)
+  },[enabled,mode])
 
   useLayoutEffect(()=>{
     if(enabled&&mode!=='history'&&thread.unread)update(t=>({...t,unread:false}))
@@ -77,7 +110,7 @@ export function useConversation(enabled:boolean,calendar:CalendarContext){
     const answer=respond(question,thread.turns.map(t=>t.answer),thread.started,{...calendar,day:today()})
     const turn:Message={via,question,answer,time:Date.now()}
     setTarget(undefined)
-    const lease=mode==='talk'&&!voice.muted?voice.reserve().lease:null
+    const lease=mode==='talk'?voice.reserve().lease:null
     if(!lease)voice.cancel()
     const job:Job={turn,handles:[]}
     jobs.current.set(id,job)
@@ -95,31 +128,96 @@ export function useConversation(enabled:boolean,calendar:CalendarContext){
       jobs.current.delete(id)
       const completed=Date.now()
       update(t=>({...t,pending:null,updated:completed,unread:true,turns:[...t.turns,turn]}))
-      if(lease?.active())voice.speak(answer)
+      if(lease?.active())voice.speak(answer,()=>nextTurn.current())
     },1560))
   }
   function stop(){
     const job=jobs.current.get(id)
-    if(job&&job.turn===busy?.turn){
+    if(job){
       jobs.current.delete(id)
       clearJob(job)
-      update(t=>t.draft.trim()
+      if(mode==='talk'&&job.turn.via!=='text')update(t=>({...t,pending:null}))
+      else update(t=>t.draft.trim()
         ?{...t,pending:null,stopped:job.turn.question}
         :{...t,pending:null,draft:job.turn.question})
     }
     voice.cancel()
   }
-  function open(next:Mode){
-    voice.cancel()
+  function open(next:Mode,threadId=id){
+    if(mode==='talk'&&busy?.turn.via!=='text')stop()
+    else voice.cancel()
     setTarget(undefined)
-    if(next==='history'&&mode!=='history')lastMode.current=mode
+    select(threadId)
     setMode(next)
+    pauseMic(false)
+    if(next==='talk')askAgain()
+  }
+  function toggleMic(){
+    if(micOff){
+      pauseMic(false)
+      if((!busy||busy.turn.via==='text')&&activity!=='speaking')askAgain()
+      return
+    }
+    pauseMic(true)
+    if(!busy&&activity!=='speaking')voice.cancel()
+  }
+  function interrupt(){
+    stop()
+    pauseMic(false)
+    askAgain()
+  }
+  function dictate(onInsert:()=>void){
+    if(mode!=='chat'||!enabled||jobs.current.has(id))return
+    voice.listen(words=>{
+      const updated=Date.now()
+      update(t=>{
+        const prefix=t.draft&&!/\s$/u.test(t.draft)?t.draft+' ':t.draft
+        return {...t,draft:prefix+words,updated}
+      })
+      onInsert()
+    },true)
   }
   function resume(key:number,index?:number){
-    select(key)
-    open('chat')
+    open('chat',key)
     setTarget(index)
   }
+  function enterAgent(agent:number,route:'chat'|'talk'='chat'){
+    const latest=threads.filter(t=>t.agent===agent).sort((a,b)=>b.updated-a.updated||b.id-a.id)[0]
+    if(latest){
+      open(route,latest.id)
+      return
+    }
+    const next=blank(++serial.current,agent)
+    setThreads(old=>[next,...old])
+    open(route,next.id)
+  }
+
+  // Deleting a profile also disposes of its in-flight jobs. Surviving jobs
+  // close over thread IDs, which never change when agent indexes compact.
+  function removeAgent(index:number,main:number){
+    for(const entry of threads){
+      if(entry.agent!==index)continue
+      const job=jobs.current.get(entry.id)
+      if(job)clearJob(job)
+      jobs.current.delete(entry.id)
+    }
+    let fallback:Thread|undefined
+    if(thread.agent===index){
+      const previousIndex=main>=index?main+1:main
+      const latest=threads.filter(t=>t.agent===previousIndex).sort((a,b)=>b.updated-a.updated||b.id-a.id)[0]
+      const replacement=latest??blank(++serial.current,main)
+      if(!latest)fallback=replacement
+      deferred.current=null
+      open('history',replacement.id)
+    }
+    // A reply from a surviving agent can be queued in the same render.
+    setThreads(current=>{
+      const remaining=current.filter(t=>t.agent!==index)
+        .map(t=>t.agent>index?{...t,agent:t.agent-1}:t)
+      return fallback?[fallback,...remaining]:remaining
+    })
+  }
+
   function create(agent:number,draft=''){
     const empty=threads.find(t=>t.agent===agent&&!t.turns.length&&!t.draft.trim()&&!t.pending&&!t.stopped)
     if(empty){
@@ -146,9 +244,10 @@ export function useConversation(enabled:boolean,calendar:CalendarContext){
   }
   return {
     mode,thread,threads,last,voice,activity,expression:pose(),busy,target,
-    send,stop,setDraft,open,create,resume,bookmark,back:()=>open(lastMode.current),
+    send,stop,setDraft,open,create,resume,enterAgent,removeAgent,bookmark,back:()=>open('chat'),
+    dictate,micOff,toggleMic,interrupt,
     dismissStopped:()=>update(t=>({...t,stopped:undefined})),
-    listen:()=>{if(!jobs.current.has(id))voice.listen(send)},
+    listen:()=>{pauseMic(false);askAgain()},
     example:()=>{if(!jobs.current.has(id))voice.example(send)}
   }
 }

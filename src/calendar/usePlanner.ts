@@ -154,6 +154,21 @@ export function usePlanner(variant:number,nickname:string){
     setGrid(false)
   }
 
+  function detachAgent(index:number,name:string){
+    // Retain all scheduled occurrences and the original author's display name.
+    function adjust(item:Task){
+      if(item.agent===index)return {...item,agent:-1,author:item.author||name}
+      if(item.agent>index)return {...item,agent:item.agent-1}
+      return item
+    }
+    setItems(rows=>rows.map(adjust))
+    setReminders(rows=>rows.map(adjust))
+    setFilters(current=>{
+      if(current.agent===undefined||current.agent<index)return current
+      return {...current,agent:current.agent===index?undefined:current.agent-1}
+    })
+  }
+
   function saveRoutines(agent:number,name:string,routines:Task[]){
     const additions=routines.filter(row=>row.id<0).map(row=>({...row,author:name,id:allocateId()}))
     const kept=new Set(routines.map(row=>row.id))
@@ -161,7 +176,7 @@ export function usePlanner(variant:number,nickname:string){
       .filter(row=>row.agent!==agent||row.kind==='event'||row.repeat==='once'||kept.has(row.id))
       .map(row=>row.agent===agent&&row.author!==name?{...row,author:name}:row)])
   }
-  return {items,tasks,save,saveRoutines,toggle,remove,previewSample,temporary,day,now,selected,selectDay,showDay,
+  return {items,tasks,save,saveRoutines,detachAgent,toggle,remove,previewSample,temporary,day,now,selected,selectDay,showDay,
     period,setPeriod,system,setSystem,grid,setGrid,filters,setFilters,target,reveal,
     reminder:reminders[0],dismissReminder}
 }

@@ -16,13 +16,13 @@ async function welcome(page, id) {
   await page.locator('.submit-login').click()
   await page.locator('[name=nickname]').fill('امید')
   await page.locator('.save-name').click()
-  await page.locator('.intro-next').click()
   await page.locator('.services-next').click()
   await page.locator('.notification-next').click()
-  await page.locator('.welcome-scene').waitFor()
+  await page.locator('.start-paths:not([inert])').waitFor()
 }
 
 async function create(page, name, color) {
+  const first = await page.locator('.conversation[data-empty=true]').count()
   const editor = page.locator('.new-agent')
   await editor.locator('[name=agent-name]').fill(name)
   if (color !== undefined) {
@@ -30,14 +30,19 @@ async function create(page, name, color) {
     await editor.locator('.choices.color button').nth(color).click()
   }
   await editor.locator('.save-pal').click()
+  if (first) {
+    await page.locator('.dashboard').waitFor()
+    await page.locator('[data-tab=inbox]').click()
+    await page.locator('[data-tab=agent]').click()
+  }
   await page.locator('[data-mode=chat] .composer').waitFor()
 }
 
 async function convo(page, id) {
   await welcome(page, id)
-  const skip = page.locator('.skip-intro')
-  if (await skip.isVisible()) await skip.click()
   await page.locator('.start-direct').click()
+  await page.locator('.conversation[data-empty=true][data-home=true] .dashboard').waitFor()
+  await page.locator('[data-tab=agent]').click()
   await create(page, 'باربد')
 }
 

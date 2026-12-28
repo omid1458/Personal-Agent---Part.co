@@ -42,7 +42,7 @@ test('relative week counts and ranges read the requested dates, including place'
 test('the first meeting and reminders offer editable calendar drafts, without changing the schedule',()=>{
   const example=ask(prompts.appointment)
   assert.equal(example.kind,'appointment')
-  assert.equal(example.plan.title,'جلسه با خانم حبیبی خیا')
+  assert.equal(example.plan.title,'جلسه با خانم حبیبی کیا')
   assert.equal(example.plan.start,600)
   assert.equal(example.plan.date,day)
   assert.equal(example.rows[0].detail,'امروز، ساعت ۱۰:۰۰')

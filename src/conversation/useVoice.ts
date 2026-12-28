@@ -2,17 +2,19 @@ import {useEffect, useLayoutEffect, useRef, useState} from 'react'
 import {prompts,type Reply} from './assistant'
 import {claimAudio,recognitionEngine,recognize} from './media'
 import {play} from './playback'
+import type {VoiceId} from './voices'
 
 type Activity='idle'|'connecting'|'listening'|'finishing'|'sample'|'speaking'
 type Channel={
   lease:ReturnType<typeof claimAudio>
   cancel?:()=>void
   finish?:()=>void
+  silence?:()=>void
 }
 type Send=(question:string,via:'voice'|'example')=>void
 const playError='صدا پخش نشد. دوباره امتحان کن.'
 
-export function useVoice(enabled:boolean){
+export function useVoice(enabled:boolean,voiceId:VoiceId='ava'){
   const [activity,setActivity]=useState<Activity>('idle')
   const [partial,caption]=useState('')
   const [error,report]=useState('')
@@ -47,7 +49,7 @@ export function useVoice(enabled:boolean){
   useLayoutEffect(()=>{
     if(!enabled)cancel()
     return ()=>cancel()
-  },[enabled])
+  },[enabled,voiceId])
   useEffect(()=>{
     function hidden(){if(document.hidden)cancel()}
     document.addEventListener('visibilitychange',hidden)
@@ -58,10 +60,11 @@ export function useVoice(enabled:boolean){
     }
   },[])
 
-  function listen(send:Send){
+  function listen(send:Send,dictating=false){
     const channel=reserve()
     const Engine=recognitionEngine()
-    if(!Engine)return fail('تشخیص گفتار در این مرورگر در دسترس نیست. نمونه را امتحان کن یا بنویس.')
+    if(!Engine)return fail(dictating?'امکان تبدیل صدا به متن در این مرورگر نیست. پیامت را بنویس.':
+      'تشخیص گفتار در این مرورگر در دسترس نیست. نمونه را امتحان کن یا بنویس.')
     setActivity('connecting')
     try{
       const mic=recognize(Engine,{
@@ -93,6 +96,7 @@ export function useVoice(enabled:boolean){
       cancel()
       send(prompts.meetings,'example')
     }
+    channel.silence=submit
     channel.cancel=play('question',{
       progress:time=>{
         if(owns(channel))caption(words.slice(0,Math.ceil(time*words.length)).join(' '))
@@ -100,19 +104,26 @@ export function useVoice(enabled:boolean){
       done:submit,fail:submit
     })
   }
-  function speak(reply:Reply){
-    if(quiet.current)return
+  function speak(reply:Reply,complete?:()=>void){
+    if(quiet.current){cancel();complete?.();return}
     const channel=reserve()
     setActivity('speaking')
+    function finished(){
+      if(!owns(channel))return
+      cancel()
+      complete?.()
+    }
+    channel.silence=finished
     channel.cancel=play(reply.clip,{
-      done:()=>{if(owns(channel))cancel()},
+      done:finished,
       fail:()=>{if(owns(channel))fail(reply.spoken?'صدای فارسی دستگاه در دسترس نیست. پاسخ را می‌توانی بخوانی.':playError)}
-    },reply.spoken)
+    },reply.spoken,voiceId)
   }
   function toggleMute(){
     quiet.current=!quiet.current
     setMuted(quiet.current)
-    if(quiet.current&&activity!=='listening'&&activity!=='connecting'&&activity!=='finishing')cancel()
+    // Muting skips playback without releasing a pending turn or the mic.
+    if(quiet.current)current.current?.silence?.()
   }
   return {activity,partial,error,muted,listen,finish,example,speak,cancel,reserve,toggleMute}
 }

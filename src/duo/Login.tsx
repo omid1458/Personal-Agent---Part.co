@@ -41,7 +41,7 @@ export function Login({setup,still,help}:{setup:Setup,still:boolean,help:()=>voi
   }
   function protect(){
     align(secret.current!)
-    if(!timer.current)react('private')
+    if(!timer.current)react(visible?'peek':'private')
   }
   function fail(field:InvalidField,message:string){
     bumpMistake(count=>count+1)
@@ -125,11 +125,12 @@ export function Login({setup,still,help}:{setup:Setup,still:boolean,help:()=>voi
               <span>رمز عبور</span>
             </label>
             <button className="show-password lbi-eye" data-show={visible} type="button" disabled={busy}
+              aria-pressed={visible}
               aria-label={visible?'پنهان کردن رمز عبور':'نمایش رمز عبور'}
               onMouseDown={e=>e.preventDefault()} onClick={()=>{
                 secret.current?.focus({preventScroll:true})
-                protect()
-                reveal(value=>!value)
+                reveal(!visible)
+                react(visible?'private':'peek')
               }}>
               <Eye size={21}/><EyeOff size={21}/>
             </button>

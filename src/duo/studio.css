@@ -25,7 +25,10 @@
   gap:clamp(7px,1.38cqh,13px);padding:clamp(14px,2.3cqh,22px) min(5cqw,22px) var(--pad-bottom);
   border-radius:30px 30px 0 0;
 }
-.duo .name-field{grid-template-columns:1fr minmax(0,2.4fr)}
+.duo .name-field{display:flex;flex-direction:column;align-items:stretch;gap:4px;direction:rtl;text-align:right}
+.duo .name-field input{width:100%;min-width:0;text-align:start}
+.duo .name-field input:placeholder-shown::placeholder{direction:rtl;text-align:right}
+.duo .name-field span{padding-inline:6px}
 .duo .name-field span{font-weight:620}
 .duo .name-field input{font-size:18px;border-radius:16px;min-height:45px;padding:2px 13px}
 .trait-tabs{
@@ -51,15 +54,12 @@
 }
 .duo .choices.outfit button{min-height:clamp(99px,16.3cqh,144px);padding-block:3px 8px;gap:4px}
 .outfit .trait-sample{height:clamp(60px,19cqw,97px)}
-.outfit .trait-sample .render-poster{scale:1.13;translate:0}
 .outfit .trait-caption{font-weight:655}
 .duo .choices.style button{min-height:clamp(82px,12cqh,102px);padding-block:4px 9px}
-.trait-sample{width:100%;height:clamp(37px,5.6cqh,52px);position:relative;display:block;overflow:hidden}
-.trait-sample .render-poster{scale:1.16;translate:0 6%}
-.shape .trait-sample .render-poster{scale:1.38}
-.style .trait-sample .render-poster{scale:1.25}
-.style .trait-sample{height:clamp(51px,15.1cqw,66px)}
-.mood .trait-sample .render-poster{scale:1.35}
+.trait-sample{width:100%;height:clamp(42px,6.2cqh,59px);position:relative;display:block}
+.duo .trait-sample .render-poster{scale:1.08;translate:0 3%}
+.style .trait-sample{height:clamp(48px,15.1cqw,72px)}
+.duo .trait-sample .render-poster{inset:1px 5%}
 .trait-caption{font-size:clamp(11px,2.95cqw,13px);line-height:1.5;white-space:nowrap}
 .choices.shape .trait-caption,.choices.style .trait-caption{font-size:clamp(13px,3.6cqw,15px);font-weight:670}
 .duo .editor .color button{min-height:65px;border-radius:15px}

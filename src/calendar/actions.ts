@@ -12,7 +12,7 @@ export type EditorRequest = {
 export type CalendarSheet =
   | EditorRequest
   | {type:'details',item:Task}
-  | {type:'filters'|'search'|'jump'|'agent'}
+  | {type:'create'|'filters'|'search'|'jump'|'agent'}
 
 export type OpenSheet = (sheet:CalendarSheet, trigger?:HTMLElement)=>void
 

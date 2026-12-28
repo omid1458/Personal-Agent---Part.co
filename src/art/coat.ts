@@ -1,3 +1,4 @@
+import {calm} from './climate'
 import {
   BackSide, BufferAttribute, BufferGeometry, Color, DoubleSide, Group, Mesh,
   ShaderMaterial, SphereGeometry, Vector3, Vector4
@@ -31,6 +32,8 @@ const vertexShader=windGLSL+clothGLSL+inkProjection+`
   uniform vec3 lightDye;
   uniform float glasses;
   uniform float cap;
+  uniform float wet;
+  uniform float jacket;
   uniform vec4 brim;
   uniform vec4 earBowl;
   void main() {
@@ -43,6 +46,12 @@ const vertexShader=windGLSL+clothGLSL+inkProjection+`
     float height=dot(p.xy-brim.xy,up);
     float underCap=cap*smoothstep(-.30,-.025,height);
     vec3 strand=comb(position,fiber.xyz,lift,phase,hand,sway);
+    // Rain pulls tufts into damp clumps. Protect the brows and glasses.
+    float clump=.5+.24*sin(p.x*67.+3.*sin(15.*p.y+9.*p.z))
+                   +.26*cos(p.x*31.-8.*p.y+1.6*sin(29.*p.z));
+    float soak=wet*smoothstep(.03,.38,length(vec2(abs(p.x)-.31,p.y-.065)));
+    strand*=1.-soak*(.32+.25*clump);
+    strand.y-=soak*lift*(.057+.05*clump);
     // Part the fleece around the moving hearing ear. Test the closest
     // point of the entire strand so that brushing cannot cross the cup.
     if(earBowl.w>.01 && p.x>.18 && p.z>0.) {
@@ -52,7 +61,16 @@ const vertexShader=windGLSL+clothGLSL+inkProjection+`
       strand*=mix(.025,1.,smoothstep(.275,.41,proximity));
     }
     float pressure;
-    p+=pressFur(position,anchor,strand,pressure)*(1.-.967*underCap);
+    vec3 nap=pressFur(position,anchor,strand,pressure);
+    if(jacket>.001){
+      float front=max(0.,position.z/length(position.xz+vec2(.0001)));
+      float chin=-.17-.195*pow(front,4.);
+      float gap=position.y-chin;
+      float warm=jacket*(1.-smoothstep(.035,.22,gap));
+      pressure=max(pressure,warm);
+      nap*=1.-.97*warm;
+    }
+    p+=nap*(1.-.967*underCap);
     p.xy-=cap*up*max(0.,dot(p.xy-brim.xy,up)+.064)*.95;
     p.xy*=1.+outline;
     vec3 n=normalize(normalMatrix*position);
@@ -73,6 +91,8 @@ const vertexShader=windGLSL+clothGLSL+inkProjection+`
     vDye*=1.-.30*smoothstep(0.,1.05,key+.43*rim);
     vDye*=1.-underCap*.39;
     vDye*=1.-.23*pressure;
+    vDye*=1.-wet*(.19+.11*clump);
+    vDye+=vec3(.39,.58,.82)*wet*pow(max(key,0.),12.)*(.035+.23*lift)*clump;
     vCompression=pressure;
     vNormalView=n;
     vSurface=p;
@@ -165,7 +185,7 @@ export function coat(parent:Group,compact:boolean,blocks:Patterns){
     finish:{value:0},outline:{value:0},
     neckline:{value:collar.texture},dressed:{value:0},brim:{value:new Vector4()},
     earBowl:{value:new Vector4()},
-    phase:{value:0},glasses:{value:0},cap:{value:0},
+    wet:{value:0},jacket:{value:0},phase:{value:0},glasses:{value:0},cap:{value:0},
     dye:{value:new Color()},lightDye:{value:new Color()},
     oldDye:{value:new Color()},oldTip:{value:new Color()},dyeProgress:{value:1},
     hand:{value:new Vector4(0,0,0,0)},sway:{value:new Vector3()}
@@ -183,7 +203,7 @@ export function coat(parent:Group,compact:boolean,blocks:Patterns){
   parent.add(base,fleece,outline)
   let previous=-1
   let contactShape=-1
-  function draw(look:Look,phase:number,hand:Vector4,sway:Vector3,dt:number,still:boolean,bowl:Vector4,hat?:Group){
+  function draw(look:Look,phase:number,hand:Vector4,sway:Vector3,dt:number,still:boolean,bowl:Vector4,hat?:Group,climate=calm){
     uniforms.hand.value.copy(hand)
     uniforms.earBowl.value.copy(bowl)
     uniforms.sway.value.copy(sway)
@@ -192,7 +212,10 @@ export function coat(parent:Group,compact:boolean,blocks:Patterns){
     outline.visible=look.style===1||look.style===2
     border.value = look.style===1 ? .052 : .015
     fitSkin(look.shape)
-    const outfit=fleece.visible?outfitIndex(look):0
+    const outfit=fleece.visible&&!climate.cold?outfitIndex(look):0
+    const blend=still||previous<0?1:1-Math.exp(-dt*7)
+    uniforms.wet.value+=(Number(climate.wet)-uniforms.wet.value)*blend
+    uniforms.jacket.value=climate.cold?1:uniforms.jacket.value*(1-blend)
     if(outfit){
       collar.fit(look.shape,outfit)
       contactShape=look.shape
@@ -204,7 +227,7 @@ export function coat(parent:Group,compact:boolean,blocks:Patterns){
     }
     if(fleece.visible)fitFleece(look.shape)
     uniforms.phase.value=phase
-    uniforms.glasses.value=Number(look.prop===1)
+    uniforms.glasses.value=Number(look.prop===1||climate.sunny)
     uniforms.cap.value=Number(!!hat)
     if(hat){
       uniforms.brim.value.set(hat.position.x,hat.position.y,-Math.sin(hat.rotation.z),Math.cos(hat.rotation.z))

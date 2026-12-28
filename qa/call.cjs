@@ -1,0 +1,212 @@
+const assert = require('node:assert/strict')
+const { base, convo, send } = require('./journey.cjs')
+
+// Exercise the real composer, call UI and media pipeline without contacting
+// a speech provider. Keep the old callbacks so we can deliver late events.
+function installAudio() {
+  window.mics = []
+  window.clips = []
+  window.SpeechRecognition = class {
+    start() {
+      window.mics.push(this)
+      this.emit = this.onresult
+      this.lateEnd = this.onend
+      this.onstart()
+    }
+    abort() { this.closed = true }
+    stop() { this.onend?.() }
+  }
+  window.Audio = class {
+    async play() {
+      window.clips.push(this.onended)
+    }
+    pause() {}
+    removeAttribute() {}
+  }
+}
+
+async function check(browser, version) {
+  const size = version === 16 ? [320, 568] : [390, 844]
+  const page = await base(browser, ...size, { hasTouch: true, reducedMotion: 'reduce' })
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.setDefaultTimeout(7500)
+  const find = value => page.locator(value)
+  const tap = value => find(value).tap()
+  const activity = value => find('.conversation[data-activity=' + value + ']').waitFor()
+  const field = find('.composer textarea')
+  const transcript = (words, final = true) => page.evaluate(([words, final]) => {
+    const result = Object.assign([{ transcript: words }], { isFinal: final })
+    window.mics.at(-1).emit({ results: [result] })
+  }, [words, final])
+  const micCount = () => page.evaluate(() => window.mics.length)
+  const endAudio = () => page.evaluate(() => window.clips.at(-1)())
+  const box = () => find('.voice-portrait').boundingBox()
+  try {
+    await page.addInitScript(installAudio)
+    await convo(page, version)
+    assert.equal(await micCount(), 0)
+    const phone = await find('.art-trigger .to-talk').boundingBox()
+    const mic = await find('.composer .dictate').boundingBox()
+    assert.ok(phone.y < 60 && mic.y > size[1] * .7)
+    assert.ok(Math.min(phone.width, phone.height, mic.width, mic.height) >= 44, 'Call and dictation targets must fit a fingertip')
+
+    await field.fill('پیش‌نویس')
+    await tap('.dictate')
+    await activity('listening')
+    assert.equal(await page.evaluate(() => window.mics[0].lang), 'fa-IR')
+    await transcript('آزمایش', false)
+    await find('.transcript').filter({ hasText: 'آزمایش' }).waitFor()
+    await tap('.cancel-dictation')
+    await transcript('پیام دیرهنگام')
+    assert.equal(await field.inputValue(), 'پیش‌نویس')
+    await tap('.dictate')
+    await field.fill('برنامهٔ')
+    await transcript('فردا', false)
+    await tap('.finish-dictation')
+    await find('.composer textarea:focus').waitFor()
+    assert.equal(await field.inputValue(), 'برنامهٔ فردا')
+    await tap('.dictate')
+    await transcript('در مشهد')
+    await find('.composer textarea:focus').waitFor()
+    assert.equal(await field.inputValue(), 'برنامهٔ فردا در مشهد')
+    assert.equal(await find('.turn,.waiting-turn').count(), 0)
+    await tap('.dictate')
+    await page.evaluate(() => window.mics.at(-1).onerror({ error: 'not-allowed' }))
+    await find('.chat-view [role=alert]').waitFor()
+    assert.equal(await field.inputValue(), 'برنامهٔ فردا در مشهد')
+    await tap('.voice-error button')
+
+    await tap('.to-talk')
+    await activity('listening')
+    assert.equal(await find('.voice-name,button.voice-stage,.art-trigger .more').count(),0)
+    assert.equal(await find('.talk-content .try-task').count(),0)
+    await page.evaluate(() => window.mics.at(-1).onerror({ error: 'not-allowed' }))
+    await find('.talk-view [role=alert]').waitFor()
+    assert.equal(await find('.talk-content [role=log] .try-task').count(),0)
+    const failedTurn = await micCount()
+    assert.equal(await find('.voice-turn').count(), 0)
+    await tap('.talk-mic')
+    await activity('listening')
+    assert.equal(await micCount(), failedTurn + 1)
+    const portrait = await box()
+    const live = find('.talk-content [data-interim=true]')
+    await transcript('سلا', false)
+    await live.filter({hasText:'سلا'}).waitFor()
+    await transcript('سلام', false)
+    await live.filter({hasText:'سلام'}).waitFor()
+    assert.equal(await find('.call-question').count(), 1)
+    assert.ok(await live.locator('p').evaluate(node=>{
+      const probe=document.createElement('span')
+      probe.style.color='var(--opposite)'
+      node.append(probe)
+      const readable=getComputedStyle(node).color===getComputedStyle(probe).color
+      probe.remove()
+      return readable
+    }),'The live question should use the contrasting text color')
+    assert.deepEqual(await box(), portrait)
+    await tap('.voice-turn')
+    await activity('thinking')
+    await activity('speaking')
+    assert.deepEqual(await box(), portrait)
+    assert.equal(await live.count(),0)
+    assert.equal(await find('.call-question').count(),1)
+    assert.equal(await find('.call-question').innerText(),'سلام')
+    assert.equal(await find('.talk-answer .answer-text').count(),1)
+    assert.equal(await find('.voice-disclosure,.replay-answer').count(),0)
+    await endAudio()
+    await activity('listening')
+    const secondTurn = await micCount()
+    await transcript('گزارش امروز', false)
+    await live.filter({hasText:'گزارش امروز'}).waitFor()
+    assert.equal(await find('.talk-answer').count(),1)
+    await transcript('گزارش امروز تیم محصول')
+    await activity('working')
+    await tap('.mute')
+    await activity('listening')
+    assert.equal(await micCount(), secondTurn + 1)
+    assert.equal(await page.evaluate(() => window.clips.length), 1)
+    await tap('.mute')
+    await transcript('سلام')
+    await activity('speaking')
+    await tap('.mute')
+    await activity('listening')
+    const afterMute = await micCount()
+    await endAudio()
+    assert.equal(await micCount(), afterMute)
+    await tap('.talk-mic')
+    await activity('idle')
+    assert.equal(await find('.voice-turn').count(), 0)
+    assert.equal(await find('.talk-content .talk-answer').count(),3)
+    assert.doesNotMatch(await find('.talk-view').innerText(),/پاسخ آماده است|ارسال کند/)
+    assert.equal(await find('.voice-disclosure,.replay-answer').count(),0)
+    await transcript('اشتباه')
+    assert.equal(await find('.talk-mic').getAttribute('aria-pressed'), 'true')
+    await tap('.talk-mic')
+    await activity('listening')
+    const log=find('.talk-content')
+    await log.evaluate(el=>{el.scrollTop=0})
+    await page.waitForFunction(()=>document.querySelector('.talk-content').scrollTop===0)
+    await transcript('پیام در حال',false)
+    await live.filter({hasText:'پیام در حال'}).waitFor()
+    await transcript('پیام در حال ضبط',false)
+    await live.filter({hasText:'پیام در حال ضبط'}).waitFor()
+    assert.equal(await log.evaluate(el=>el.scrollTop),0)
+    await log.evaluate(el=>{el.scrollTop=el.scrollHeight})
+    await transcript('پیام لغوشده')
+    await activity('thinking')
+    await tap('.voice-turn')
+    await activity('listening')
+    await tap('.hangup')
+    await page.evaluate(() => window.mics.at(-1).lateEnd())
+    assert.equal(await field.inputValue(), 'برنامهٔ فردا در مشهد')
+    assert.equal(await find('.turn').count(), 3)
+    assert.equal(await find('.waiting-turn').count(), 0)
+
+    await send(page, 'سلام')
+    await tap('.to-talk')
+    await activity('listening')
+    assert.ok(await page.evaluate(() => window.mics.slice(0, -1).every(m => m.closed)))
+    await tap('.close-talk')
+    assert.ok(await page.evaluate(() => window.mics.every(m => m.closed)))
+    const beforeHide = await micCount()
+    await send(page, 'سلام')
+    await tap('.to-talk')
+    await page.evaluate(() => window.dispatchEvent(new Event('pagehide')))
+    await activity('idle')
+    assert.equal(await micCount(), beforeHide)
+    await tap('.talk-mic')
+    await activity('listening')
+    await tap('.hangup')
+    await page.evaluate(() => {
+      Object.defineProperty(window, 'SpeechRecognition', { value: undefined })
+      Object.defineProperty(window, 'webkitSpeechRecognition', { value: undefined })
+    })
+    await tap('.dictate')
+    await find('.voice-error').filter({ hasText: 'امکان تبدیل صدا' }).waitFor()
+    await tap('.to-talk')
+    await find('.voice-error').filter({ hasText: 'تشخیص گفتار' }).waitFor()
+    await find('.try-task button').waitFor()
+    await tap('.hangup')
+    await page.reload()
+    await find('[data-tab=home][aria-current=page]').waitFor()
+    assert.equal(await micCount(), 0)
+    const data = await page.evaluate(() => JSON.stringify(sessionStorage))
+    assert.ok(!/ava123|گزارش امروز|برنامهٔ فردا|پیام لغوشده/u.test(data))
+    await tap('.open-account')
+    await tap('.open-settings')
+    await tap('.leave-account')
+    await tap('.sign-out')
+    await find('[name=username]').waitFor()
+    await page.reload()
+    await find('[name=username]').waitFor()
+    assert.deepEqual(errors, [])
+    console.log('V' + version + ' dictation, cancellation, permissions, hands-free turns, mute, interrupt, return and reset passed')
+  } finally {
+    await page.close()
+  }
+}
+
+module.exports = async function call(browser) {
+  for (const id of [21, 16]) await check(browser, id)
+}

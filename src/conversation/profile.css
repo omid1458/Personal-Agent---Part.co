@@ -1,0 +1,107 @@
+.duo .conversation[data-home=true] .art-trigger{justify-content:space-between}
+.duo .conversation .open-account{min-height:44px;overflow:hidden;padding:3px}
+.account-photo{
+  width:100%;height:100%;border-radius:50%;display:grid;place-items:center;
+  overflow:hidden;background:linear-gradient(150deg,#fcddb8,#e9a588 54%,#bd776e);
+  font-size:18px;color:#522a32;font-weight:750;box-shadow:inset 0 1px 2px #ffffffc7;
+}
+.account-photo img{width:100%;height:100%;object-fit:cover}
+.account-photo svg{width:61%;height:61%}
+.user-profile form{max-width:500px;margin:auto}
+.account-portrait{display:flex;flex-direction:column;align-items:center;margin:3cqh auto 24px;gap:3px}
+.pick-photo{position:relative;display:grid;justify-items:center;gap:12px;font-size:14px;font-weight:620;color:var(--link)}
+.pick-photo .account-photo{
+  width:clamp(86px,15cqh,118px);aspect-ratio:1;height:auto;
+  box-shadow:0 0 0 4px var(--control),0 8px 24px var(--shadow);font-size:44px;
+}
+.pick-photo .camera{
+  display:grid;place-items:center;position:absolute;bottom:33px;left:0;
+  width:34px;height:34px;background:var(--pane);border-radius:50%;box-shadow:var(--glass-shadow);
+}
+.user-profile .clear-photo,.leave-account,.delete-agent{
+  display:flex;min-height:44px;align-items:center;gap:7px;justify-content:center;margin:auto;font-size:14px;font-weight:575;
+}
+.duo .danger,.duo .choice-actions .danger{color:var(--danger)}
+.account-fields,.menu-options{
+  background:var(--panel);box-shadow:var(--glass-edge);border-radius:24px;
+  -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);
+  overflow:hidden;
+}
+.account-fields>div{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:5px 12px;padding:4px 16px}
+.account-fields>div+div,.menu-options>*+*{border-top:1px solid var(--line)}
+.account-fields>div:focus-within{background:var(--control)}
+.account-fields label{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600;color:var(--secondary)}
+.account-fields svg{color:var(--sub)}
+.account-fields input{font:inherit;font-size:16px;width:100%;min-width:0;min-height:51px;text-align:start}
+.user-profile [aria-disabled=true]{opacity:.62;cursor:progress}
+.account-saved{min-height:42px;max-width:calc(100% - 24px);text-align:center;pointer-events:none}
+.duo .account-saved{white-space:normal;padding-block:7px}
+.account-fields input:focus-visible{outline:0;box-shadow:inset 0 -2px var(--focus)}
+.account-fields input[aria-invalid=true]{box-shadow:inset 0 -2px var(--danger)}
+.user-profile .issue{grid-column:1/-1;margin-bottom:10px;font-size:13px;color:var(--danger)}
+.user-profile .account-caption{font-size:13px;color:var(--secondary);margin:12px 12px 20px;text-wrap:pretty}
+.leave-account,.delete-agent{width:100%;border-radius:22px;min-height:50px;background:var(--control);box-shadow:var(--glass-edge)}
+.delete-agent{margin-top:12px;font-size:15px}
+.menu-identity{
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
+  column-gap:13px;margin:0 8px 13px;
+}
+.menu-identity .list-portrait{grid-row:span 2;width:62px;height:62px}
+.menu-identity strong{font-size:19px;font-weight:740;align-self:end;overflow-wrap:anywhere}
+.menu-identity strong:last-child{grid-row:span 2;align-self:center}
+.menu-identity span:not(.list-portrait){font-size:13px;color:var(--sub);overflow-wrap:anywhere}
+.menu-options button,.current-main{
+  display:flex;align-items:center;gap:10px;font-weight:565;font-size:15px;width:100%;min-height:56px;
+  padding:8px 16px;text-align:start;
+}
+.menu-options button:focus-visible{outline-offset:-3px}
+.menu-options button>svg,.current-main{color:var(--link)}
+.current-main svg:last-child{margin-inline-start:auto}
+.choice-actions{display:flex;gap:10px;margin-top:18px}
+.choice-actions button{font-weight:620;min-height:48px;flex:1;background:var(--control-dense);border-radius:26px;box-shadow:var(--glass-shadow)}
+.choice-actions .danger{background:color-mix(in srgb,var(--danger) 10%,transparent)}
+.agent-row+.agent-row{border-top:1px solid var(--line)}
+.agent-summary{display:flex;align-items:center;gap:5px}
+.agent-chat{min-width:0;flex:1;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+.agent-chat .history-title strong{max-width:100%}
+.agent-row[data-main=true] .history-title strong{max-width:calc(100% - 55px)}
+.main-mark{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:620;color:var(--link)}
+.manage-agent{
+  display:flex;align-items:center;justify-content:center;flex:none;height:44px;min-width:44px;
+  border-radius:50%;color:var(--secondary);transition:background .2s,color .2s;
+}
+.manage-agent span{display:none}
+.earlier,.past-chat{
+  display:flex;align-items:center;min-height:44px;gap:7px;color:var(--link);font-size:13px;
+  padding-inline:8px;text-align:start;
+}
+.earlier{margin-inline-start:54px;margin-top:-6px}
+.earlier[aria-expanded=true] svg{rotate:180deg}
+.past-chat{color:var(--text);width:100%;border-top:1px solid var(--line)}
+.past-chat span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.past-chat time{color:var(--secondary)}
+@media(hover:hover){
+  .agent-row:hover .manage-agent,.agent-row:focus-within .manage-agent{color:var(--link);background:var(--control-dense)}
+  .manage-agent{border-radius:22px;padding:0 11px}
+  .manage-agent span{
+    display:block;max-width:0;overflow:hidden;opacity:0;font-size:12px;font-weight:620;
+    transition:max-width .2s,opacity .16s,padding .2s;
+  }
+  .agent-summary:hover .manage-agent span,.manage-agent:focus-visible span{
+    max-width:52px;opacity:1;padding-inline-start:5px;
+  }
+  .duo .manage-agent:hover,.menu-options button:hover,.past-chat:hover{background:var(--under)}
+}
+@container phone (max-width:360px){
+  .account-fields>div{grid-template-columns:93px minmax(0,1fr);padding-inline:11px;column-gap:8px}
+  .account-fields label{font-size:13px;gap:5px}
+  .account-fields input{font-size:15px}
+  .agent-chat .list-portrait{width:45px;height:45px}
+  .agent-chat .history-snippet>span{font-size:12.5px}
+  .agent-summary{gap:0}
+}
+@container phone (max-height:650px){
+  .account-portrait{margin:10px auto 12px}
+  .user-profile .account-caption{margin-block:9px 12px}
+  .account-fields input{min-height:44px}
+}

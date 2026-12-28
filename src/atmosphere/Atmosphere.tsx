@@ -1,11 +1,13 @@
+import {ClimateContext,climateAt} from '../art/climate'
+import {useAppearance} from './appearance'
 import {createContext,useContext,useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react'
-import {Cloud,CloudFog,CloudLightning,CloudRain,CloudSun,CloudMoon,Moon,RefreshCw,
-  Snowflake,Sun,Sunrise,Sunset,SunMedium,Clock3,Check,X,Radio} from 'lucide-react'
+import {Cloud,CloudFog,CloudLightning,CloudRain,Cloudy,RefreshCw,Sparkles,
+  Snowflake,Clock5,Clock8,Clock12,Clock6,Clock10,Clock3,Check,X,Radio} from 'lucide-react'
 import {cities,periods,skies,periodAt,readPreferences,decodeWeather,
   type Forecast,type Preferences,type City,type Period,type Sky} from './conditions'
 
-const periodIcons={dawn:Sunrise,morning:SunMedium,noon:Sun,afternoon:SunMedium,dusk:Sunset,night:Moon}
-const skyIcons={clear:Sun,partly:CloudSun,cloud:Cloud,rain:CloudRain,storm:CloudLightning,snow:Snowflake,fog:CloudFog}
+const periodIcons={dawn:Clock5,morning:Clock8,noon:Clock12,afternoon:Clock3,dusk:Clock6,night:Clock10}
+const skyIcons={clear:Sparkles,partly:Cloud,cloud:Cloudy,rain:CloudRain,storm:CloudLightning,snow:Snowflake,fog:CloudFog}
 const storeKey='ava.atmosphere.1'
 function restore(){
   try{return readPreferences(localStorage.getItem(storeKey))}
@@ -76,6 +78,7 @@ function useWeather(city:City,live:boolean){
 
 function useSettings(){
   const [prefs,setPrefs]=useState(restore)
+  const [weatherTemporary,setWeatherTemporary]=useState(false)
   const [now,tick]=useState(()=>new Date())
   const [open,display]=useState(false)
   const live=prefs.weather==='auto'
@@ -85,7 +88,10 @@ function useSettings(){
   function select(change:Partial<Preferences>){
     const value={...prefs,...change}
     setPrefs(value)
-    try{localStorage.setItem(storeKey,JSON.stringify(value))}catch{/* Session only. */}
+    try{
+      localStorage.setItem(storeKey,JSON.stringify(value))
+      setWeatherTemporary(false)
+    }catch{setWeatherTemporary(true)}
   }
   useEffect(()=>{
     const update=()=>tick(new Date())
@@ -98,19 +104,22 @@ function useSettings(){
       window.removeEventListener('pageshow',update)
     }
   },[])
-  const dark=period==='night'||period==='dusk'
+  const appearance=useAppearance(period)
+  const {dark,palette,theme}=appearance
   useLayoutEffect(()=>{
     const root=document.documentElement
     root.dataset.period=period
+    root.dataset.palette=palette
+    root.dataset.theme=theme
     root.dataset.sky=weather??'unknown'
     root.dataset.night=String(dark)
-  },[period,weather,dark])
-  const Icon=weather==='partly'&&dark?CloudMoon:
-    weather&&weather!=='clear'?skyIcons[weather]:periodIcons[period]
+  },[period,weather,dark,palette,theme])
+  const Icon=weather?skyIcons[weather]:periodIcons[period]
   const city=cities[prefs.city][0]
   const temperature=forecast?forecast.temperature.toLocaleString('fa-IR')+'°':''
   const condition=weather?skies[weather]:state==='offline'?'هوا در دسترس نیست':'دریافت هوا…'
-  return {prefs,select,open,display,period,dark,weather,Icon,condition,temperature,city,live,state,refresh,now}
+  const climate={...climateAt(period,weather,forecast?.temperature),dark}
+  return {prefs,select,open,display,period,dark,weather,Icon,condition,temperature,city,live,state,refresh,now,climate,appearance,weatherTemporary}
 }
 const Appearance=createContext<ReturnType<typeof useSettings>|null>(null)
 export function useAtmosphere(){
@@ -122,14 +131,14 @@ export function useAtmosphere(){
 export function Atmosphere({children}:{children:ReactNode}){
   const settings=useSettings()
   return <Appearance.Provider value={settings}>
-    {children}
+    <ClimateContext.Provider value={settings.climate}>{children}</ClimateContext.Provider>
     {settings.open&&<AppearanceSheet/>}
   </Appearance.Provider>
 }
 
 function AppearanceSheet(){
   const sheet=useRef<HTMLDialogElement>(null)
-  const {prefs,select,display,live,state,refresh,city,temperature,condition,period,Icon}=useAtmosphere()
+  const {prefs,select,display,live,state,refresh,city,temperature,condition,period,Icon,weatherTemporary}=useAtmosphere()
   useLayoutEffect(()=>{sheet.current?.showModal()},[])
   const retry=live&&state==='offline'
   return <dialog className="weather-sheet" ref={sheet} onClose={()=>display(false)}
@@ -144,7 +153,7 @@ function AppearanceSheet(){
           <p role="status">{condition} <bdi>{temperature}</bdi></p></div>
         {retry&&<button type="button" onClick={refresh} aria-label="تلاش دوباره برای دریافت هوا"><RefreshCw size={18}/></button>}
       </div>
-      <fieldset><legend>نور صفحه</legend>
+      <fieldset><legend>زمان روز</legend>
         <div className="sky-choices">
           <button type="button" aria-pressed={prefs.period==='auto'} onClick={()=>select({period:'auto'})}>
             <Clock3 size={18}/>ساعت دستگاه</button>
@@ -171,6 +180,7 @@ function AppearanceSheet(){
           {Object.entries(cities).map(([id,[label]])=><option key={id} value={id}>{label}</option>)}
         </select>
       </label>
+      {weatherTemporary&&<p role="status" className="weather-temporary">مرورگر انتخابت را ذخیره نکرد. این تغییر تا بارگذاری دوباره می‌ماند.</p>}
       <footer>
         <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">هوا از <bdi>Open-Meteo</bdi></a>
         <button type="button" className="sky-done" onClick={()=>sheet.current?.close()}><Check size={19}/>انجام شد</button>

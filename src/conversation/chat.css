@@ -82,8 +82,8 @@
   background:#141416;animation:appear .16s ease-out;
 }
 .composer button svg{z-index:1}
-.composer .to-talk{color:#444449}
-.composer .to-talk:before{background:#f1f1f3}
+.composer .dictate{color:#444449}
+.composer .dictate:before{background:#f1f1f3}
 .chat-view .voice-error{grid-row:2}
 .conversation .scroll-end{
   grid-row:1;align-self:end;position:absolute;bottom:8px;left:calc(50% - 22px);box-shadow:0 2px 16px #22223016;
@@ -99,7 +99,7 @@
 @media(hover:hover){
   .suggestions button:hover{color:var(--blue)}
   .composer button:hover:before{background:#34343b}
-  .composer .to-talk:hover:before{background:#e8e8ed}
+  .composer .dictate:hover:before{background:#e8e8ed}
 }
 @container phone (max-height:675px){
   .chat-log{padding-block:5px}
@@ -149,3 +149,20 @@
   .empty-chat[data-editing=true] .suggestions{display:none}
   .empty-chat[data-editing=true] .empty-art{max-height:110px}
 }
+.dictation{
+  grid-column:1/-1;display:flex;align-items:center;gap:8px;
+  min-height:50px;padding:3px 6px 3px 16px;
+  border-radius:23px;background:var(--quiet);box-shadow:var(--glass-shadow);
+  backdrop-filter:var(--frost);-webkit-backdrop-filter:var(--frost);
+}
+.dictation button,.chat-view .voice-error button{height:44px;width:44px;display:grid;place-items:center;flex:none;border-radius:50%}
+.transcript{flex:1;min-width:0;max-height:14cqh;overflow:auto;line-height:1.75;font-size:14px;overflow-wrap:anywhere}
+.dictation-meter{display:flex;align-items:center;gap:3px;height:28px}
+.dictation-meter i{width:3px;height:19px;border-radius:6px;background:var(--link);animation:voice-wave .6s ease-in-out infinite alternate}
+.dictation-meter i:nth-child(2n){height:13px;animation-delay:-.34s}
+.dictation-meter i:nth-child(3){height:25px;animation-delay:-.18s}
+.chat-view .voice-error{display:flex;align-items:center;gap:5px;text-align:right}
+.duo .composer:has(.send-message) .dictate:before{background:none}
+.duo .composer:has(.send-message){gap:0}
+.duo .composer .finish-dictation:disabled{opacity:.64}
+.duo .composer .finish-dictation:enabled:before{background:#127558}

@@ -28,14 +28,14 @@ function controls(page) {
 async function noAgent(page, id) {
   const {tap, view, editor, save, row} = controls(page)
   await welcome(page, id)
-  const skip = view('.skip-intro')
-  if (await skip.isVisible()) await skip.click()
   await tap('.start-tour')
   await tap('[data-tab=calendar]')
   await tap('.cal-create')
+  await tap('.cal-manual')
   await editor.getByLabel('عنوان کار').fill('کار شخصی')
   await save()
   await row('کار شخصی').waitFor()
+  await tap('.cal-create')
   await tap('.cal-assist')
   await view('.cal-prompt textarea').fill('امروز چه کاری دارم؟')
   await tap('.cal-prompt [type=submit]')
@@ -50,14 +50,21 @@ async function noAgent(page, id) {
   await tap('.remove-task')
   await view('.confirm-remove button').first().tap()
   assert.equal(await view('.task-line').count(), 0)
+  // A signed-in workspace can now have zero assistants and survives reload.
+  await tap('[data-tab=home]')
+  await tap('.open-account')
+  await tap('.open-settings')
+  await tap('.leave-account')
+  await tap('.sign-out')
+  await view('.submit-login').waitFor()
 }
 
 async function navigate(page) {
   const {view,tap,picked,slot,byName} = controls(page)
   const draft = 'یک پیام نیمه‌کاره'
   await view('.composer textarea').fill(draft)
-  await tap('.more')
-  await page.getByRole('menuitem',{name:'تقویم',exact:true}).tap()
+  await tap('.add-tools')
+  await byName('تقویم').tap()
   await view('.cal-page').waitFor()
   assert.equal(await view('[data-tab=calendar]').getAttribute('aria-current'), 'page')
   await tap('.history-back')
@@ -98,6 +105,7 @@ async function navigate(page) {
 async function manual(page,today) {
   const {view,tap,editor,choose,slot,row,save,byName} = controls(page)
   await tap('.cal-create')
+  await tap('.cal-manual')
   const input = view('.cal-title-field')
   assert.equal(await input.getAttribute('dir'),'rtl')
   assert.ok(await view('.task-save').isDisabled())
@@ -115,6 +123,14 @@ async function manual(page,today) {
   await choose('ساعت پایان',8)
   assert.ok(await view('.task-save').isDisabled())
   await choose('ساعت پایان',10)
+  await choose('دقیقهٔ پایان',0)
+  await choose('دقیقهٔ شروع',30)
+  await choose('ساعت شروع',23)
+  await choose('ساعت شروع',9)
+  assert.equal(await page.getByLabel('ساعت پایان',{exact:true}).inputValue(),'10')
+  assert.equal(await page.getByLabel('دقیقهٔ پایان',{exact:true}).inputValue(),'30')
+  await choose('دقیقهٔ شروع',0)
+  await choose('دقیقهٔ پایان',30)
   await choose('تکرار','weekly')
   await tap('[data-date=until]')
   await editor.locator('.cal-day[aria-pressed=true]').tap()
@@ -148,6 +164,7 @@ async function manual(page,today) {
 
 async function agenda(page,today) {
   const {view,tap,byName,row,slot,picked,save,inspect} = controls(page)
+  await tap('.cal-create')
   await tap('.cal-assist')
   await view('.cal-prompt textarea').fill('مرور')
   await page.evaluate(()=>window.partialOnly=true)
@@ -162,6 +179,7 @@ async function agenda(page,today) {
   await tap('.cal-prompt [type=submit]')
   assert.equal(await view('.cal-title-field').inputValue(),'پایش سفارش')
   await tap('.close-layer')
+  await tap('.cal-create')
   await tap('.cal-assist')
   await view('.cal-prompt textarea').fill('امروز ساعت ۹ جلسه با نیما تنظیم کن')
   await tap('.cal-prompt [type=submit]')
@@ -187,6 +205,7 @@ async function agenda(page,today) {
   await tap('.close-layer')
   await tap('.cal-board-toggle')
   await tap('.cal-create')
+  await tap('.cal-manual')
   await byName('رویداد').tap()
   await view('.cal-title-field').fill(trip)
   await tap('[data-date=endDate]')
@@ -250,16 +269,19 @@ async function chat(page,today) {
   await tap('.history-back')
   await send(page,'فردا چه کارهایی دارم؟')
   await view('.turn').nth(1).locator('.row-value strong').filter({hasText:'پیگیری بودجه'}).waitFor()
+  await page.evaluate(()=>window.holdCall=true)
   await tap('.to-talk')
   await tap('.talk-answer .cal-chat-link')
   await row('پیگیری بودجه').waitFor()
   await tap('.history-back')
+  await tap('.to-talk')
   await tap('.talk-dock .mute')
-  await tap('.talk-mic')
-  await view('.talk-answer').filter({hasText:'پایش سفارش'}).waitFor()
-  await tap('.talk-answer .cal-chat-link')
+  await page.evaluate(()=>window.mic.onresult({results:[Object.assign([{transcript:'فردا ساعت ۱۴ پایش سفارش رو یادم بنداز'}],{isFinal:true})]}))
+  const spokenPlan = view('.talk-answer').filter({hasText:'پایش سفارش'})
+  await spokenPlan.waitFor()
+  await spokenPlan.locator('.cal-chat-link').tap()
   await save()
-  await tap('.talk-answer .cal-chat-link[data-saved=true]')
+  await spokenPlan.locator('.cal-chat-link[data-saved=true]').tap()
   assert.equal(await row('پایش سفارش').count(),1)
 }
 
@@ -269,6 +291,7 @@ async function overdue(page,today){
   await byName('هفته').tap()
   await slot(today-1).tap()
   await tap('.cal-create')
+  await tap('.cal-manual')
   await view('.cal-title-field').fill(name)
   await save()
   await tap('[data-tab=apps]')
@@ -297,6 +320,8 @@ module.exports = async function calendar(browser) {
       await page.addInitScript(()=>{
         window.SpeechRecognition=class {
           start() {
+            window.mic=this
+            if (window.holdCall) { this.onstart?.(); return }
             setTimeout(()=>{
               this.onstart?.()
               this.onresult?.({results:[Object.assign([{transcript:'فردا ساعت ۱۴ پایش سفارش رو یادم بنداز'}],{isFinal:!window.partialOnly})]})
@@ -313,9 +338,9 @@ module.exports = async function calendar(browser) {
       await agenda(page,today)
       console.log('V'+id+' month, week, hourly, overlap, search, filters and series passed')
       await chat(page,today)
-      await convo(page,id)
+      await page.reload()
+      await page.locator('.dashboard').waitFor()
       const {tap,slot,row,byName}=controls(page)
-      await tap('.open-history')
       await tap('[data-tab=calendar]')
       await byName('ماه').tap()
       await slot(today+1).tap()

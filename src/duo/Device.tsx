@@ -5,22 +5,21 @@ import {SkyScene} from '../atmosphere/SkyScene'
 import {useAtmosphere} from '../atmosphere/Atmosphere'
 import {Status} from '../Phone'
 import {Brand} from '../EntryParts'
-import {ArtworkMenu, type Controls} from '../Menus'
 import {persian} from '../model'
 import {steps, useSetup, type Variant} from './useSetup'
 import {Login} from './Login'
 import {Notifications} from './Notifications'
-import {Intro, Nickname, Services} from './Onboarding'
+import {Nickname, Services} from './Onboarding'
 import {Welcome} from './Welcome'
 import {Conversation} from '../conversation/Conversation'
 
 type DeviceProps={
-  variant:Variant,still:boolean,controls:Controls,switchLabel:string
+  variant:Variant,still:boolean,help:()=>void,signOut:()=>boolean
   visible:boolean,paused:boolean
   setEditor:(id:Variant|null)=>void
 }
 
-export function Device({variant,still,controls,switchLabel,visible,paused,setEditor}:DeviceProps){
+export function Device({variant,still,help,signOut,visible,paused,setEditor}:DeviceProps){
   const setup=useSetup(variant)
   const {now}=useAtmosphere()
   const {page,react}=setup
@@ -39,9 +38,8 @@ export function Device({variant,still,controls,switchLabel,visible,paused,setEdi
   if(!visible&&page!=='conversation')return null
   function content(){
     switch(page){
-      case 'login':return <Login {...props} help={controls.info}/>
+      case 'login':return <Login {...props} help={help}/>
       case 'nickname':return <Nickname {...props}/>
-      case 'intro':return <Intro {...props}/>
       case 'services':return <Services {...props}/>
       case 'notifications':return <Notifications {...props}/>
       case 'welcome':return <Welcome {...props}/>
@@ -52,9 +50,9 @@ export function Device({variant,still,controls,switchLabel,visible,paused,setEdi
     <SkyScene still={still||paused||!visible}/>
     <Status time={now.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})}/>
     {page==='conversation'?<Conversation setup={setup} still={still} visible={visible} paused={paused}
-      controls={controls} switchLabel={switchLabel} setEditor={setEditor}/>:<div className="scroller" ref={scroller}>
+      signOut={signOut} setEditor={setEditor}/>:<div className="scroller" ref={scroller}>
       <div className="page">
-        <ArtworkMenu controls={controls} still={still} switchLabel={switchLabel}>
+        <header className="art-trigger">
           {setup.canBack?<button type="button" className="back" aria-label="بازگشت" onClick={setup.back}>
             <ChevronRight size={23} strokeWidth={2.2}/></button>:<span/>}
           {step>0?
@@ -62,7 +60,7 @@ export function Device({variant,still,controls,switchLabel,visible,paused,setEdi
               aria-valuemin={1} aria-valuemax={steps.length} aria-valuetext={persian(step)+' از '+persian(steps.length)}>
               {steps.map((key,i)=><i key={key} data-active={i===step-1}/>)}
             </div>:<Brand mark={false}/>}
-        </ArtworkMenu>
+        </header>
         <motion.div className="flow" key={page}
           initial={still||page==='login'?false:{opacity:0,x:setup.returning?22:-22}}
           animate={{opacity:1,x:0}} transition={{duration:.28,ease:[.22,.65,.3,1]}}>

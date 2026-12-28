@@ -110,7 +110,7 @@ module.exports = async function scope(browser) {
     await find('.empty-chat').waitFor()
     await checkAgent(saved, '0')
     await tap('.open-history')
-    await find('[data-section=inbox]').waitFor()
+    await find('.hub-scroll[data-section=inbox]').waitFor()
     assert.equal(await find('.history-list .history-item').count(), 2)
     await tap('.open-search')
     await find('.chat-search input:focus').fill(saved)

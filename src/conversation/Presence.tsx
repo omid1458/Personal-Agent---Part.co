@@ -12,10 +12,9 @@ type Props={
   chat:ConversationState
   settings:(trigger:HTMLElement)=>void
   saved:boolean
-  minimized:boolean
 }
 
-export function Presence({pal,still,chat,settings,saved,minimized}:Props){
+export function Presence({pal,still,chat,settings,saved}:Props){
   const {activity,thread,voice,expression}=chat
   const replies=thread.turns.length
   const previous=useRef(replies)
@@ -32,7 +31,7 @@ export function Presence({pal,still,chat,settings,saved,minimized}:Props){
   const active=activity!=='idle'
   function presence():[Expression,string]{
     if(active)return [expression,status[activity]]
-    if(voice.error)return ['curious','پخش صدا در دسترس نیست']
+    if(voice.error)return ['curious','آمادهٔ گفت‌وگوی متنی']
     if(saved)return ['delight','در تقویم ثبت شد']
     if(drafting)return ['composing','در انتظار پیامت']
     if(delivered)return ['acknowledge','پاسخ آماده است']
@@ -40,7 +39,7 @@ export function Presence({pal,still,chat,settings,saved,minimized}:Props){
     return [replies?'idle':'ready','آمادهٔ گفت‌وگو']
   }
   const [cue,label]=presence()
-  return <h1 className="presence" data-compact={minimized} data-cue={cue} tabIndex={-1}>
+  return <h1 className="presence" data-answering={activity==='thinking'||activity==='working'||activity==='speaking'} data-cue={cue} tabIndex={-1}>
     <button type="button" className="open-profile" aria-label={'تنظیمات دستیار '+pal.name}
       onClick={e=>settings(e.currentTarget)}>
       <span className="header-portrait" data-color={pal.color}>

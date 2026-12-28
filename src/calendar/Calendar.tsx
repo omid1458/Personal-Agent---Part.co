@@ -2,14 +2,13 @@ import {useLayoutEffect,useMemo,useRef} from 'react'
 import {motion} from 'motion/react'
 import {
   Bell,CalendarCheck2,CalendarDays,Check,ChevronDown,Flag,
-  List,MapPin,Plus,Repeat2,Search,SlidersHorizontal,Sparkles,Table2,X
+  List,MapPin,Plus,Repeat2,Search,SlidersHorizontal,Table2,X
 } from 'lucide-react'
 import {Poster} from '../art/Poster'
-import type {Pal} from '../companions'
 import type {SectionProps} from '../conversation/Sections'
 import type {Workspace} from '../conversation/workspace'
 import {persian} from '../model'
-import {newTask,type OpenSheet} from './actions'
+import type {OpenSheet} from './actions'
 import {DateGrid,dateRange,PeriodArrows} from './DateGrid'
 import {clockText,labelDay,labelMonth,shiftMonth} from './dates'
 import {emptyFilters,filterItems,onDay,type Task} from './schedule'
@@ -20,8 +19,6 @@ type Props=SectionProps & {open:OpenSheet}
 
 export function CalendarActions({work,open}:Links){
   return <div className="cal-actions">
-    {work.planner.items.some(item=>item.sample)&&<button type="button" className="cal-sample" aria-label="بستن برنامهٔ نمونه"
-      onClick={work.planner.previewSample}>نمونه<X size={13}/></button>}
     <button className="round" type="button" aria-label="جست‌وجو در تقویم"
       onClick={e=>open({type:'search'},e.currentTarget)}><Search size={20}/></button>
     <button className="round" type="button" aria-label="فیلتر برنامه‌ها"
@@ -30,15 +27,10 @@ export function CalendarActions({work,open}:Links){
   </div>
 }
 
-export function CalendarDock({work,open,pal}:{pal:Pal}&Links){
+export function CalendarDock({open}:{open:OpenSheet}){
   return <div className="cal-dock">
-    <button type="button" className="cal-assist" onClick={event=>open({type:'agent'},event.currentTarget)}
-      aria-label={'برنامه‌ریزی با کمک '+pal.name}>
-      <span className="list-portrait"><Poster look={pal} expression="ready"/></span>
-      <span>از <bdi>{pal.name}</bdi> بخواه</span><Sparkles size={17} aria-hidden/>
-    </button>
-    <button type="button" className="cal-create" aria-label="افزودن کار یا رویداد"
-      onClick={event=>open(newTask(work.planner.selected),event.currentTarget)}><Plus size={25}/></button>
+    <button type="button" className="cal-create" aria-label="افزودن کار یا رویداد" aria-haspopup="dialog"
+      onClick={event=>open({type:'create'},event.currentTarget)}><Plus size={29} strokeWidth={2.1}/></button>
   </div>
 }
 
@@ -73,9 +65,9 @@ function AgendaItem({item,open,work}:Links&{item:Task}){
   </div>
 }
 
-function Agenda({entries,work,open,still,pals,chat}:Props&{entries:Map<number,Task[]>}){
+function Agenda({entries,work,open,still,pals}:Props&{entries:Map<number,Task[]>}){
   const {selected,day,period,system,items,previewSample}=work.planner
-  const pal=pals[chat.thread.agent]
+  const pal=pals[work.mainAgent]
   const selectedItems=entries.get(selected)??[]
   const next=period==='week'?[...entries].filter(([date,rows])=>date!==selected&&rows.length):[]
   return <motion.div key={selected} className="cal-agenda"
@@ -112,6 +104,7 @@ export function Calendar(props:Props){
   const week=period==='week'
   const hourly=week&&grid
   const page=useRef<HTMLElement>(null)
+  const sample=items.some(item=>item.sample)
   const hasFilters=Object.values(filters).some(Boolean)||filters.agent===0
   const entries=useMemo(()=>{
     const matching=filterItems(items,filters)
@@ -145,7 +138,9 @@ export function Calendar(props:Props){
         <button type="button" aria-pressed={!week} onClick={()=>setPeriod('month')}>ماه</button>
       </div>
     </div>
-    {(hasFilters||planner.temporary)&&<div className="cal-notices">
+    {(sample||hasFilters||planner.temporary)&&<div className="cal-notices">
+      {sample&&<button type="button" className="cal-sample" aria-label="بستن برنامهٔ نمونه"
+        onClick={planner.previewSample}>بستن نمونه<X size={14}/></button>}
       {hasFilters&&<button type="button" onClick={()=>planner.setFilters(emptyFilters)}>حذف فیلترها <X size={15}/></button>}
       {planner.temporary&&<span role="alert">ذخیره در مرورگر در دسترس نیست. تغییرات موقت‌اند.</span>}
     </div>}

@@ -7,6 +7,7 @@ import {SquiCircleFilterStatic} from '../Squircle'
 import {Atmosphere,useAtmosphere} from '../atmosphere/Atmosphere'
 import {trackTypingDirection} from './direction'
 import {Device} from './Device'
+import {clearSession} from './session'
 import {checkPersianWeight} from './typography'
 import {demo, type Variant} from './useSetup'
 import '../../vendor/bencho/LabelInput.css'
@@ -32,12 +33,14 @@ import '../atmosphere/weather.css'
 import '../conversation/home.css'
 import '../conversation/presence.css'
 import '../conversation/tour.css'
+import '../conversation/dock.css'
+import '../conversation/profile.css'
+import '../conversation/settings.css'
 
 const variants:Variant[]=[21,16]
 const requested=Number(new URL(location.href).searchParams.get('v'))
 const initial=variants.find(version=>version===requested)
 const mobile=matchMedia('(max-width:739px), (max-height:539px) and (pointer:coarse)')
-const motion=matchMedia('(prefers-reduced-motion: reduce)')
 
 function Guide({close}:{close:()=>void}){
   const ref=useRef<HTMLDialogElement>(null)
@@ -54,13 +57,13 @@ function Guide({close}:{close:()=>void}){
         <span>نام کاربری سازمانی <bdi>{demo.username}</bdi></span>
         <span>رمز عبور <bdi>{demo.password}</bdi></span>
       </div>
-      <p>بعد از معرفی آوا، تور آموزشی را انتخاب کن یا مستقیم دستیار خودت را بساز. در گفت‌وگو با دکمهٔ میکروفون می‌توانی «پخش نمونهٔ صوتی» را امتحان کنی.</p>
-      <p>از نوار پایین یا منوی سه‌نقطهٔ چت وارد «تقویم» شو. روز را انتخاب کن و برای ثبت کار یا رویداد روی + بزن. برای امتحان نماها، «دیدن برنامهٔ نمونه» را انتخاب کن.</p>
+      <p>بعد از معرفی آوا، «تور آموزشی» را انتخاب کن یا با «رد کردن تور آموزشی» وارد خانه شو. با دکمهٔ وسط اولین دستیار را بساز. همین دکمه بعداً چت دستیار اصلی‌ات را باز می‌کند. گوشی بالای چت برای تماس و میکروفون پایین برای نوشتن پیام با صداست.</p>
+      <p>از نوار پایین یا دکمهٔ + در چت وارد «تقویم» شو. روز را انتخاب کن، روی + بزن و «ساخت دستی» یا «با دستیار» را انتخاب کن. برای امتحان نماها، «دیدن برنامهٔ نمونه» را انتخاب کن.</p>
       <p>به دستیار بگو «فردا ساعت ۹ گزارش فروش رو یادم بنداز». روز و ساعت را بررسی و پیش‌نویس را ثبت کن. یادآور هنگام باز بودن آوا نمایش داده می‌شود.</p>
-      <p>مجوز اعلان و میکروفون با انتخاب خودت از مرورگر درخواست می‌شود. مرورگر ممکن است صدا را برای تشخیص گفتار ارسال کند.</p>
-      <p>کارها و رویدادهای هر طرح در همین مرورگر با نام مستعارت ذخیره می‌شوند. ساعت‌ها به وقت تهران هستند. گفت‌وگوها، دستیارها و نشانک‌ها تا شروع دوباره یا بارگذاری صفحه می‌مانند.</p>
+      <p>مجوز اعلان و میکروفون با انتخاب خودت از مرورگر درخواست می‌شود.</p>
+      <p>تقویم هر طرح در این مرورگر با نام اولیه‌ات ذخیره می‌شود. تغییر نام در پروفایل برنامه‌هایت را جابه‌جا نمی‌کند. ساعت‌ها به وقت تهران هستند. نام و تنظیمات دستیارها تا بستن تب یا شروع دوباره می‌مانند. بارگذاری مجدد، خانه را با گفت‌وگوهای خالی باز می‌کند.</p>
       <p>ورود، اتصال ابزارها و پاسخ‌های دستیار آزمایشی‌اند. برای ویرایش دستیار روی نامش در بالای مکالمه بزن.</p>
-      <p>با دکمهٔ وسط نوار پایین به دستیار فعال برگرد. از «خانه» خلاصهٔ روزت را ببین و روی وضعیت هوا بزن تا شهر، نور و آسمان را عوض کنی. همین تنظیمات در منوی سه‌نقطه هم هستند.</p>
+      <p>در «دستیار ها» یک دستیار را نگه دار یا روی آن راست‌کلیک کن تا دستیار اصلی را برای وسط نوار انتخاب کنی. در خانه برای تغییر نام، سمت یا عکس روی تصویر پروفایل بزن. برای تغییر نور و آسمان، وضعیت هوا را لمس کن.</p>
       <div className="guide-links">
         <a href="https://mobbin.com/screens/0a9953c0-5cc7-41a1-8218-88b5eaebca60?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp" target="_blank" rel="noreferrer">جدول هفته در Google Calendar</a>
         <a href="https://mobbin.com/flows/962651f8-b9e1-4fcb-9919-8f4a33d24f35?tab=screens&utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp" target="_blank" rel="noreferrer">افزودن کار در Todoist</a>
@@ -93,7 +96,9 @@ function Preview(){
   const [editorFor,setEditorFor]=useState<Variant|null>(null)
   const [epochs,setEpochs]=useState({21:0,16:0})
   const [guide,showGuide]=useState(false)
-  const [still,setStill]=useState(motion.matches)
+  const [paused,setPaused]=useState(false)
+  const restricted=sky.appearance.systemStill||sky.appearance.reduceMotion
+  const still=restricted||paused
   const single=selected??(narrow?editorFor??active:undefined)
   function choose(version?:Variant){
     select(version)
@@ -102,12 +107,15 @@ function Preview(){
     try{history.replaceState(null,'',url)}catch{/* File previews can restrict history changes. */}
   }
   function replay(version?:Variant){
+    const reset=variants.filter(id=>(!version||version===id)&&clearSession(id))
+    if(!reset.length)return false
     setEpochs(state=>({
-      21:state[21]+Number(version!==16),
-      16:state[16]+Number(version!==21)
+      21:state[21]+Number(reset.includes(21)),
+      16:state[16]+Number(reset.includes(16))
     }))
+    return true
   }
-  function pause(){setStill(value=>!value)}
+  function pause(){setPaused(value=>!value)}
   const info=()=>showGuide(true)
   useLayoutEffect(()=>{
     document.documentElement.toggleAttribute('data-still',still)
@@ -121,20 +129,17 @@ function Preview(){
       root.setProperty('--offset',viewport.offsetTop+'px')
     }
     const resize=()=>setNarrow(mobile.matches)
-    const sync=()=>setStill(motion.matches)
     measure()
     mobile.addEventListener('change',resize)
-    motion.addEventListener('change',sync)
     window.visualViewport?.addEventListener('resize',measure)
     window.visualViewport?.addEventListener('scroll',measure)
     return ()=>{
       mobile.removeEventListener('change',resize)
-      motion.removeEventListener('change',sync)
       window.visualViewport?.removeEventListener('resize',measure)
       window.visualViewport?.removeEventListener('scroll',measure)
     }
   },[])
-  const pauseLabel=still?'پخش حرکت':'توقف حرکت'
+  const pauseLabel=restricted?'کاهش حرکت فعال است':paused?'پخش حرکت':'توقف حرکت'
   const policy=still?'always':'never'
   return <AnimateUIProvider reducedMotion={policy}>
     <MotionConfig reducedMotion={policy}>
@@ -147,7 +152,7 @@ function Preview(){
               aria-pressed={single===id}>{id?<bdi>V{id}</bdi>:'هر دو'}</button>)}
           </nav>
           <div className="tools">
-            <button aria-label={pauseLabel} title={pauseLabel} onClick={pause}>
+            <button aria-label={pauseLabel} title={pauseLabel} onClick={pause} disabled={restricted}>
               {still?<Play size={18}/>:<Pause size={18}/>}</button>
             <button aria-label="شروع دوباره" title="شروع دوباره" onClick={()=>replay(single)}><RotateCcw size={18}/></button>
             <button aria-label="راهنمای ورود آزمایشی" title="راهنمای ورود آزمایشی" onClick={info}><Info size={19}/></button>
@@ -156,15 +161,13 @@ function Preview(){
         <div className="compare">
           {variants.map(id=>{
             const visible=!single||single===id
-            const other=id===21?16:21
-            const controls={appearance:()=>sky.display(true),grid:()=>choose(other),pause,replay:()=>replay(id),info}
             const blocked=editorFor!==null&&editorFor!==id
             return <div className="version" key={id} inert={blocked} hidden={!visible}
               onPointerDownCapture={()=>activate(id)} onFocusCapture={()=>activate(id)}>
               <div className="frame">
-                <Device key={epochs[id]} variant={id} still={still||blocked} controls={controls} visible={visible}
+                <Device key={epochs[id]} variant={id} still={still||blocked} help={info} signOut={()=>replay(id)} visible={visible}
                   paused={blocked||guide||sky.open}
-                  setEditor={setEditorFor} switchLabel={'نمایش طرح V'+other}/>
+                  setEditor={setEditorFor}/>
               </div>
               {!narrow&&<div className="caption"><bdi>V{id}</bdi>{id===21?'جمع آوا':'پشمالو'}</div>}
             </div>

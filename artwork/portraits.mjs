@@ -17,12 +17,12 @@ try {
   const {columns,rows,frames} = await page.evaluate(async size=>{
     const {colors,looks,styles,tempers,extras,outfits,columns,rows,portrait} = art
     const frames = []
-    function collect(look,expression) {
-      const layers = portrait(look,expression)
+    function collect(look,expression,climate) {
+      const layers = portrait(look,expression,climate)
       for (const [layer,index] of Object.entries(layers)) {
         if (index===undefined) continue
         if (frames[index] && frames[index].layer!==layer) throw Error('Atlas overlap '+index)
-        frames[index] ??= {layer,look,expression,...art.placement(index)}
+        frames[index] ??= {layer,look,expression,climate,...art.placement(index)}
       }
     }
     for (const style of styles.keys()) {
@@ -36,6 +36,7 @@ try {
           collect({...base,prop})
           for (const color of colors.keys()) collect({...base,prop,color},'hearing')
         }
+        for (const climate of [{cold:true},{wet:true},{sunny:true}]) collect(base,undefined,{wet:false,dark:false,cold:false,sunny:false,...climate})
         for (const action of ['thinking','working','speaking']) {
           for (const prop of [0,3,4]) collect({...base,prop},action)
         }
@@ -48,9 +49,9 @@ try {
     const body = scene.getObjectByName('character')
     const signals = scene.getObjectByName('signals')
     const baseNames = ['body','trim','ears']
-    window.bake = ({layer,look,expression})=>{
+    window.bake = ({layer,look,expression,climate})=>{
       for (const child of body.children) child.visible = true
-      draw({time:0,dt:0,aspect:1,still:true,expression,expressionAge:3,pal:look,
+      draw({time:0,dt:0,aspect:1,still:true,climate,expression,expressionAge:3,pal:look,
         x:0,y:0,focus:0,gazeX:.5,gazeY:.5,pressure:0,brushX:0,brushY:0,brush:0,speed:0,happyAge:-1})
       signals.position.y = -.101-body.position.y
       body.position.set(0,-.101,0)

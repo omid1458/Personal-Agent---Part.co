@@ -6,12 +6,12 @@ const sessionDate = Date.parse('2026-03-03T12:00:00Z')
 const ask = (q,previous=[]) => respond(q,previous,sessionDate)
 
 test('the first chat example makes a local meeting draft with the requested person and time',()=>{
-  const sample='برای امروز ساعت ۱۰ یک جلسه با خانم حبیبی خیا تنظیم کن.'
+  const sample='برای امروز ساعت ۱۰ یک جلسه با خانم حبیبی کیا تنظیم کن.'
   const reply=ask(sample,[ask(prompts.meetings)])
   assert.equal(reply.kind,'appointment')
   assert.equal(prompts.appointment,sample)
   assert.match(reply.source,/نمونه/)
-  assert.match(reply.rows[0].title,/خانم حبیبی خیا/)
+  assert.match(reply.rows[0].title,/خانم حبیبی کیا/)
   assert.match(reply.rows[0].detail,/امروز، ساعت ۱۰:۰۰/)
   assert.doesNotMatch(JSON.stringify(reply),/مشهد/)
   const edited=ask('برای امروز ساعت 14:30 یک جلسه با سارا تنظیم کن')
@@ -19,7 +19,7 @@ test('the first chat example makes a local meeting draft with the requested pers
   assert.match(edited.rows[0].detail,/۱۴:۳۰/)
   assert.equal(ask(sample.replace('۱۰','۲۵')).kind,'help')
   assert.equal(ask('یادداشت کن '+sample).kind,'note')
-  assert.equal(ask('جلسه با خانم حبیبی خیا را لغو کن').kind,'help')
+  assert.equal(ask('جلسه با خانم حبیبی کیا را لغو کن').kind,'help')
   assert.equal(ask('جلسه‌های مشهد را لیست کن').kind,'meetings')
 })
 

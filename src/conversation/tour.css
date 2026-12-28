@@ -44,25 +44,15 @@
 .duo .confirm-hint button{min-height:44px;flex:none;width:auto;color:var(--link)}
 .duo .guide-finish{grid-row:2;margin:5px var(--gutter)}
 .duo .dock-tour{
-  position:absolute;bottom:146px;inset-inline:var(--gutter);z-index:2;
+  position:absolute;bottom:var(--dock-space);inset-inline:var(--gutter);z-index:2;
 }
-.duo .history-view:has(.dock-tour) .hub-scroll{margin-bottom:calc(var(--dock-space) + 108px)}
+.duo .history-view:has(.dock-tour) .hub-scroll{
+  padding-bottom:calc(var(--dock-space) + 122px);scroll-padding-bottom:calc(var(--dock-space) + 122px);
+}
+.history-view:has(.dock-tour) .dashboard{padding-top:2cqh;gap:32px}
 @container phone (max-height:675px){
   .duo .coach p{font-size:12px;line-height:1.62}
   .coach{padding:3px;min-height:58px}
   .duo .editor[data-step] .coach{margin-bottom:1px}
-  .duo .dock-tour{bottom:128px}
   .coach button.coach-next{padding-inline:6px}
-  .duo .history-view:has(.dock-tour) .hub-scroll{margin-bottom:calc(var(--dock-space) + 89px)}
-}
-.duo .history-view:not(:has(.cal-dock)) .dock-tour{bottom:76px}
-.duo .history-view:has(.dock-tour) .hub-scroll:not([data-section=calendar]){
-  margin-bottom:0;padding-bottom:170px;scroll-padding-bottom:170px;
-}
-.history-view:has(.dock-tour) .dashboard{padding-top:2cqh;gap:32px}
-@container phone (max-height:675px){
-  .duo .history-view:not(:has(.cal-dock)) .dock-tour{bottom:64px}
-  .duo .history-view:has(.dock-tour) .hub-scroll:not([data-section=calendar]){
-    padding-bottom:146px;scroll-padding-bottom:146px;
-  }
 }

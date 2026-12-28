@@ -53,6 +53,7 @@ export function Editor({request,work,pals,close,saved,still,tour}:Props){
   const {planner}=work
   const {original}=request
   const [draft,setDraft]=useState<TaskDraft>(()=>({...request.draft}))
+  const intendedDuration=useRef<number|undefined>(undefined)
   const [issue,setIssue]=useState(request.problem)
   const [expanded,expand]=useState(!!request.draft.location&&!original)
   const [dateField,pick]=useState<'date'|'endDate'|'until'>()
@@ -79,6 +80,7 @@ export function Editor({request,work,pals,close,saved,still,tour}:Props){
     requestAnimationFrame(()=>target?.scrollIntoView({block:'nearest'}))
   }
   function change(values:Partial<TaskDraft>){
+    if('endDate' in values||('start' in values&&values.start===undefined))intendedDuration.current=undefined
     setDraft(old=>({...old,...values}))
     if(values.title!==undefined)touched(true)
     if(issue&&(values.date!==undefined||'endDate' in values||'start' in values||'end' in values||values.repeat||!draft.title))setIssue(undefined)
@@ -88,9 +90,15 @@ export function Editor({request,work,pals,close,saved,still,tour}:Props){
       change({start,end:draft.end??start})
       return
     }
-    const span=draft.start===undefined?(event?60:30):finish(draft)-draft.start
-    const end=Math.min(start+Math.max(1,span),1439)
+    // Clipping at midnight changes only the preview, not the duration for the next move.
+    const span=intendedDuration.current??(draft.start===undefined?(event?60:30):finish(draft)-draft.start)
+    intendedDuration.current=Math.max(1,span)
+    const end=Math.min(start+intendedDuration.current,1439)
     change({start,end:end>start?end:undefined})
+  }
+  function setEnd(end:number){
+    intendedDuration.current=undefined
+    change({end})
   }
   function dateControl(field:'date'|'endDate'|'until',title:string,empty=''){
     const value=draft[field]
@@ -179,7 +187,7 @@ export function Editor({request,work,pals,close,saved,still,tour}:Props){
           {timed&&<div className="cal-times">
             <div><span>شروع</span><Clock label="شروع" value={draft.start!} change={setStart}/></div>
             <div><span>پایان</span>{draft.end===undefined?<span>پایان روز</span>:
-              <Clock label="پایان" value={draft.end} change={end=>change({end})}/>}</div>
+              <Clock label="پایان" value={draft.end} change={setEnd}/>}</div>
           </div>}
           {conflict&&<div className="cal-caution" role="status">
             <AlertCircle size={17}/><span>با «{conflict.title}» تداخل دارد.</span>

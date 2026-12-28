@@ -1,4 +1,5 @@
 import {lines,type Clip} from './assistant'
+import {persianVoices,tones,voiceKey,type VoiceId,type Tone} from './voices'
 import question from '../../assets/voice/question.mp3'
 import appointment from '../../assets/voice/appointment.mp3'
 import meetings from '../../assets/voice/meetings.mp3'
@@ -29,11 +30,14 @@ type Events={done:()=>void,fail:()=>void,progress?:(value:number)=>void}
 // Reuse the element started by the user's tap for the following reply.
 let player:HTMLAudioElement|undefined
 
-export function play(clip:Clip,events:Events,spoken?:string){
+export function play(clip:Clip,events:Events,spoken?:string,id:VoiceId='ava'){
   let active=true
-  let retrying=false
   let halt=()=>{}
-  const timer=window.setTimeout(()=>end(false),20000)
+  let triedRecording=false
+  let triedSpeech=false
+  let attempt=0
+  const preset=tones[id as Tone]??tones.ava
+  const timer=window.setTimeout(()=>end(false),spoken?60000:20000)
   function stop(){
     if(!active)return
     active=false
@@ -48,42 +52,72 @@ export function play(clip:Clip,events:Events,spoken?:string){
   }
   function localSpeech(){
     // A rejected play promise and the media error event can both fire.
-    if(!active||retrying)return
-    retrying=true
+    if(!active||triedSpeech)return
+    triedSpeech=true
+    const ticket=++attempt
     halt()
+    const voices=persianVoices()
+    const choice=voices.find(voice=>voiceKey(voice)===id)
+    const voice=choice??voices[0]
+    const failed=()=>{
+      if(!active||ticket!==attempt)return
+      if(spoken||triedRecording)end(false)
+      else recording()
+    }
+    // Personal responses must be read by a local voice. A fixed recording
+    // with unrelated content cannot substitute for a calendar summary.
+    if(!voice||(!choice&&!spoken&&!triedRecording))return failed()
     try{
-      const voice=window.speechSynthesis?.getVoices().find(v=>v.localService&&/^fa([-_]|$)/i.test(v.lang))
-      if(!voice)return end(false)
       const speech=new SpeechSynthesisUtterance(spoken??lines[clip])
-      speech.lang='fa-IR'
+      speech.lang=voice.lang
       speech.voice=voice
-      speech.onend=()=>end(true)
-      speech.onerror=()=>end(false)
+      speech.rate=preset.rate
+      speech.pitch=preset.pitch
+      speech.onend=()=>{if(ticket===attempt)end(true)}
+      speech.onerror=failed
       halt=()=>{
         speech.onend=speech.onerror=null
         speechSynthesis.cancel()
       }
       speechSynthesis.speak(speech)
-    }catch{end(false)}
+    }catch{failed()}
   }
-  if(spoken){
-    localSpeech()
-    return stop
+  function recording(fromFile=false){
+    if(!active||triedRecording&&!fromFile)return
+    triedRecording=true
+    const ticket=++attempt
+    halt()
+    function fallback(unsupported=false){
+      if(!active||ticket!==attempt)return
+      // Windows WebKit can decode a file even when it rejects the same
+      // MP3 as a data URL. Only try the companion file in a local checkout.
+      if(unsupported&&!fromFile&&location.protocol==='file:')return recording(true)
+      if(triedSpeech)end(false)
+      else localSpeech()
+    }
+    try{
+      const sound=player??=new Audio()
+      sound.ontimeupdate=()=>{
+        if(active&&ticket===attempt&&sound.duration)events.progress?.(sound.currentTime/sound.duration)
+      }
+      sound.onended=()=>{if(ticket===attempt)end(true)}
+      sound.onerror=()=>{
+        // A queued event for the previous source can reach the reused player.
+        if(sound.error)fallback(sound.error.code===4)
+      }
+      halt=()=>{
+        sound.ontimeupdate=sound.onended=sound.onerror=null
+        sound.pause()
+        sound.removeAttribute('src')
+      }
+      sound.defaultPlaybackRate=preset.rate
+      sound.preservesPitch=preset.rate===1
+      sound.src=fromFile?new URL('../assets/voice/'+clip+'.mp3',location.href).href:recordings[clip]
+      sound.playbackRate=preset.rate
+      sound.play().catch(error=>fallback(error?.name==='NotSupportedError'))
+    }catch{fallback()}
   }
-  try{
-    const sound=player??=new Audio()
-    sound.ontimeupdate=()=>{
-      if(active&&sound.duration)events.progress?.(sound.currentTime/sound.duration)
-    }
-    sound.onended=()=>end(true)
-    sound.onerror=localSpeech
-    halt=()=>{
-      sound.ontimeupdate=sound.onended=sound.onerror=null
-      sound.pause()
-      sound.removeAttribute('src')
-    }
-    sound.src=recordings[clip]
-    sound.play().catch(localSpeech)
-  }catch{localSpeech()}
+  if(spoken||id.startsWith('local:'))localSpeech()
+  else recording()
   return stop
 }

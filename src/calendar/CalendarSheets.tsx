@@ -1,5 +1,5 @@
-import {useId,useState} from 'react'
-import {ArrowUp,CalendarDays,ChevronLeft,Flag,Folder,Mic,Search,Sparkles,Square,UserRound,X} from 'lucide-react'
+import {useState} from 'react'
+import {ArrowUp,PenLine,CalendarDays,ChevronLeft,Flag,Folder,Mic,Search,Sparkles,Square,UserRound,X} from 'lucide-react'
 import type {Pal} from '../companions'
 import {Poster} from '../art/Poster'
 import {textDirection} from '../duo/direction'
@@ -8,7 +8,7 @@ import type {SectionProps} from '../conversation/Sections'
 import {Layer} from '../conversation/Layer'
 import {useVoice} from '../conversation/useVoice'
 import {status} from '../conversation/Talk'
-import {reviewPlan,type CalendarSheet,type OpenSheet} from './actions'
+import {newTask,reviewPlan,type CalendarSheet,type OpenSheet} from './actions'
 import {MonthJump,timeLabel} from './DateGrid'
 import {labelDay,parts} from './dates'
 import {Details} from './Details'
@@ -108,18 +108,17 @@ const examples=[
   'هر شنبه ساعت ۱۰ تا ۱۱ جلسه با تیم محصول بذار'
 ]
 
-function AskPlanner({work,chat,pals,still,close,mascot,open}:Props){
+function AskPlanner({work,pals,still,close,mascot,open}:Props){
   const [text,setText]=useState('')
   const [error,setError]=useState(false)
   const voice=useVoice(true)
-  const disclosure=useId()
   const speaking=voice.activity!=='idle'
   const active=voice.activity==='listening'
   const remaining=300-text.trimEnd().length
   const append=(words:string)=>[text.trimEnd(),words].filter(Boolean).join(' ').slice(0,300)
   const entry=voice.partial?append(voice.partial):text
   const {selected,day,system}=work.planner
-  const [agent,setAgent]=useState(pals.length?chat.thread.agent:-1)
+  const [agent,setAgent]=useState(pals.length?work.mainAgent:-1)
   const pal=pals[agent]??mascot
   function dictate(){
     if(active)return voice.finish()
@@ -154,7 +153,7 @@ function AskPlanner({work,chat,pals,still,close,mascot,open}:Props){
         }}
         onChange={e=>{if(voice.error)voice.cancel();setText(e.target.value);setError(false)}}/>
       <div><CalendarDays size={17}/>{labelDay(selected,system)}
-        <button type="button" className="cal-dictate" aria-describedby={disclosure} data-active={speaking}
+        <button type="button" className="cal-dictate" data-active={speaking}
           aria-label={active?'پایان صحبت':speaking?'لغو ضبط':'گفتن برنامه با صدا'}
           onClick={dictate} disabled={remaining<2&&!speaking}>
           {speaking?<Square size={16} fill="currentColor"/>:<Mic size={21}/>}
@@ -164,7 +163,6 @@ function AskPlanner({work,chat,pals,still,close,mascot,open}:Props){
             <ArrowUp size={21}/></button>}
       </div>
     </form>
-    <p id={disclosure} className="cal-voice-note">مرورگر ممکن است صدا را برای تشخیص گفتار ارسال کند.</p>
     {voice.error&&<p role="alert" className="issue">{voice.error}</p>}
     {error&&<p role="alert" className="issue">نام کار و زمانش را بنویس یا یکی از نمونه‌ها را انتخاب کن.</p>}
     <div className="cal-examples">
@@ -178,7 +176,23 @@ function AskPlanner({work,chat,pals,still,close,mascot,open}:Props){
 export function CalendarSheets(props:Props){
   const {sheet,still,work,close}=props
   const {system,setSystem,selected,selectDay}=work.planner
+  const primary=props.pals[work.mainAgent]??props.mascot
   switch(sheet.type){
+    case 'create':return <Layer title="افزودن به تقویم" className="calendar-sheet cal-chooser" close={close} still={still}>
+      <p>{labelDay(selected,system)}</p>
+      <div className="menu-options">
+        <button type="button" className="cal-assist" onClick={()=>props.open({type:'agent'})}>
+          <span className="list-portrait"><Poster look={primary} expression="ready"/></span>
+          <span>با دستیار<small>برنامه‌ات را به <bdi>{primary.name}</bdi> بگو</small></span>
+          <ChevronLeft size={18}/>
+        </button>
+        <button type="button" className="cal-manual" onClick={()=>props.open(newTask(selected))}>
+          <span className="write-symbol"><PenLine size={21}/></span>
+          <span>ساخت دستی<small>عنوان، تاریخ و ساعت را وارد کن</small></span>
+          <ChevronLeft size={18}/>
+        </button>
+      </div>
+    </Layer>
     case 'form':return <Editor {...props} request={sheet}/>
     case 'details':return <Details {...props} item={sheet.item}/>
     case 'search':return <SearchPrograms {...props}/>
