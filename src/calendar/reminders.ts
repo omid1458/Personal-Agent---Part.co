@@ -1,6 +1,6 @@
 import {dueReminders,occurrenceFor,occursOn,type Task} from './schedule.ts'
 
-function alertMinute(row:Task){
+export function alertMinute(row:Task){
   return row.date*1440+(row.start??540)-(row.reminder??0)
 }
 
@@ -8,11 +8,32 @@ export function reminderKey(row:Task){
   return [row.id,row.date,alertMinute(row)].join('/')
 }
 
+// Include today and the previous six civil dates, regardless of the hour.
+export function notificationStartDay(today:number){
+  return today-6
+}
+
+// Each window covers one Tehran date. A recurring task can contribute one
+// occurrence per date, even if its reminder precedes the event by a day.
+export function recentReminders(items:Task[],now:number){
+  const rows:Task[]=[]
+  const today=Math.floor(now/1440)
+  const first=notificationStartDay(today)
+  for(let day=today;day>=first;day--){
+    const start=day*1440
+    rows.push(...dueReminders(items,start-1,Math.min(start+1439,now)))
+  }
+  return rows.sort((a,b)=>alertMinute(b)-alertMinute(a))
+}
+
 export function pendingAlerts(queue:Task[],items:Task[],previous:number,now:number,dismissed:Set<string>){
   const next=new Map<string,Task>()
+  const oldest=notificationStartDay(Math.floor(now/1440))*1440
   for(const entry of queue){
+    const minute=alertMinute(entry)
+    if(minute<oldest||minute>now)continue
     const row=items.find(item=>item.id===entry.id)
-    if(!row||row.reminder===undefined||!occursOn(row,entry.date))continue
+    if(!row||row.sample||row.reminder===undefined||!occursOn(row,entry.date))continue
     const current=occurrenceFor(row,entry.date)
     const key=reminderKey(current)
     if(!current.done&&!dismissed.has(key)&&key===reminderKey(entry))next.set(key,current)
@@ -34,8 +55,11 @@ export function readDismissed(key:string):Set<string>{
   return new Set()
 }
 
-export function markDismissed(key:string,seen:Set<string>,item:Task){
-  seen.add(reminderKey(item))
-  try{sessionStorage.setItem(key,JSON.stringify([...seen].slice(-256)))}
-  catch{ /* Storage can be disabled or at capacity. */ }
+export function saveDismissed(key:string,seen:Set<string>){
+  try{
+    sessionStorage.setItem(key,JSON.stringify([...seen]))
+    return true
+  }catch{
+    return false
+  }
 }

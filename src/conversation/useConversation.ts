@@ -18,13 +18,14 @@ export type Thread={
   draft:string
   turns:Message[]
   unread:boolean
-  stopped?:string
+  notification?:{index:number,receivedAt:number}
+  stopped:string[]
   pending:Pending|null
 }
 
 function blank(id:number,agent:number,draft=''):Thread{
   const now=Date.now()
-  return {id,agent,started:now,updated:now,draft,turns:[],unread:false,pending:null}
+  return {id,agent,started:now,updated:now,draft,turns:[],stopped:[],unread:false,pending:null}
 }
 
 function clearJob(job:Job){
@@ -39,10 +40,12 @@ export function useConversation(enabled:boolean,calendar:CalendarContext,voiceFo
   const [target,setTarget]=useState<number>()
   const serial=useRef(1)
   const jobs=useRef(new Map<number,Job>())
+  const reading=useRef<number|undefined>(undefined)
   const thread=threads.find(t=>t.id===id)!
   const voice=useVoice(enabled,voiceFor(thread.agent))
   const last=thread.turns.at(-1)
   const busy=thread.pending
+  const dictating=mode==='chat'&&['connecting','listening','finishing'].includes(voice.activity)
   const activity=busy?.phase??voice.activity
   const nextTurn=useRef<()=>void>(()=>{})
   const [micOff,pauseMic]=useState(false)
@@ -79,7 +82,14 @@ export function useConversation(enabled:boolean,calendar:CalendarContext,voiceFo
   },[enabled,mode])
 
   useLayoutEffect(()=>{
-    if(enabled&&mode!=='history'&&thread.unread)update(t=>({...t,unread:false}))
+    reading.current=enabled&&mode!=='history'?id:undefined
+    if(reading.current!==id||!thread.unread)return
+    function readVisible(){
+      if(!document.hidden)update(t=>({...t,unread:false}))
+    }
+    readVisible()
+    document.addEventListener('visibilitychange',readVisible)
+    return ()=>document.removeEventListener('visibilitychange',readVisible)
   },[enabled,mode,id,thread.unread])
 
   useLayoutEffect(()=>{
@@ -94,6 +104,12 @@ export function useConversation(enabled:boolean,calendar:CalendarContext,voiceFo
   function update(change:(t:Thread)=>Thread){
     setThreads(all=>all.map(t=>t.id===id?change(t):t))
   }
+  function readReplies(replies:Map<number,number>){
+    if(!replies.size)return
+    // A later reply must survive a concurrent “read all” for an older one.
+    setThreads(all=>all.map(t=>t.unread&&t.notification&&replies.get(t.id)===t.notification.index
+      ?{...t,unread:false}:t))
+  }
   function setDraft(draft:string){
     const updated=Date.now()
     update(t=>({...t,draft,updated}))
@@ -106,7 +122,7 @@ export function useConversation(enabled:boolean,calendar:CalendarContext,voiceFo
   }
   function send(raw:string,via:Turn['via']='text'){
     const question=raw.trim()
-    if(!question||busy||jobs.current.has(id))return
+    if(!question||busy||jobs.current.has(id)||(via==='text'&&dictating))return
     const answer=respond(question,thread.turns.map(t=>t.answer),thread.started,{...calendar,day:today()})
     const turn:Message={via,question,answer,time:Date.now()}
     setTarget(undefined)
@@ -115,7 +131,7 @@ export function useConversation(enabled:boolean,calendar:CalendarContext,voiceFo
     const job:Job={turn,handles:[]}
     jobs.current.set(id,job)
     update(t=>({
-      ...t,updated:turn.time,stopped:t.stopped===question?undefined:t.stopped,
+      ...t,updated:turn.time,stopped:t.stopped.filter(text=>text!==question),
       draft:via==='text'&&t.draft.trim()===question?'':t.draft,
       pending:{turn,phase:'thinking'}
     }))
@@ -127,7 +143,11 @@ export function useConversation(enabled:boolean,calendar:CalendarContext,voiceFo
       if(jobs.current.get(id)!==job)return
       jobs.current.delete(id)
       const completed=Date.now()
-      update(t=>({...t,pending:null,updated:completed,unread:true,turns:[...t.turns,turn]}))
+      const unread=reading.current!==id||document.hidden
+      update(t=>({
+        ...t,pending:null,updated:completed,unread,turns:[...t.turns,turn],
+        notification:unread?{index:t.turns.length,receivedAt:completed}:t.notification
+      }))
       if(lease?.active())voice.speak(answer,()=>nextTurn.current())
     },1560))
   }
@@ -138,7 +158,7 @@ export function useConversation(enabled:boolean,calendar:CalendarContext,voiceFo
       clearJob(job)
       if(mode==='talk'&&job.turn.via!=='text')update(t=>({...t,pending:null}))
       else update(t=>t.draft.trim()
-        ?{...t,pending:null,stopped:job.turn.question}
+        ?{...t,pending:null,stopped:[job.turn.question,...t.stopped]}
         :{...t,pending:null,draft:job.turn.question})
     }
     voice.cancel()
@@ -219,7 +239,7 @@ export function useConversation(enabled:boolean,calendar:CalendarContext,voiceFo
   }
 
   function create(agent:number,draft=''){
-    const empty=threads.find(t=>t.agent===agent&&!t.turns.length&&!t.draft.trim()&&!t.pending&&!t.stopped)
+    const empty=threads.find(t=>t.agent===agent&&!t.turns.length&&!t.draft.trim()&&!t.pending&&!t.stopped.length)
     if(empty){
       if(draft)setThreads(old=>old.map(t=>t.id===empty.id?blank(t.id,agent,draft):t))
       resume(empty.id)
@@ -245,8 +265,8 @@ export function useConversation(enabled:boolean,calendar:CalendarContext,voiceFo
   return {
     mode,thread,threads,last,voice,activity,expression:pose(),busy,target,
     send,stop,setDraft,open,create,resume,enterAgent,removeAgent,bookmark,back:()=>open('chat'),
-    dictate,micOff,toggleMic,interrupt,
-    dismissStopped:()=>update(t=>({...t,stopped:undefined})),
+    dictate,dictating,micOff,toggleMic,interrupt,readReplies,
+    dismissStopped:()=>update(t=>({...t,stopped:t.stopped.slice(1)})),
     listen:()=>{pauseMic(false);askAgain()},
     example:()=>{if(!jobs.current.has(id))voice.example(send)}
   }

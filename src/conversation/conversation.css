@@ -28,10 +28,6 @@
 .open-profile bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .header-portrait{display:block;width:35px;height:35px;position:relative;flex:none}
 .header-portrait .render-poster{inset:-15%}
-.conversation:not([data-mode=history]) .header-portrait::after{
-  content:"";position:absolute;bottom:0;inset-inline-end:0;background:#28b66e;border-radius:100%;
-  width:8px;height:8px;border:2px solid #fff;
-}
 .conversation .show-detail{display:flex;align-items:center;font-size:13px;gap:5px;min-height:44px;color:var(--blue)}
 .show-detail[aria-expanded=true] svg{rotate:-90deg}
 .talk-view{text-align:center}
@@ -70,7 +66,7 @@
 }
 .continue-question:hover{text-decoration:underline;text-underline-offset:3px}
 @media(hover:hover){
-  .open-history:hover,.open-profile:hover,.play-reply:hover,.chat-search button:hover,.conversation .round:hover,.reply-tools button:hover{background:#f3f3f7}
+  .open-history:hover,.open-profile:hover,.play-reply:hover,.chat-search button:hover,.reply-tools button:hover{background:#f3f3f7}
   .answer-row:is(button):hover .row-value strong{color:var(--accent)}
   .answer-row:is(button):hover .answer-detail{translate:-2px}
 }

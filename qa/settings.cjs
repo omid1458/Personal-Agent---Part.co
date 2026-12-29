@@ -90,7 +90,8 @@ async function settings(browser,size){
     await tap('.start-direct')
     await find('[data-home=true][data-empty=true] .dashboard').waitFor()
     assert.equal(await find('.new-agent,.open-settings').count(),0)
-    assert.ok(await find('[data-tab=apps]').isDisabled())
+    assert.equal(await find('[data-tab=apps]').getAttribute('aria-haspopup'),'dialog')
+    assert.equal(await find('.app-grid').count(),0)
     await tap('.open-account')
     const icon=await find('[data-destination=library] .library-glyph').evaluate(node=>{
       const css=getComputedStyle(node)

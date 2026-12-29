@@ -104,7 +104,7 @@ svg{display:block;flex-shrink:0}
 .phone h1{font-size:clamp(23px,7.25cqw,31px);line-height:1.55;font-weight:735;letter-spacing:-.45px;text-wrap:balance}
 .phone p{font-size:clamp(13.5px,3.7cqw,16px);color:var(--muted);line-height:1.9;font-weight:435;text-wrap:balance}
 .phone button{transition:transform .2s cubic-bezier(.2,.8,.24,1),background-color .18s ease,color .2s ease,box-shadow .25s ease}
-.phone button:active:not(:disabled){transform:scale(.967)}
+.phone:not(.duo) button:active:not(:disabled){transform:scale(.967)}
 .action,.field,.alternative,.back,.round-method,.success-icon{
   display:flex;align-items:center;justify-content:center;
 }
@@ -144,7 +144,7 @@ svg{display:block;flex-shrink:0}
 .otp-ok{direction:rtl}
 .spin{animation:spinning .82s linear infinite}
 @media (hover:hover){
-  .action:not(:disabled):hover,.round-method:hover{filter:brightness(.946);transform:translateY(-1px)}
+  .phone:not(.duo) .action:not(:disabled):hover,.phone:not(.duo) .round-method:hover{filter:brightness(.946);transform:translateY(-1px)}
   .dark .action.secondary:hover{filter:brightness(1.27)}
   .alternative:hover{color:var(--ink)}
   .back:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}

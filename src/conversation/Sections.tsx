@@ -1,3 +1,4 @@
+import {SlidingTabs} from './SlidingTabs'
 import {useLayoutEffect,useRef,useState} from 'react'
 import {motion} from 'motion/react'
 import {
@@ -40,10 +41,10 @@ export function Feed({chat,work,still}:SectionProps){
   const [stamp]=useState(Date.now)
   const [detail,expand]=useState<number>()
   return <div className="feed">
-    <div className="filters-row" role="group" aria-label="موضوع خبرها">
+    <SlidingTabs className="filters-row" label="موضوع خبرها">
       {['همه',...stories.map(s=>s.topic)].map(topic=><button type="button" key={topic}
         aria-pressed={work.topic===topic} onClick={()=>{work.filter(topic);expand(undefined)}}>{topic}</button>)}
-    </div>
+    </SlidingTabs>
     {stories.filter(s=>work.topic==='همه'||s.topic===work.topic).map(story=>{
       const prompt=ideas[story.id].prompt
       const answer=respond(prompt,[],stamp)
@@ -157,12 +158,10 @@ export function Library({work,chat,pals,still}:SectionProps){
     return included?[{thread,message,index}]:[]
   })).sort((a,b)=>saved?b.message.savedAt!-a.message.savedAt!:b.message.time-a.message.time)
   return <div className="collection">
-    <div className="library-tabs" role="group" aria-label="دسته‌بندی کتابخانه">
-      <motion.i aria-hidden initial={false} animate={{x:saved?'0%':'-100%'}}
-        transition={still?{duration:0}:{type:'spring',stiffness:400,damping:34}}/>
+    <SlidingTabs className="library-tabs" label="دسته‌بندی کتابخانه">
       <button type="button" aria-pressed={saved} onClick={()=>work.showCollection('saved')}>ذخیره‌ها</button>
       <button type="button" aria-pressed={!saved} onClick={()=>work.showCollection('notes')}>یادداشت‌ها</button>
-    </div>
+    </SlidingTabs>
     <motion.div className="library-list" key={work.collection} initial={still?false:{opacity:0,x:saved?15:-15}} animate={{opacity:1,x:0}}>
       {!entries.length&&<div className="no-items" role="status">
         <StateEmoji symbol={saved?'🔖':'📝'}/>

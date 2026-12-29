@@ -1,3 +1,4 @@
+import {SlidingTabs} from '../conversation/SlidingTabs'
 import {useState} from 'react'
 import {ArrowUp,PenLine,CalendarDays,ChevronLeft,Flag,Folder,Mic,Search,Sparkles,Square,UserRound,X} from 'lucide-react'
 import type {Pal} from '../companions'
@@ -63,12 +64,12 @@ function FiltersPanel({work,pals,close,still}:SheetProps){
     set(old=>({...old,...patch}))
   }
   return <Layer title="فیلتر برنامه‌ها" close={close} still={still} className="calendar-sheet cal-filters">
-    <div className="cal-chips" role="group" aria-label="نوع برنامه">
+    <SlidingTabs className="cal-chips" label="نوع برنامه">
       <button type="button" aria-pressed={!values.kind} onClick={()=>change({kind:undefined})}>همه</button>
       {Object.entries(kinds).map(([key,title])=><button type="button" key={key}
         aria-pressed={values.kind===key} onClick={()=>change({kind:key as Task['kind'],
           priority:key==='event'?undefined:values.priority})}>{title}</button>)}
-    </div>
+    </SlidingTabs>
     <div className="cal-fields">
       {values.kind!=='event'&&<label className="cal-field"><Flag size={18}/>اولویت
         <select aria-label="فیلتر اولویت" value={values.priority??''} onChange={e=>{
@@ -199,10 +200,10 @@ export function CalendarSheets(props:Props){
     case 'filters':return <FiltersPanel {...props}/>
     case 'agent':return <AskPlanner {...props}/>
     case 'jump':return <Layer title="رفتن به ماه و سال" close={close} still={still} className="calendar-sheet">
-      <div className="cal-chips" role="group" aria-label="نوع تقویم">
+      <SlidingTabs className="cal-chips" label="نوع تقویم">
         <button type="button" aria-pressed={system==='persian'} onClick={()=>setSystem('persian')}>شمسی</button>
         <button type="button" aria-pressed={system==='gregory'} onClick={()=>setSystem('gregory')}>میلادی</button>
-      </div>
+      </SlidingTabs>
       <MonthJump key={system} selected={selected} system={system} choose={date=>{selectDay(date);close()}}/>
     </Layer>
   }

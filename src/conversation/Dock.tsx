@@ -1,3 +1,5 @@
+import {Badge} from './Indicators'
+import {launch} from './launch'
 import {useRef,type KeyboardEvent,type PointerEvent} from 'react'
 import {motion,useMotionValue,useSpring} from 'motion/react'
 import {CalendarDays,House,LayoutGrid,MessagesSquare,Plus} from 'lucide-react'
@@ -14,16 +16,17 @@ type DockProps={
   data:SectionProps
   create:(button:HTMLElement)=>void
   manage:(agent:number,button:HTMLElement)=>void
+  construction:(button:HTMLElement)=>void
   navigate:(tab:keyof typeof icons)=>void
   top:()=>void
 }
 
-export function Dock({data,create,manage,navigate,top}:DockProps){
+export function Dock({data,create,manage,navigate,top,construction}:DockProps){
   const {chat,work,pals,still}=data
   const {section,mainAgent}=work
   const agent=pals[mainAgent]
   const primaryPress=useAgentPress(
-    button=>agent?chat.enterAgent(mainAgent):create(button),
+    button=>launch(button,()=>agent?chat.enterAgent(mainAgent):create(button)),
     agent?button=>manage(mainAgent,button):undefined
   )
   const current=section==='calendar'||section==='inbox'?section:
@@ -38,6 +41,7 @@ export function Dock({data,create,manage,navigate,top}:DockProps){
   function move(event:KeyboardEvent<HTMLElement>){
     const buttons=Array.from(nav.current!.querySelectorAll<HTMLButtonElement>('button:enabled'))
     const index=buttons.indexOf(event.target as HTMLButtonElement)
+    if(index<0||event.altKey||event.metaKey||event.ctrlKey)return
     const count=buttons.length
     const keys:Record<string,number>={
       ArrowLeft:(index+1)%count,ArrowRight:(index+count-1)%count,
@@ -75,7 +79,7 @@ export function Dock({data,create,manage,navigate,top}:DockProps){
     event.currentTarget.style.removeProperty('--shine-at')
     drag.set(0)
     if(!action.dragging||event.type!=='pointerup')return
-    const buttons=[...event.currentTarget.querySelectorAll<HTMLButtonElement>('button:enabled')]
+    const buttons=[...event.currentTarget.querySelectorAll<HTMLButtonElement>('button:enabled:not(.tools-info)')]
     const over=buttons.find(button=>{
       const box=button.getBoundingClientRect()
       return event.clientX>=box.left&&event.clientX<=box.right&&event.clientY>=box.top-12&&event.clientY<=box.bottom+12
@@ -91,7 +95,7 @@ export function Dock({data,create,manage,navigate,top}:DockProps){
     }}
     onPointerMove={track} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}>
     <GlassRim/>
-    <motion.span className="nav-indicator" aria-hidden initial={false}
+    <motion.span key={still?'indicator-'+current:'moving'} className="nav-indicator" aria-hidden initial={false}
       animate={{x:-100*selectedIndex+'%'}}
       transition={still?{duration:0}:{type:'spring',stiffness:510,damping:34,mass:.76}}>
       <motion.span className="nav-lens" style={{x:still?drag:offset}}/>
@@ -105,14 +109,18 @@ export function Dock({data,create,manage,navigate,top}:DockProps){
         </span>:<Plus aria-hidden size={25}/>}
       </button>
       const Icon=icons[item]
+      if(item==='apps'&&!toolsEnabled)return <button key={item} type="button" className="tools-info"
+        data-tab={item} aria-haspopup="dialog" aria-label="ابزارها، در حال ساخت" title="ابزارها در حال ساخت است"
+        onClick={event=>construction(event.currentTarget)}>
+        <span className="tab-symbol" aria-hidden><Icon size={24} strokeWidth={1.85}/></span>
+      </button>
       const selected=current===item
-      return <button type="button" key={item} data-tab={item} disabled={!toolsEnabled&&item==='apps'}
-        title={item==='apps'&&!toolsEnabled?'ابزارها فعلاً غیرفعال است':titles[item]}
-        aria-label={titles[item]} aria-current={selected?(section===item?'page':'location'):undefined}
+      return <button type="button" key={item} data-tab={item} title={titles[item]}
+        aria-label={titles[item]+(item==='inbox'&&unread?'، پاسخ خوانده‌نشده':'')} aria-current={selected?(section===item?'page':'location'):undefined}
         onClick={()=>section===item?top():navigate(item)}>
         <span className="tab-symbol" aria-hidden>
           <Icon size={24} strokeWidth={selected?2.35:1.85}/>
-          {item==='inbox'&&unread&&<i className="unread-dot"/>}
+          {item==='inbox'&&unread&&<Badge className="unread-dot"/>}
         </span>
       </button>
     })}

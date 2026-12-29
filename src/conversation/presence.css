@@ -1,19 +1,24 @@
 .duo .conversation[data-mode=chat] .art-trigger{
-  align-items:flex-start;justify-content:space-between;gap:4px;
+  align-items:flex-start;justify-content:space-between;gap:4px;pointer-events:none;
   min-height:44px;isolation:isolate;
 }
+.duo .conversation[data-mode=chat]{--portrait-height:clamp(110px,18.75cqh,166px)}
+.duo .conversation[data-mode=chat] .art-trigger>.round{pointer-events:auto}
 .duo .conversation .art-trigger .to-talk{color:var(--link)}
 .duo .conversation .art-trigger .presence{
   display:flex;flex-direction:column;align-items:center;min-width:0;width:54%;flex:none;
   text-align:center;position:relative;padding-bottom:4px;pointer-events:none;
+  margin-block-start:-8px;
 }
 .duo .presence .open-profile{
   display:flex;flex-direction:column;align-items:center;gap:0;justify-content:center;
-  border-radius:33px;padding:0;isolation:isolate;pointer-events:auto;
+  border-radius:33px;padding:0;isolation:isolate;pointer-events:auto;outline-offset:1px;
 }
 .duo .presence .header-portrait{
-  height:clamp(110px,18.75cqh,166px);width:min(44cqw,180px);overflow:visible;
-  pointer-events:none;transform-origin:50% 80%;scale:.8;
+  /* Lift the artwork within the button's transparent upper margin. Keep the
+     touch target, focus ring and call controls inside the safe area. */
+  height:var(--portrait-height);width:min(44cqw,180px);overflow:visible;
+  margin-block-start:-8px;pointer-events:none;transform-origin:50% 65%;scale:.8;
   transition:scale .42s cubic-bezier(.22,.71,.3,1);
 }
 .duo .presence[data-answering=true] .header-portrait{scale:1}
@@ -29,20 +34,11 @@
   max-width:min(53cqw,220px);margin-top:-10px;
 }
 .name-tag svg{color:var(--faint)}
-.presence-status{
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  min-height:25px;padding-top:4px;font-size:12px;font-weight:550;color:var(--secondary);
-}
-.presence-status i{
-  width:6px;height:6px;border-radius:50%;background:#21a778;box-shadow:0 0 0 3px #23b5841c;
-}
-.presence:is([data-cue=thinking],[data-cue=working],[data-cue=composing],[data-cue=speaking]) .presence-status i{
-  background:var(--link);box-shadow:0 0 0 3px var(--tint-soft);animation:live-status .86s ease-in-out infinite alternate;
-}
-@keyframes live-status{to{opacity:.42;scale:.76}}
 .duo .conversation[data-mode=chat] .chat-log{
-  padding-top:48px;margin-top:-36px;scroll-padding-top:42px;
-  mask-image:linear-gradient(transparent 0,#0002 8px,#000b 26px,#000 44px);
+  --fade-height:46px;
+  margin-top:-42px;padding-top:calc(var(--fade-height) + 6px);
+  scroll-padding-top:calc(var(--fade-height) + 6px);
+  mask-image:linear-gradient(transparent 0,#0001 14px,#0004 31px,#000 var(--fade-height));
 }
 .duo .empty-chat{justify-content:center;gap:14px}
 .duo .welcome-bubble{
@@ -82,18 +78,17 @@
 .duo .response .answer{background:var(--quiet)}
 .duo .compose-area{padding-inline:max(13px,4cqw)}
 .duo .composer{background:var(--quiet)}
-.duo .compose-area .add-tools{background:var(--control-dense)}
+.duo .compose-area>.round{background:var(--control-dense)}
 .duo .composer button:before{background:var(--action)}
 .duo .composer button{color:var(--opposite)}
-.duo .composer .dictate{color:var(--text)}
-.duo .composer .dictate:before{background:var(--tint-soft)}
+.duo .composer .add-tools,.duo .composer .send-message:disabled{color:var(--text)}
+.duo .composer .add-tools:before,.duo .composer .send-message:disabled:before{background:var(--tint-soft)}
 .duo .composer textarea::placeholder,.duo .chat-search input::placeholder{color:var(--faint)}
 .duo .typing{padding:9px 16px;gap:7px;align-self:start;border-radius:28px;background:var(--panel)}
-.duo .typing-dots i{background:currentColor}
 .duo .chat-view .scroll-end{background:var(--pane)}
 .duo .conversation .voice-error{color:#572807;background:#ffedda}
 @media(hover:hover){
-  .duo .presence .open-profile:hover .name-tag,.duo .suggestions button:hover,.duo .sample-meeting:hover,
+  .duo .presence .open-profile:hover .name-tag,
   .duo .reply-tools button:hover,.duo .chat-search button:hover{background:var(--control-dense)}
 }
 @container phone (max-height:690px){
@@ -101,18 +96,56 @@
   .duo .suggestions button{min-height:57px;font-size:12px;padding:7px 10px;gap:1px}
   .duo .sample-meeting{margin-top:8px;min-height:54px;padding:7px 10px;font-size:13px}
   .duo .suggestions button svg:first-child{width:17px;height:17px}
-  .duo .conversation .presence .header-portrait{height:87px}
-  .duo .presence-status{padding-top:2px;font-size:11.5px}
+  .duo .conversation[data-mode=chat]{--portrait-height:87px}
+  .duo .conversation .presence .header-portrait{margin-block-start:-3px}
 }
 @container phone (max-height:510px){
   .duo .conversation[data-mode=chat] .art-trigger{align-items:center}
-  .duo .conversation[data-mode=chat] .art-trigger .presence{max-width:48%}
-  .duo .conversation[data-mode=chat] .chat-log{padding-top:27px;margin-top:-15px;mask-image:linear-gradient(transparent,#000 24px)}
+  .duo .conversation[data-mode=chat]{--portrait-height:47px}
+  .duo .conversation[data-mode=chat] .art-trigger .presence{max-width:48%;margin-block-start:0}
+  .duo .presence .open-profile{outline-offset:-3px}
+  .duo .conversation[data-mode=chat] .chat-log{
+    --fade-height:23px;margin-top:-18px;mask-image:linear-gradient(transparent,#000 var(--fade-height));
+  }
   .duo .conversation .presence .open-profile{flex-direction:row;gap:1px}
   .duo .conversation .art-trigger .presence{padding:0}
-  .duo .conversation .art-trigger .presence .header-portrait{height:47px;width:50px}
+  .duo .conversation .art-trigger .presence .header-portrait{width:50px;margin-block-start:0}
   .duo .conversation .art-trigger .presence .name-tag{margin:0;max-width:24cqw;font-size:12px;min-height:24px;padding:2px 8px}
-  .duo .presence-status{min-height:21px;padding:0}
   .duo .empty-chat{justify-content:flex-start}
   .duo .compose-area{padding-block:3px}
+}
+
+
+
+/* One continuous writing surface from the suggestions to the input. */
+.duo .chat-view[data-prompt=true]{
+  flex:0 1 auto;margin:auto var(--gutter) 2px;max-height:100%;
+  border-radius:32px;isolation:isolate;
+  background:var(--sheen),var(--glass-fill);box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);
+}
+.duo .conversation[data-mode=chat] .chat-view[data-prompt=true] .chat-log{
+  padding:0 10px 4px;margin:0;mask-image:none;scroll-padding-top:8px;
+  border-radius:32px 32px 0 0;
+}
+.duo [data-prompt=true] .empty-chat{flex:none;padding-top:16px}
+.duo [data-prompt=true] .welcome-bubble{width:100%;padding:0}
+.duo [data-prompt=true] .welcome-bubble h2{font-size:17px;margin:0 10px 14px;text-align:start}
+.duo [data-prompt=true] .suggestions{display:flex;flex-direction:column;gap:5px;margin:5px 0 0}
+.duo .conversation [data-prompt=true] :is(.sample-meeting,.suggestions button){
+  display:flex;align-items:center;gap:9px;min-height:44px;padding:8px 12px;border-radius:20px;
+  font-size:14px;line-height:1.75;background:var(--control);box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;margin:0;width:100%;
+}
+.duo .conversation [data-prompt=true] .sample-meeting{font-weight:550}
+.duo [data-prompt=true] .sample-meeting .row-symbol{width:20px;height:20px;background:none;color:var(--link)}
+.duo [data-prompt=true] .suggestions button svg:first-child{width:20px;height:20px}
+.duo [data-prompt=true] .compose-area{padding:5px 7px 7px;gap:4px}
+.duo [data-prompt=true] .composer{background:transparent;box-shadow:none;padding-inline-start:6px;backdrop-filter:none}
+.duo [data-prompt=true] .composer:has(textarea:focus-visible){box-shadow:inset 0 0 0 1.5px var(--ring)}
+.duo [data-prompt=true] .composer .add-tools:before{background:none}
+.duo [data-prompt=true] .compose-area>.dictate{background:var(--control);box-shadow:var(--glass-edge)}
+@container phone (max-height:520px){
+  .duo .chat-view[data-prompt=true]{margin-inline:12px;border-radius:25px}
+  .duo [data-prompt=true] .compose-area{padding:3px 6px}
 }

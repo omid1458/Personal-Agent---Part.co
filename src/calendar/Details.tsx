@@ -10,6 +10,7 @@ import type {OpenSheet} from './actions'
 import {timeLabel} from './DateGrid'
 import {labelDay,parts} from './dates'
 import {reminderLabel} from './Editor'
+import {reminderKey} from './reminders'
 import {isOverdue,occurrenceFor,occursOn,priorities,repeats,type Task} from './schedule'
 
 type Props=SectionProps&{
@@ -63,6 +64,8 @@ export function Details({item,work,still,pals,close,open,visit}:Props){
   }
   return <Layer title={event?'جزئیات رویداد':'جزئیات کار'} close={close} still={still} className="calendar-sheet cal-inspect">
     <h3 dir="auto" data-tone={base.color??(event?'iris':'mint')}>{base.title}</h3>
+    {planner.readTemporary&&reminder&&planner.dismissed.has(reminderKey(current))&&
+      <p className="issue" role="alert">وضعیت خواندن یادآور فقط تا بازخوانی صفحه حفظ می‌شود.</p>}
     <div className="cal-fields">
       <button type="button" className="cal-field" onClick={()=>visit(date,id)} aria-label={'نمایش در تقویم، '+dayLabel(date)}>
         <CalendarDays size={19}/>

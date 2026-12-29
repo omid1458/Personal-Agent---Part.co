@@ -120,6 +120,18 @@
   .duo .active-role .customize{padding-inline:4px}
   .duo .team .options{gap:8px}
 }
+.duo .typing-caret{
+  z-index:12;position:absolute;inset:0 auto auto 0;width:2px;pointer-events:none;
+  background:var(--link,#1473ff);border-radius:2px;
+  animation:beam-blink 1.06s .32s ease-in-out infinite;
+}
+.duo .typing-caret[hidden]{display:none}
+.duo :is(input,textarea)[data-soft-caret]:focus{caret-color:transparent}
+@keyframes beam-blink{0%,32%,100%{opacity:1}55%,78%{opacity:0}}
+@media(forced-colors:active),(prefers-reduced-motion:reduce){
+  .duo .typing-caret{display:none}
+  .duo :is(input,textarea)[data-soft-caret]:focus{caret-color:auto}
+}
 [data-still] .duo:before,[data-still] .duo *,[data-still] .duo *:before,[data-still] .duo *:after{
   animation:none!important;transition:none!important;
 }

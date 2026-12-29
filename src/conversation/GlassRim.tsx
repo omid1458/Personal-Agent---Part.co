@@ -10,7 +10,7 @@ function capsule(width:number,height:number){
   if(!context)return
   const map=context.createImageData(width,height)
   const radius=Math.min(width,height)/2
-  const edge=Math.min(radius*.42,13)
+  const edge=Math.min(radius*.55,17)
   for(let y=0;y<height;y++){
     for(let x=0;x<width;x++){
       const dx=x+.5-Math.max(radius,Math.min(width-radius,x+.5))

@@ -1,3 +1,4 @@
+import {SlidingTabs} from '../conversation/SlidingTabs'
 import {useId,useRef,useState,type FormEvent} from 'react'
 import {motion} from 'motion/react'
 import {
@@ -159,12 +160,10 @@ export function Editor({request,work,pals,close,saved,still,tour}:Props){
       <div className="cal-form-scroll">
         {draft.sample&&<p className="cal-scope">با ذخیره، این نمونه به تقویم شخصی‌ات اضافه می‌شود.</p>}
         {scope&&<p className="cal-scope">{original.date!==undefined?'فقط این نوبت را ویرایش می‌کنی.':'تغییرات برای کل مجموعه ثبت می‌شود.'}</p>}
-        <div className="cal-switch form-kind" role="group" aria-label="نوع برنامه">
-          <motion.span aria-hidden initial={false} animate={{x:event?'-100%':'0%'}}
-            transition={still?{duration:0}:{type:'spring',stiffness:440,damping:35}}/>
+        <SlidingTabs className="cal-switch form-kind" label="نوع برنامه">
           <button type="button" aria-pressed={!event} onClick={()=>{pick(undefined);change({kind:'task',endDate:undefined})}}>کار</button>
           <button type="button" aria-pressed={event} onClick={()=>{pick(undefined);change({kind:'event'})}}>رویداد</button>
-        </div>
+        </SlidingTabs>
         <input className="cal-title-field" data-initial-focus={request.draft.title?undefined:true} aria-label={event?'عنوان رویداد':'عنوان کار'}
           placeholder={event?'نام رویداد':'چه کاری داری؟'} maxLength={140} autoComplete="off"
           value={draft.title} onChange={e=>change({title:e.target.value})} dir={textDirection(draft.title)}

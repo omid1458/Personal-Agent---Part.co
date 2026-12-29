@@ -1,3 +1,5 @@
+import {Badge} from './Indicators'
+import {launch} from './launch'
 import type {ReactNode} from 'react'
 import {
   ArrowUpLeft,AudioLines,CalendarDays,ChevronLeft,CircleCheck,Cloud,
@@ -31,15 +33,6 @@ const greetings={
   afternoon:'عصرت بخیر',dusk:'غروب بخیر',night:'شب بخیر'
 }
 
-export function WeatherChip(){
-  const {Icon,city,live,temperature,condition,display}=useAtmosphere()
-  return <button className="weather-chip" type="button" onClick={()=>display(true)}
-    aria-label={'زمان و آب‌وهوا، '+(live?city:'پیش‌نمایش')+'، '+condition+' '+temperature}>
-    <Icon size={20}/>{live?city:condition}
-    {temperature&&<bdi>{temperature}</bdi>}
-  </button>
-}
-
 type HomeProps={
   data:SectionProps
   nickname:string
@@ -68,7 +61,7 @@ export function Home({data,nickname,open,brief,create,manage}:HomeProps){
   const date=parts(day,system)
   const agent=pals[work.mainAgent]
   const primaryPress=useAgentPress(
-    ()=>chat.enterAgent(work.mainAgent),
+    button=>launch(button,()=>chat.enterAgent(work.mainAgent)),
     agent?button=>manage(work.mainAgent,button):undefined
   )
   const urgent=attention.length>0
@@ -88,36 +81,36 @@ export function Home({data,nickname,open,brief,create,manage}:HomeProps){
       </button>}
     </div>
     <div className="widgets">
-      <button type="button" className="widget attention" onClick={event=>{
-        if(urgent)brief(event.currentTarget,true)
-        else if(next)open({type:'details',item:next},event.currentTarget)
-        else open(newTask(day),event.currentTarget)
-      }}>
+      <button type="button" className="widget attention" onClick={({currentTarget})=>launch(currentTarget,()=>{
+        if(urgent)brief(currentTarget,true)
+        else if(next)open({type:'details',item:next},currentTarget)
+        else open(newTask(day),currentTarget)
+      })}>
         <span className="focus-symbol">{urgent?<Sparkles size={21}/>:next?<CalendarDays size={21}/>:<Plus size={23}/>}</span>
         <span className="focus-copy">
           <strong>{urgent?'نیاز به پیگیری':next?'در ادامهٔ امروز':'برنامهٔ امروز'}
-            {urgent&&<b>{persian(attention.length)}</b>}</strong>
+            {urgent&&<Badge className="follow-count" label={persian(attention.length)+' مورد'}>{persian(attention.length)}</Badge>}</strong>
           <span>{next?<>{next.start!==undefined&&<><bdi dir="ltr">{clockText(next.start)}</bdi> · </>}<bdi>{next.title}</bdi></>:
             today.length?'وقت آزادت رو برنامه‌ریزی کن':'اولین کار امروزت رو اضافه کن'}</span>
         </span>
         <ChevronLeft size={17} aria-hidden/>
       </button>
-      <button type="button" className="widget daily" onClick={e=>brief(e.currentTarget,false)}>
+      <button type="button" className="widget daily" onClick={({currentTarget})=>launch(currentTarget,()=>brief(currentTarget,false))}>
         <AudioLines size={21}/>مرور روز<ArrowUpLeft size={16}/>
       </button>
       <div className="widget shortcuts" role="group" aria-label="دسترسی سریع">
-        <button type="button" aria-label="کار جدید" onClick={e=>open(newTask(day),e.currentTarget)}><Plus size={21}/></button>
-        <button type="button" aria-label="یادداشت جدید" onClick={e=>{
+        <button type="button" aria-label="کار جدید" onClick={({currentTarget})=>launch(currentTarget,()=>open(newTask(day),currentTarget))}><Plus size={21}/></button>
+        <button type="button" aria-label="یادداشت جدید" onClick={({currentTarget})=>launch(currentTarget,()=>{
           if(agent)chat.create(work.mainAgent,'یادداشت کن ')
-          else create(e.currentTarget)
-        }}><NotebookText size={19}/></button>
-        <button type="button" aria-label="گفت‌وگوی صوتی" onClick={e=>agent?chat.enterAgent(work.mainAgent,'talk'):create(e.currentTarget)}><Phone size={19}/></button>
+          else create(currentTarget)
+        })}><NotebookText size={19}/></button>
+        <button type="button" aria-label="گفت‌وگوی صوتی" onClick={({currentTarget})=>launch(currentTarget,()=>agent?chat.enterAgent(work.mainAgent,'talk'):create(currentTarget))}><Phone size={19}/></button>
       </div>
-      <button className="widget day-widget" type="button" onClick={calendar} aria-label={'تقویم امروز، '+labelDay(day,system)}>
+      <button className="widget day-widget" type="button" onClick={e=>launch(e.currentTarget,calendar)} aria-label={'تقویم امروز، '+labelDay(day,system)}>
         <span>{weekday}</span><strong>{persian(date.day)}</strong><span>{month}</span>
         <CalendarDays size={18} aria-hidden/>
       </button>
-      <button className="widget tasks-widget" type="button" onClick={()=>work.visit('tasks')}>
+      <button className="widget tasks-widget" type="button" onClick={e=>launch(e.currentTarget,()=>work.visit('tasks'))}>
         <strong>کارها <ArrowUpLeft size={17}/></strong>
         {tasks.slice(0,3).map(task=><span className="tiny-task" key={task.id} data-tone={task.color}>
           <i/><bdi>{task.title}</bdi>

@@ -1,46 +1,50 @@
 /* A quiet reading surface under the text, clearer glass on floating controls. */
 :root[data-period]{
   color-scheme:light;
-  --text:#27202b;--secondary:#5e5260;--faint:#695e69;--opposite:#fffcf9;
-  --action:#28212c;--link:#783942;--focus:#99503a;--danger:#a41b3a;--success:#126441;
+  --text:#27202b;--secondary:#534653;--faint:#564a57;--opposite:#fffcf9;
+  --action:#28212c;--link:#783942;--focus:#99503a;--danger:#981736;--success:#126441;
   --base:#fff6f1;--quiet:#fffaf6d9;--pane:#ffffffe3;--control:#ffffff63;--control-dense:#fffcf8d9;
   --panel:rgb(255 253 251 / .46);--under:#8551670c;--edge-light:#fffffff5;--rim:#ffffffb3;
-  --shadow:#5a30351a;--line:#4527441d;--scrim:#47323f24;
+  --shadow:#5a30351a;--line:#4527441d;--scrim:#26335916;
   --tint:#ff8057;--tint-soft:#ffa76d38;--accent-bg:#ffd2b8;--sky-caption:#95402d;
   --card-radius:clamp(20px,6cqw,25px);
-  --card-color:rgb(255 255 255 / .64);
-  --card-edge:inset 0 .8px .6px #ffffffbf,inset 0 0 0 .6px #ffffff6b;
-  --card-shadow:0 3px 10px -5px #4a3b5120,0 12px 34px -17px #67405421;
-  --card-blur:blur(19px) saturate(1.32);
-  --glass-fill:rgb(255 255 255 / .38);
-  --glass-edge:inset 0 1px 1.2px #fffffff5,inset 1.2px 0 1.7px #ffffff7d,
-    inset -1px -.8px 1.5px #ffffffbf,inset 0 -3px 6px #60688112;
-  --depth-shadow:0 8px 18px -7px #42314529,0 2px 6px -1.5px #28344c13;
+  --card-color:rgb(255 255 255 / .39);
+  --card-edge:inset 0 1px 1px #ffffffb0,inset .7px 0 1px #ffffff61,inset -.7px -.7px 1px #ffffff55;
+  --card-shadow:0 5px 19px -12px #48567529;
+  --card-blur:blur(18px) saturate(1.18);
+  --glass-fill:rgb(255 255 255 / .34);
+  --glass-edge:inset 0 1px 1px #ffffffc4,inset 1px 0 1.4px #ffffff64,
+    inset -1px -.8px 1.3px #ffffff69,inset 0 -2px 4px #64728a0c;
+  --depth-shadow:0 5px 15px -7px #37446526,0 1px 4px -2px #28344c12;
   --glass-shadow:var(--glass-edge),var(--depth-shadow);
-  --glass-radius:11px;
-  --frost:blur(var(--glass-radius)) saturate(1.68);
-  --sheen:linear-gradient(147deg,#ffffff4d,transparent 37% 68%,#ffffff21);
+  --glass-radius:14px;
+  --frost:blur(var(--glass-radius)) saturate(1.24);
+  --sheen:linear-gradient(145deg,#ffffff20,transparent 40% 78%,#ffffff12);
+  --sheet-glass:rgb(248 249 255 / .33);
   --coat-weather:saturate(1);
   color:var(--text);background:var(--base);
 }
 :root[data-night=true]{
   color-scheme:dark;
-  --text:#fff8f4;--secondary:#e0d6df;--faint:#c4becf;--opposite:#211b2c;
-  --action:#fff2e4;--link:#ffbc9b;--focus:#ffbd90;--danger:#ffacb9;--success:#8de9c3;
+  --text:#fff8f4;--secondary:#ece6ef;--faint:#d8d4e5;--opposite:#211b2c;
+  --action:#fff2e4;--link:#ffbc9b;--focus:#ffbd90;--danger:#ffc2cb;--success:#8de9c3;
   --base:#161523;--quiet:#211d30e6;--pane:#272336e8;--control:#e4ecff15;--control-dense:#383245de;
   --panel:rgb(22 24 46 / .39);--under:#ffffff0d;--edge-light:#ffffff6b;--rim:#e4edff2a;
-  --shadow:#0503155c;--line:#ffffff24;--scrim:#15112752;
-  --card-color:rgb(54 56 80 / .55);
-  --card-edge:inset 0 .8px .8px #e3efff36,inset 0 0 0 .65px #dce7ff1c;
-  --card-shadow:0 3px 10px -5px #04091c21,0 12px 32px -17px #08051b57;
-  --glass-fill:rgb(75 85 113 / .23);
-  --glass-edge:inset .7px 1.1px 1.1px #fff6,inset .9px 0 2px #ffffff28,
-    inset -1px -.9px 1.4px #deeaff38,inset 0 -3px 6px #e8eaff08;
-  --depth-shadow:0 7px 21px -7px #03051763,0 2px 5px -1px #05102b26;
-  --sheen:linear-gradient(143deg,#fbfdff1c,transparent 36% 63%,#e3edff0d);
+  --shadow:#0503155c;--line:#ffffff24;--scrim:#080f2933;
+  --card-color:rgb(141 165 221 / .12);
+  --agenda-tint:56%;
+  --card-edge:inset 0 1px 1px #e3efff3d,inset .7px 0 1px #dae7ff21,inset -.7px -.7px 1px #dce7ff20;
+  --card-shadow:0 6px 20px -12px #08051b45;
+  --glass-fill:rgb(154 174 217 / .17);
+  --glass-edge:inset 0 1px 1px #fff5,inset .8px 0 1.2px #ffffff1f,
+    inset -.8px -.9px 1.2px #deeaff29,inset 0 -3px 6px #e8eaff06;
+  --depth-shadow:0 7px 21px -10px #03051759,0 1px 4px -2px #05102b26;
+  --sheen:linear-gradient(143deg,#fbfdff0d,transparent 46% 78%,#e3edff08);
+  --sheet-glass:rgb(17 24 48 / .4);
   --tint:#ff9b7c;--tint-soft:#ff9b7c2d;--accent-bg:#713d41;--sky-caption:#ffcda6;
 }
 :root[data-palette=dawn]{--sky-caption:#963965;--tint:#eb7897}
+:root[data-palette=dusk]{--card-color:rgb(31 23 54 / .25)}
 :root[data-palette=night]{--sky-caption:#aeeaff;--tint-soft:#aca4ff2e}
 :root:is([data-sky=rain],[data-sky=storm],[data-sky=cloud],[data-sky=fog],[data-sky=snow]){
   --coat-weather:saturate(.83) hue-rotate(7deg) brightness(.97);
@@ -70,13 +74,12 @@
 .duo :is(input,textarea)::selection{background:var(--accent-bg);color:var(--text)}
 .duo .system strong{font-family:var(--font-ui);letter-spacing:0}
 [data-period] :is(button,input,textarea,select){-webkit-tap-highlight-color:transparent}
-.duo button:active:not(:disabled),.weather-sheet button:active{scale:.975}
 .duo button:focus-visible,.weather-sheet :focus-visible{outline:2.5px solid var(--ring,var(--focus));outline-offset:2px}
 .duo select,.weather-sheet select{font-family:var(--font-ui);color:inherit}
 .duo option,.weather-sheet option{background:var(--base);color:var(--text)}
 .duo .back::before,.duo .conversation .round,
 .duo .profile-save,.duo .edit-account,.duo .empty-emblem,.duo .library-tabs,
-.duo .composer,.duo .weather-chip,.duo .chat-search,.board-tools .tools button{
+.duo .composer,.duo .chat-search,.board-tools .tools button{
   background:var(--sheen),var(--glass-fill);box-shadow:var(--glass-shadow);
   -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);
 }
@@ -152,8 +155,12 @@
 .duo .credential:has([aria-invalid=true]) label span{color:var(--danger)}
 .duo .layer-panel{background:var(--quiet);box-shadow:var(--sheet-shadow)}
 .duo .sheet-layer .layer-panel{
-  background:var(--sheen),color-mix(in srgb,var(--base) 72%,transparent);
-  -webkit-backdrop-filter:saturate(1.52) blur(26px);backdrop-filter:saturate(1.52) blur(26px);
+  --lip:clamp(36px,12cqw,54px);
+  border-radius:var(--lip) var(--lip) 0 0;
+  background:var(--sheet-glass);
+  box-shadow:inset 0 1.3px 1.2px var(--edge-light),inset 1px 0 1px var(--rim),
+    inset -1px 0 1px var(--rim),0 -7px 28px -15px var(--shadow);
+  -webkit-backdrop-filter:blur(31px) saturate(1.22);backdrop-filter:blur(31px) saturate(1.22);
 }
 .duo .conversation:has(.full-layer) .conversation-content{visibility:hidden}
 .duo .full-layer .layer-panel{
@@ -169,28 +176,37 @@
   --group:var(--control);--blue:var(--link);--hairline:var(--line);--ring:var(--focus);--accent:var(--link);
 }
 .duo .shade{background:var(--scrim)}
-.duo .conversation:has(.sheet-layer) .conversation-content{filter:blur(6px)}
-.duo .sheet-layer .layer-panel:before{background:var(--line)}
+.duo .conversation:has(.sheet-layer) .conversation-content{filter:blur(1.6px)}
+/* Some WebKit hosts report blur support but composite the sheet without
+   filtering its backdrop. Defocus the inert content in that case as well. */
+@supports (-webkit-backdrop-filter:blur(1px)) or (not (backdrop-filter:blur(1px))){
+  .duo .conversation:has(.sheet-layer) .conversation-content{filter:blur(12px);opacity:.76}
+  .duo:has(.cal-page) .sky-drops{mask-image:linear-gradient(#000 4%,#0003 12%,transparent 82%)}
+}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  :root[data-period]{--card-color:var(--quiet);--glass-fill:var(--quiet);--sheet-glass:var(--pane)}
+}
+.duo .sheet-layer .layer-panel:before{
+  width:36px;height:4px;left:calc(50% - 18px);top:9px;
+  background:color-mix(in srgb,var(--text) 23%,transparent);
+  box-shadow:0 1px 1px var(--rim);
+}
 .duo .layer-panel .profile-save{color:var(--link)}
 .duo .trait-tabs button,.duo .new-agent .name-field input::placeholder{color:var(--secondary)}
-.duo .trait-tabs [aria-pressed=true],.duo .cal-switch>span{
-  color:var(--text);background:var(--control-dense);box-shadow:var(--glass-shadow);
-}
 .duo .choices:not(.color) button{color:var(--text);background:var(--control);box-shadow:var(--glass-edge)}
 .duo .choices:not(.color) button[aria-pressed=true]{background:var(--tint-soft);box-shadow:inset 0 0 0 1.5px var(--focus),var(--glass-edge)}
 .duo .choices.color [aria-pressed=true] .swatch{outline-color:var(--ink)}
 .duo .studio-hero:before{opacity:.33}
-.duo .conversation .header-portrait:after{display:none}
 .duo .conversation .open-profile{background:transparent;box-shadow:none}
 /* Content uses a shared, quieter material. The optical edges belong to
    the floating controls above it, not to the individual rows inside a card. */
-.duo .conversation :is(.widget,.history-list,.library-list,.idea-list,.story,.task-list,.cal-page,
+.duo .conversation :is(.widget,.notice-row,.history-list,.library-list,.idea-list,.story,.task-list,.cal-page,
   .settings-group,.account-fields,.menu-options,.pref-group,.cal-fields,.answer-card,.sample-meeting,.suggestions button){
   background:var(--card-color);border:0;border-radius:var(--card-radius);
   box-shadow:var(--card-edge),var(--card-shadow);
   -webkit-backdrop-filter:var(--card-blur);backdrop-filter:var(--card-blur);
 }
-.duo .sheet-layer :is(.menu-options,.account-fields,.cal-fields){
+.duo .sheet-layer :is(.menu-options,.account-fields,.cal-fields,.notice-row){
   -webkit-backdrop-filter:none;backdrop-filter:none;
 }
 .duo :is(.history-list,.library-list,.idea-list,.task-list){padding:8px 13px}
@@ -207,12 +223,16 @@
   .start-agent>svg,.pref-link>svg:last-child,.cal-weekdays,.cal-title svg,.cal-empty>svg,.cal-field>svg:first-child,.cal-examples svg:first-child){
   color:var(--secondary);
 }
-.duo :is(.subject,.library-tabs i,.cal-details textarea,.cal-dictate),
-.duo .filters-row button:before,.duo .cal-switch:before,.duo .cal-today:before{background:var(--control)}
+.duo :is(.subject,.cal-details textarea,.cal-dictate),
+.duo .cal-switch:before,.duo .cal-today:before{background:var(--control)}
 .duo .cal-today:before{background:var(--tint-soft)}
+[data-night=true] .duo .cal-switch:before{background:rgb(13 17 45 / .18)}
+[data-night=true] .duo .cal-today{color:var(--text)}
+[data-night=true] .duo .cal-today:before,
+[data-night=true] .duo .cal-day[aria-current=date][aria-pressed=false] .cal-day-number{
+  background:rgb(8 15 37 / .32);color:var(--text)
+}
 .duo .history-snippet mark{color:var(--text);background:var(--accent-bg)}
-.duo .filters-row button[aria-pressed=true]{color:var(--opposite)}
-.duo .filters-row button[aria-pressed=true]:before{background:var(--action)}
 .duo .notification-page[data-state=granted] .notice-example{background:color-mix(in srgb,var(--quiet) 87%,var(--success))}
 .duo .task-line[data-located=true]{background:var(--control);box-shadow:0 0 0 6px var(--control)}
 .duo .task-list [data-group=overdue] .task-schedule,.duo .confirm-remove button:first-of-type,
@@ -229,7 +249,6 @@
 .duo .cal-hour button[data-current=true]{background:var(--tint-soft)}
 .duo .cal-confirm button[data-danger=true]{background:var(--tint-soft)}
 .duo .cal-prompt .cal-dictate[data-active=true]{background:#b6203c;color:white}
-.duo .task-toast{background:#242036e8;backdrop-filter:blur(15px)}
 [data-night=true] .cal-line[data-tone],[data-night=true] .cal-block[data-tone]{
   --wash:color-mix(in srgb,var(--dot) 19%,var(--base));--tone:color-mix(in srgb,var(--dot) 35%,#fff)
 }
@@ -250,8 +269,8 @@
   .duo .service-row:hover,.duo .history-item:hover,.duo .start-agent:hover,.duo .story-actions button:hover,.duo .quick-actions button:hover,
   .duo .trait-tabs button[aria-pressed=false]:hover,.duo .cal-arrows button:hover,.duo .cal-board-toggle:hover,.duo .cal-day[aria-pressed=false]:hover .cal-day-number,
   .board-tools .tools button:hover,.guide button:hover{background:var(--under)}
-  .duo .conversation .round:not(.new-chat):hover,.duo .services button[aria-pressed=false]:hover,
-  .duo .credential button:hover,.duo .weather-chip:hover{background:var(--control-dense)}
+  .duo .services button[aria-pressed=false]:hover,
+  .duo .credential button:hover{background:var(--control-dense)}
 }
 @media(max-width:739px),(max-height:539px) and (pointer:coarse){
   [data-period] .frame{box-shadow:none}
@@ -259,11 +278,11 @@
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
   :root[data-period]{
     --quiet:var(--base);--control:var(--base);--panel:var(--base);--pane:var(--base);--frost:none;--rim:var(--line);
-    --card-color:var(--base);--glass-fill:var(--base);--card-blur:none;
+    --card-color:var(--base);--glass-fill:var(--base);--card-blur:none;--agenda-tint:100%;
     --card-edge:inset 0 0 0 1px var(--secondary);--glass-edge:var(--card-edge);--sheen:none;
   }
   .duo .sheet-layer .layer-panel{background:var(--base);-webkit-backdrop-filter:none;backdrop-filter:none}
-  .duo .conversation:has(.sheet-layer) .conversation-content{filter:none}
+  .duo .conversation:has(.sheet-layer) .conversation-content{filter:none;opacity:1}
   .duo .shade{background:color-mix(in srgb,var(--base) 87%,transparent)}
   .sky-scene{opacity:.25}
 }

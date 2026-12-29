@@ -1,0 +1,84 @@
+.scene{
+  position:relative;display:block;flex:none;width:110px;aspect-ratio:1;
+  isolation:isolate;pointer-events:none;direction:ltr;
+}
+.scene-face,.signal-cut{position:absolute;inset:0}
+.scene-face .render-poster{inset:-10%}
+.scene-sign{
+  position:absolute;bottom:6%;right:3%;width:32%;aspect-ratio:1;
+  display:grid;place-items:center;background:var(--action);color:var(--opposite);
+  border-radius:50%;box-shadow:0 2px 6px var(--shadow);
+}
+.scene-sign svg{width:63%;height:63%;stroke-width:2.4}
+.scene[data-scene=offline] .scene-face{animation:break-signal .68s steps(1) 2}
+.signal-cut{
+  opacity:0;filter:hue-rotate(119deg) saturate(1.7);
+  animation:interference .68s steps(1) 2;
+}
+@keyframes break-signal{
+  0%,20%,32%,100%{transform:none}
+  12%,26%{transform:translateX(-2px);filter:drop-shadow(3px 0 #23d8d694)}
+  15%,29%{transform:translateX(1px);filter:drop-shadow(-2px 0 #f572a8aa)}
+}
+@keyframes interference{
+  0%,34%,100%{opacity:0}
+  5%,21%{opacity:.94;clip-path:inset(43% 0 42%);translate:10% 0}
+  12%,25%{opacity:.8;clip-path:inset(21% 0 63%);translate:-12% 0}
+  16%,31%{opacity:.94;clip-path:inset(66% 0 22%);translate:8% 0}
+}
+.scene[data-scene=error] .scene-face{animation:double-take .61s cubic-bezier(.2,.8,.36,1) both}
+.scene[data-scene=error] .scene-sign{background:#b22b47;animation:try-again .72s .24s ease-out backwards;color:white}
+@keyframes try-again{from{transform:rotate(-190deg) scale(.5);opacity:0}}
+@keyframes double-take{
+  0%{scale:.93;rotate:4deg}
+  45%{scale:1.04;rotate:-9deg}
+  100%{rotate:-4deg}
+}
+.release-check .scene{width:76px;margin:0 auto 5px}
+.retry-screen{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:12px;padding:12px;overflow:auto;text-align:center;color:var(--text);
+}
+.retry-screen .scene-face{display:grid;place-items:center;font-size:min(85px,21cqh);line-height:1}
+.retry-screen .scene-sign{font-weight:770;font-size:19px}
+.retry-screen h2{font-size:19px;outline:none}
+.retry-screen button{min-height:44px;padding-inline:24px;font-weight:625}
+.retry-screen button+button{color:var(--link)}
+.construction-sheet .layer-scroll{text-align:center}
+.construction-sheet p{font-size:15px;line-height:1.8;text-wrap:pretty;margin:6px auto 16px}
+.scene[data-scene=construction]{width:min(43cqw,26cqh,164px);margin:3px auto 14px}
+.scene[data-scene=construction] .scene-face{animation:on-site 2.7s ease-in-out infinite;transform-origin:50% 80%}
+.safety-helmet{
+  position:absolute;top:3%;left:18%;width:64%;height:28%;border-radius:52% 52% 14% 14% / 95% 95% 13% 13%;
+  background:radial-gradient(ellipse at 38% 30%,#fff896,#ffc638 48%,#dd7622 98%);
+  box-shadow:inset 1px 2px 2px #ffffca90,0 5px 5px #36134335;rotate:-6deg;
+}
+.safety-helmet:before,.safety-helmet:after{content:"";position:absolute}
+.safety-helmet:before{
+  width:20%;height:98%;left:40%;top:-5%;border-radius:32%;
+  background:linear-gradient(100deg,#ef932c,#fff390 27%,#f6b432 75%,#eb922d);
+  box-shadow:3px 0 4px #a95e272e;
+}
+.safety-helmet:after{
+  inset:84% -9% -8%;background:linear-gradient(#ffeb76,#faaf26 70%,#df7824);
+  border-radius:50% 50% 28% 28% / 80% 80% 30% 30%;box-shadow:0 4px 4px #52214433;
+}
+.site-barrier{
+  position:absolute;bottom:6%;width:82%;height:13%;left:9%;border-radius:5px;
+  background:repeating-linear-gradient(124deg,#ff8333 0 10%,#fff5dc 10% 20%);
+  box-shadow:inset 0 2px 2px #fff8,inset 0 -3px 4px #732e172c,0 3px 6px #29153038;
+}
+.site-barrier:after,.site-barrier:before{
+  content:"";position:absolute;top:100%;width:8%;height:58%;border-radius:0 0 3px 3px;
+  background:linear-gradient(90deg,#813912,#ffb448 45%,#da6331);
+}
+.site-barrier:before{left:10%}
+.site-barrier:after{right:10%}
+.site-hammer{
+  position:absolute;bottom:20%;left:0;width:24%;height:24%;
+  color:#524568;fill:#d7deec;stroke-width:1.65;filter:drop-shadow(0 3px 3px #24174642);
+  transform:scaleX(-1);transform-origin:78% 88%;animation:hammer-tap 2.7s ease-in-out infinite;
+}
+@keyframes on-site{0%,55%,100%{translate:0 0}25%,38%{translate:0 3%;rotate:-4deg}31%{translate:0 -1%}}
+@keyframes hammer-tap{0%,52%,100%{rotate:-10deg}17%,31%{rotate:22deg}25%,39%{rotate:-38deg}}
+@container phone (max-height:390px){.retry-screen{gap:4px}.retry-screen .scene{width:58px}}

@@ -36,7 +36,8 @@ export function useWorkspace(variant:number,nickname:string,tour:boolean,session
   const [section,change]=useState<Section>(tour?'inbox':'home')
   const scrollPositions=useRef<Partial<Record<Section,number>>>({})
   const [taskTarget,locate]=useState<number>()
-  const [added,showAdded]=useState<Task>()
+  const [confirmations,setConfirmations]=useState<{key:number,itemId?:number}[]>([])
+  const nextConfirmation=useRef(0)
   const [direction,slide]=useState(1)
   const [preferences,setPreferences]=useState<Record<number,AgentOptions>>(session?.preferences??{})
   const [defaultVoice,setDefaultVoice]=useState<VoiceId>(session?.defaultVoice??'ava')
@@ -75,15 +76,23 @@ export function useWorkspace(variant:number,nickname:string,tour:boolean,session
   }
 
   useEffect(()=>{
-    if(!added)return
-    const timer=window.setTimeout(()=>showAdded(undefined),4500)
-    return ()=>window.clearTimeout(timer)
-  },[added])
+    // Another tab can remove a scheduled item while its receipt is queued.
+    setConfirmations(entries=>{
+      const active=entries.filter(entry=>entry.itemId===undefined||planner.items.some(item=>item.id===entry.itemId))
+      return active.length===entries.length?entries:active
+    })
+  },[planner.items])
+  function confirm(item?:Task){
+    const row={key:nextConfirmation.current++,itemId:item?.id}
+    setConfirmations(entries=>[row,...entries.filter(entry=>entry.itemId!==row.itemId)])
+  }
+  function dismissConfirmation(key:number){
+    setConfirmations(entries=>entries.filter(entry=>entry.key!==key))
+  }
 
   function visit(next:Section,taskId?:number){
     if(next==='apps'&&!toolsEnabled)return
     locate(taskId)
-    showAdded(undefined)
     slide(sections.indexOf(next)>sections.indexOf(section)?-1:1)
     change(next)
   }
@@ -101,13 +110,13 @@ export function useWorkspace(variant:number,nickname:string,tour:boolean,session
   }
   function add(input:TaskDraft){
     const item=planner.save({...input,author:agents[input.agent]?.profile.name})
-    showAdded(item)
+    confirm(item)
   }
   function saveSettings(agent:number,next:AgentOptions,routines:Task[],name:string){
     setPreferences(old=>({...old,[agent]:next}))
     planner.saveRoutines(agent,name,routines)
   }
-  return {section,direction,visit,scrollPositions,collection,showCollection,topic,filter,added,showAdded,taskTarget,
+  return {section,direction,visit,scrollPositions,collection,showCollection,topic,filter,confirmations,confirm,dismissConfirmation,taskTarget,
     account,setAccount,calendarOwner,mainAgent,setMainAgent,removeAgent,
     agents,preferences,defaultVoice,voiceFor,saveVoice,addAgent,editAgent,options,saveSettings,planner,tasks:planner.tasks,add,locate}
 }

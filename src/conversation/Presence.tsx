@@ -3,7 +3,6 @@ import {ChevronLeft} from 'lucide-react'
 import type {Pal} from '../companions'
 import {Stage} from '../art/Stage'
 import type {Expression} from '../art/expression'
-import {status} from './Talk'
 import type {ConversationState} from './useConversation'
 
 type Props={
@@ -27,18 +26,16 @@ export function Presence({pal,still,chat,settings,saved}:Props){
     return ()=>window.clearTimeout(timer)
   },[replies])
 
-  const drafting=!!thread.draft.trim()
-  const active=activity!=='idle'
-  function presence():[Expression,string]{
-    if(active)return [expression,status[activity]]
-    if(voice.error)return ['curious','آمادهٔ گفت‌وگوی متنی']
-    if(saved)return ['delight','در تقویم ثبت شد']
-    if(drafting)return ['composing','در انتظار پیامت']
-    if(delivered)return ['acknowledge','پاسخ آماده است']
-    if(thread.stopped)return ['curious','پاسخ متوقف شد']
-    return [replies?'idle':'ready','آمادهٔ گفت‌وگو']
+  function presence():Expression{
+    if(activity!=='idle')return expression
+    if(voice.error)return 'curious'
+    if(saved)return 'delight'
+    if(thread.draft.trim())return 'composing'
+    if(delivered)return 'acknowledge'
+    if(thread.stopped.length)return 'curious'
+    return replies?'idle':'ready'
   }
-  const [cue,label]=presence()
+  const cue=presence()
   return <h1 className="presence" data-answering={activity==='thinking'||activity==='working'||activity==='speaking'} data-cue={cue} tabIndex={-1}>
     <button type="button" className="open-profile" aria-label={'تنظیمات دستیار '+pal.name}
       onClick={e=>settings(e.currentTarget)}>
@@ -47,8 +44,5 @@ export function Presence({pal,still,chat,settings,saved}:Props){
       </span>
       <span className="name-tag"><bdi>{pal.name}</bdi><ChevronLeft size={13} aria-hidden/></span>
     </button>
-    <span className="presence-status" role="status" aria-atomic="true">
-      <i aria-hidden/>{label}
-    </span>
   </h1>
 }

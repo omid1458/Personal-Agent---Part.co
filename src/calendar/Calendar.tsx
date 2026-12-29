@@ -1,3 +1,4 @@
+import {SlidingTabs} from '../conversation/SlidingTabs'
 import {useLayoutEffect,useMemo,useRef} from 'react'
 import {motion} from 'motion/react'
 import {
@@ -126,19 +127,17 @@ export function Calendar(props:Props){
     selectDay(week?selected+delta*7:shiftMonth(selected,delta,system))
   }
   const title=labelDay(selected,system)
-  return <section className="cal-page" ref={page} data-hourly={hourly} aria-label="تقویم شخصی">
+  return <section className="cal-content" ref={page} data-hourly={hourly} aria-label="تقویم شخصی">
     <div className="cal-bar">
       <button type="button" className="cal-title" onClick={event=>open({type:'jump'},event.currentTarget)}
         aria-label={'رفتن به ماه و سال، '+labelMonth(selected,system)}>
         {labelMonth(selected,system)}<ChevronDown size={16}/>
       </button>
       <button type="button" className="cal-today" onClick={()=>selectDay(day)}>امروز</button>
-      <div className="cal-switch" role="group" aria-label="نمای تقویم">
-        <motion.span aria-hidden initial={false} animate={{x:week?'0%':'-100%'}}
-          transition={still?{duration:0}:{type:'spring',stiffness:440,damping:35}}/>
+      <SlidingTabs className="cal-switch" label="نمای تقویم">
         <button type="button" aria-pressed={week} onClick={()=>setPeriod('week')}>هفته</button>
         <button type="button" aria-pressed={!week} onClick={()=>setPeriod('month')}>ماه</button>
-      </div>
+      </SlidingTabs>
     </div>
     {(sample||hasFilters||planner.temporary)&&<div className="cal-notices">
       {sample&&<button type="button" className="cal-sample" aria-label="بستن برنامهٔ نمونه"
@@ -155,7 +154,7 @@ export function Calendar(props:Props){
       <div className="cal-agenda-heading">
         <h2 aria-live="polite">{!hourly&&selected===day?'امروز، ':''}{hourly?'ساعت‌های هفته':title}</h2>
         {week&&<button className="cal-board-toggle" type="button" aria-pressed={hourly}
-          aria-label={hourly?'فهرست برنامه‌ها':'جدول ساعتی هفته'} onClick={()=>setGrid(!grid)}>
+          aria-label="جدول ساعتی هفته" onClick={()=>setGrid(!grid)}>
           {hourly?<List size={19}/>:<Table2 size={19}/>}
         </button>}
         <PeriodArrows unit={week?'هفته':'ماه'} move={move}/>

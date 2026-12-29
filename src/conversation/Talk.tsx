@@ -1,3 +1,4 @@
+import {Thinking} from './Indicators'
 import {useLayoutEffect, useRef, useState} from 'react'
 import {motion} from 'motion/react'
 import {
@@ -168,7 +169,7 @@ export function Talk({pal,still,chat,behavior,calendar}:TalkProps){
     <div className="activity-line">
       {voice.error?<p className="voice-error" role="alert">{voice.error}</p>:<>
         <VoiceRipple/>
-        {cue&&<span role="status">{cue}</span>}
+        {chat.busy?<Thinking label={cue} still={still}/>:cue&&<span role="status">{cue}</span>}
       </>}
     </div>
     <TalkControls chat={chat}/>

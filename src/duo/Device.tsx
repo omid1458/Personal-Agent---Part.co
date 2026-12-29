@@ -7,10 +7,13 @@ import {Status} from '../Phone'
 import {Brand} from '../EntryParts'
 import {persian} from '../model'
 import {steps, useSetup, type Variant} from './useSetup'
+import {TypingCaret} from './TypingCaret'
 import {Login} from './Login'
 import {Notifications} from './Notifications'
 import {Nickname, Services} from './Onboarding'
 import {Welcome} from './Welcome'
+import {ToastStack,useConnection} from '../conversation/ToastStack'
+import {ScreenBoundary} from '../conversation/Scenes'
 import {Conversation} from '../conversation/Conversation'
 
 type DeviceProps={
@@ -21,6 +24,7 @@ type DeviceProps={
 
 export function Device({variant,still,help,signOut,visible,paused,setEditor}:DeviceProps){
   const setup=useSetup(variant)
+  const connection=useConnection()
   const {now}=useAtmosphere()
   const {page,react}=setup
   const scroller=useRef<HTMLDivElement>(null)
@@ -49,7 +53,8 @@ export function Device({variant,still,help,signOut,visible,paused,setEditor}:Dev
     data-view={page} data-reaction={setup.reaction} data-version={variant} aria-label={'آوا، طرح '+persian(variant)}>
     <SkyScene still={still||paused||!visible}/>
     <Status time={now.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})}/>
-    {page==='conversation'?<Conversation setup={setup} still={still} visible={visible} paused={paused}
+    <ScreenBoundary>
+    {page==='conversation'?<Conversation connection={connection} setup={setup} still={still} visible={visible} paused={paused}
       signOut={signOut} setEditor={setEditor}/>:<div className="scroller" ref={scroller}>
       <div className="page">
         <header className="art-trigger">
@@ -68,5 +73,8 @@ export function Device({variant,still,help,signOut,visible,paused,setEditor}:Dev
         </motion.div>
       </div>
     </div>}
+    {page!=='conversation'&&connection&&<ToastStack rows={[connection]} still={still} hidden={paused}/>}
+    <TypingCaret still={still||paused}/>
+    </ScreenBoundary>
   </section>
 }

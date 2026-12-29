@@ -1,3 +1,4 @@
+import {SlidingTabs} from '../conversation/SlidingTabs'
 import {useId,useRef,useState,useLayoutEffect} from 'react'
 import {AudioLines, Check, ChevronLeft, ChevronRight, CircleEllipsis, Ear, Pencil, RotateCcw, Settings, Smile, X} from 'lucide-react'
 import {TraitButtons,traits,type Trait} from '../Traits'
@@ -119,11 +120,11 @@ export function Designer({model,still,compact,update,commit,cancel,creating,expr
             onFocus={()=>{if(skipTour)guide('name');onReact?.('listening')}} onBlur={()=>onReact?.(manner)} onChange={e=>{setError(false);update({name:e.target.value})}}/>
         </label>
         {error&&<p className="issue" role="alert" id={errorId}>یک نام برای دستیار بنویسید.</p>}
-        <div className="trait-tabs" role="group" aria-label="ویژگی دستیار">
+        <SlidingTabs className="trait-tabs" label="ویژگی دستیار">
           {(Object.keys(traits) as Trait[]).map(key=>
             <button type="button" data-trait={key} key={key} onClick={()=>{setTrait(key);if(skipTour)guide(key)}}
               aria-pressed={key===trait}>{traits[key]}</button>)}
-        </div>
+        </SlidingTabs>
         <div className="trait-options">
           <TraitButtons key={trait} trait={trait} look={model} value={model[trait]} choose={v=>{
             update({[trait]:v})

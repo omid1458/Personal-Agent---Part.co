@@ -34,7 +34,7 @@ export function Answer({reply,ask,next=true,behavior,busy,children}:AnswerProps)
     </div>:null}
     {reply.source&&<span className="answer-source">{reply.source}</span>}
     {children}
-    {next&&behavior.followUp&&reply.next&&<button type="button" className="continue-question" onClick={()=>ask(reply.next!)}>
+    {next&&behavior.followUp&&reply.next&&<button type="button" className="continue-question" disabled={busy} onClick={()=>ask(reply.next!)}>
       <span>{reply.next}</span><ChevronLeft size={16} aria-hidden="true"/>
     </button>}
   </div>

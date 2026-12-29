@@ -23,7 +23,7 @@
 .duo .editor[data-step=save] .save-pal,
 .duo .editor[data-step]:not([data-step=name],[data-step=save]) .trait-tabs [aria-pressed=true],
 .duo .editor[data-step]:not([data-step=name],[data-step=save]) .trait-options,
-.duo .chat-view[data-guided=true] :is(.sample-meeting,.send-message),
+.duo .chat-view[data-guided=true] :is(.sample-meeting,.send-message:enabled),
 .duo .plan-actions[data-tour=true] .cal-chat-link,.duo .cal-submit[data-tour=true] .task-save,
 .duo .history-view:has([data-stop=home]) [data-tab=home],
 .duo .history-view:has([data-stop=agent]) [data-tab=agent],
@@ -45,9 +45,10 @@
 .duo .dock-tour{
   position:absolute;bottom:var(--dock-space);inset-inline:var(--gutter);z-index:2;
 }
-.duo .history-view:has(.dock-tour) .hub-scroll{
+.duo .history-view:has(.dock-tour) .hub-scroll:not(.cal-page){
   padding-bottom:calc(var(--dock-space) + 122px);scroll-padding-bottom:calc(var(--dock-space) + 122px);
 }
+.duo .history-view:has(.dock-tour) .cal-page{margin-bottom:calc(var(--dock-space) + 115px)}
 .history-view:has(.dock-tour) .dashboard{padding-top:2cqh;gap:32px}
 @container phone (max-height:675px){
   .duo .coach p{font-size:12px;line-height:1.62}

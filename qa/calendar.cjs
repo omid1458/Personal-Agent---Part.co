@@ -59,6 +59,31 @@ async function noAgent(page, id) {
   await view('.submit-login').waitFor()
 }
 
+async function checkFrame(page) {
+  await page.waitForFunction(()=>{
+    const frame=document.querySelector('.cal-page').getBoundingClientRect()
+    const dock=document.querySelector('.hub-nav').getBoundingClientRect()
+    return Math.abs(frame.right-dock.right)<1 && document.querySelector('.cal-page').scrollWidth<=frame.width+1
+  },null,{timeout:3000})
+  const frame = await page.locator('.cal-page').evaluate(card => {
+    const bounds = card.getBoundingClientRect()
+    const dock = document.querySelector('.hub-nav').getBoundingClientRect()
+    const add = document.querySelector('.cal-dock').getBoundingClientRect()
+    const style = getComputedStyle(card)
+    return {
+      gap:dock.top-bounds.bottom,
+      left:Math.abs(bounds.left-add.left),
+      right:Math.abs(bounds.right-dock.right),
+      radii:[style.borderBottomLeftRadius,style.borderBottomRightRadius].map(parseFloat),
+      radius:dock.height/2,
+      overflow:card.scrollWidth-card.clientWidth
+    }
+  })
+  assert.ok(frame.gap>=8 && frame.gap<=20,JSON.stringify(frame))
+  assert.ok(frame.left<1 && frame.right<1 && frame.overflow<=1,JSON.stringify(frame))
+  assert.ok(frame.radii.every(radius=>Math.abs(frame.radius-radius)<1),JSON.stringify(frame))
+}
+
 async function navigate(page) {
   const {view,tap,picked,slot,byName} = controls(page)
   const draft = 'یک پیام نیمه‌کاره'
@@ -73,6 +98,7 @@ async function navigate(page) {
   await tap('.open-history')
   await tap('[data-tab=inbox]')
   await tap('[data-tab=calendar]')
+  await checkFrame(page)
   const today = await picked()
   assert.equal(await view('.cal-day').count(), 7)
   assert.equal(await slot(today).getAttribute('aria-current'),'date')
@@ -82,6 +108,7 @@ async function navigate(page) {
   assert.equal(await picked(),today+8)
   await tap('.cal-bar .cal-today')
   await byName('ماه').tap()
+  await checkFrame(page)
   assert.ok([28,35,42].includes(await view('.cal-day').count()))
   await byName('ماه بعد').tap()
   assert.equal(await picked(),today+30)
@@ -97,6 +124,11 @@ async function navigate(page) {
   await byName('هفته').tap()
   await tap('.cal-empty button')
   assert.equal(await view('.cal-line').count(),4)
+  await checkFrame(page)
+  await view('.cal-page').evaluate(card=>card.scrollTop=card.scrollHeight)
+  await checkFrame(page)
+  await tap('[data-tab=calendar]')
+  await page.waitForFunction(()=>document.querySelector('.cal-page').scrollTop===0)
   await tap('.cal-sample')
   assert.equal(await view('.cal-line').count(),0)
   return today
@@ -192,6 +224,7 @@ async function agenda(page,today) {
   await save()
   await row('جلسه با نیما').waitFor()
   await tap('.cal-board-toggle')
+  await checkFrame(page)
   const selected = await view('.cal-day[aria-pressed=true]').evaluate(el=>Array.from(el.parentElement.children).indexOf(el))
   assert.match(await view('[data-cell="10-'+selected+'"] .cal-cluster').innerText(),/۲/)
   await tap('[data-cell="10-'+selected+'"]')

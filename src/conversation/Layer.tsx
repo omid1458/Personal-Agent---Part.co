@@ -43,7 +43,8 @@ export function Layer({title,close,still,children,action,backLabel,full=false,cl
     if(event.shiftKey&&(event.target===first||(event.target as HTMLElement).tabIndex===-1)){
       event.preventDefault()
       last?.focus()
-    }else if(!event.shiftKey&&event.target===last){
+    }else if(!event.shiftKey&&(event.target===last||elements.length===1)){
+      // An empty sheet starts on its heading, after its only button in DOM order.
       event.preventDefault()
       first?.focus()
     }
@@ -59,7 +60,7 @@ export function Layer({title,close,still,children,action,backLabel,full=false,cl
         target?.focus({preventScroll:true})
       }}
       className={'layer-panel '+className}
-      initial={still?false:full?{x:'-28%',opacity:.2}:{y:'100%'}} animate={{x:0,y:0,opacity:1}}
+      initial={still||document.documentElement.hasAttribute('data-launch')?false:full?{x:'-28%',opacity:.2}:{y:'100%'}} animate={{x:0,y:0,opacity:1}}
       transition={still?{duration:0}:{type:'spring',stiffness:340,damping:34,mass:.95}}>
       <header className="layer-bar">
         <button type="button" className={'round close-layer'+(full?' profile-cancel':'')}

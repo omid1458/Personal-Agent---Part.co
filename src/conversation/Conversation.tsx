@@ -1,16 +1,21 @@
+import {ToastStack,type Toast} from './ToastStack'
+import {reminderKey} from '../calendar/reminders'
+import {Scene,ScreenBoundary} from './Scenes'
+import {launch} from './launch'
 import {ClimateContext,calm} from '../art/climate'
 import {saveSession} from '../duo/session'
-import {useEffect,useId,useLayoutEffect,useRef,useState,type CSSProperties} from 'react'
+import {useId,useLayoutEffect,useRef,useState,type CSSProperties} from 'react'
 import {motion} from 'motion/react'
 import {
-  AudioLines,Bell,CalendarDays,ChevronRight,Lightbulb,MessageCircle,Newspaper,NotebookPen,Phone,
-  Plus,Search,Sparkles,SquareCheck,X
+  AudioLines,CalendarDays,ChevronRight,Lightbulb,MessageCircle,Newspaper,NotebookPen,Phone,
+  Plus,Search,Sparkles,SquareCheck
 } from 'lucide-react'
 import {AgentMenu} from './AgentMenu'
 import {AccountPhoto,UserProfile} from './UserProfile'
 import {colors,type Pal} from '../companions'
 import {Creator} from './Creator'
-import {AppGrid,DailySheet,Home,LibraryIcon,WeatherChip} from './Home'
+import {AppGrid,DailySheet,Home,LibraryIcon} from './Home'
+import {NotificationBell,NotificationCenter,notificationEntries} from './NotificationCenter'
 import {Dock} from './Dock'
 import {Presence} from './Presence'
 import {dockSteps,TourDock} from './Tour'
@@ -31,9 +36,10 @@ import {Chat} from './Chat'
 import {Talk} from './Talk'
 
 const icons={inbox:MessageCircle,feed:Newspaper,ideas:Lightbulb,tasks:SquareCheck,library:LibraryIcon}
-type Panel='account'|'manage'|'profile'|'search'|'new'|'actions'|'calendar'|'brief'|'attention'
+type Panel='construction'|'notifications'|'account'|'manage'|'profile'|'search'|'new'|'actions'|'calendar'|'brief'|'attention'
 type Guide='plus'|{threadId:number}
 type Props={
+  connection?:Toast
   setEditor:(id:Variant|null)=>void
   setup:Setup,still:boolean,signOut:()=>boolean,visible:boolean,paused:boolean
 }
@@ -55,6 +61,7 @@ function Hub({data,show,guided,skip,open,manage,dockTour,guideDock}:HubProps){
   const first=!data.pals.length
   const hintId=useId()
   const scroller=useRef<HTMLDivElement>(null)
+  const returnToTaskCard=useRef(false)
   const positions=work.scrollPositions
   const make=(target:HTMLElement)=>show('new',target)
   const isTool=section==='feed'||section==='ideas'||section==='tasks'||section==='library'
@@ -67,8 +74,14 @@ function Hub({data,show,guided,skip,open,manage,dockTour,guideDock}:HubProps){
   }
   useLayoutEffect(()=>{
     const list=scroller.current!
-    list.scrollTop=positions.current[section]??0
-    if(document.activeElement===document.body)list.closest('.conversation-content')?.querySelector('h1')?.focus({preventScroll:true})
+    // A new calendar target has already been revealed by Calendar's layout effect.
+    if(section!=='calendar'||!work.planner.target)list.scrollTop=positions.current[section]??0
+    if(returnToTaskCard.current&&section==='home'){
+      list.querySelector<HTMLButtonElement>('.tasks-widget')?.focus({preventScroll:true})
+    }else if(document.activeElement===document.body){
+      list.closest('.conversation-content')?.querySelector('h1')?.focus({preventScroll:true})
+    }
+    returnToTaskCard.current=false
     return ()=>{positions.current[section]=list.scrollTop}
   },[section])
   useLayoutEffect(()=>{
@@ -116,19 +129,23 @@ function Hub({data,show,guided,skip,open,manage,dockTour,guideDock}:HubProps){
     }
   }
   return <div className="history-view" data-guide={guided}>
-    <Dock data={data} create={make} manage={manage} navigate={tab=>{
+    <Dock data={data} create={make} manage={manage} construction={button=>show('construction',button)} navigate={tab=>{
       if(guided)skip()
       visit(tab)
     }}
       top={()=>scroller.current?.scrollTo({top:0,behavior:still?'instant':'smooth'})}/>
-    <motion.div key={section} ref={scroller} className="hub-scroll" data-section={section}
-      role="region" aria-label={titles[section]} tabIndex={0}
-      initial={still?false:{opacity:.12,x:work.direction*36}}
+    <motion.div key={section} ref={scroller} className={section==='calendar'?'hub-scroll cal-page':'hub-scroll'} data-section={section}
+      role="region" aria-label={titles[section]} tabIndex={0} data-secondary={isTool}
+      onScroll={isTool?event=>event.currentTarget.toggleAttribute('data-scrolled',event.currentTarget.scrollTop>8):undefined}
+      initial={still||document.documentElement.hasAttribute('data-launch')?false:{opacity:.12,x:work.direction*36}}
       animate={{x:0,opacity:1}} transition={{duration:.26,ease:[.22,.75,.22,1]}}>
       {section!=='calendar'&&section!=='home'&&<div className="section-title">
+        {isTool&&<button type="button" className="round section-back"
+          aria-label={toolsEnabled?'بازگشت به ابزارها':'بازگشت به خانه'} onClick={()=>{
+            returnToTaskCard.current=section==='tasks'&&!toolsEnabled
+            visit(toolsEnabled?'apps':'home')
+          }}><ChevronRight size={23} aria-hidden/></button>}
         <h1 tabIndex={-1}>{titles[section]}</h1>
-        {isTool&&<button type="button" className="section-back" onClick={()=>visit(toolsEnabled?'apps':'home')}>
-          <ChevronRight size={17}/>{toolsEnabled?'ابزارها':'خانه'}</button>}
         {section==='inbox'&&<div className="inbox-actions">
           {!first&&<button type="button" className="round open-search" onClick={e=>show('search',e.currentTarget)} aria-label="جست‌وجو در گفت‌وگوها">
             <Search size={20}/></button>}
@@ -151,10 +168,9 @@ function Hub({data,show,guided,skip,open,manage,dockTour,guideDock}:HubProps){
   </div>
 }
 
-export function Conversation({setup,still,signOut,visible,paused,setEditor}:Props){
+export function Conversation({setup,still,signOut,visible,paused,setEditor,connection}:Props){
   const [targetAgent,target]=useState(0)
   const [temporary,setTemporary]=useState(false)
-  const [accountSaved,setAccountSaved]=useState(false)
   const [panel,setPanel]=useState<Panel>()
   const [guide,setGuide]=useState<Guide|undefined>(setup.start==='tour'?'plus':undefined)
   const [sheet,setSheet]=useState<CalendarSheet>()
@@ -175,6 +191,7 @@ export function Conversation({setup,still,signOut,visible,paused,setEditor}:Prop
   const talk=!hub&&chat.mode==='talk'
   const guided=!!guide&&guide!=='plus'&&guide.threadId===chat.thread.id
   const state={chat,work,pals,still:still||!!panel}
+  const notices=inHome?notificationEntries(state):[]
   const behavior=work.options(agent)
   const creating=panel==='new'
 
@@ -195,11 +212,6 @@ export function Conversation({setup,still,signOut,visible,paused,setEditor}:Prop
     })
     setTemporary(!saved)
   },[setup.variant,work.account,work.calendarOwner,work.mainAgent,work.defaultVoice,work.agents,work.preferences,agent])
-  useEffect(()=>{
-    if(!accountSaved)return
-    const timer=window.setTimeout(()=>setAccountSaved(false),temporary?5200:2150)
-    return ()=>window.clearTimeout(timer)
-  },[accountSaved,temporary])
   useLayoutEffect(()=>{
     // A user can also change sections by tapping a widget or the tab itself.
     const destination=dockSteps.findIndex(([slot])=>slot===work.section)
@@ -216,6 +228,7 @@ export function Conversation({setup,still,signOut,visible,paused,setEditor}:Prop
       if(focus.matches('.manage-agent,.new-chat'))focus.scrollIntoView({block:'nearest'})
       return
     }
+    if(document.activeElement?.matches('.cal-summary')&&root.contains(document.activeElement))return
     if(document.activeElement===document.body||root.contains(document.activeElement)){
       const selector=guide==='plus'?'.new-chat':'h1'
       root.querySelector<HTMLElement>(selector)?.focus({preventScroll:true})
@@ -226,9 +239,7 @@ export function Conversation({setup,still,signOut,visible,paused,setEditor}:Prop
 
   function show(next:Panel,button?:HTMLElement){
     if(!panel)trigger.current=button??null
-    setAccountSaved(false)
     chat.voice.cancel()
-    work.showAdded(undefined)
     setPanel(next)
   }
   function manage(index:number,button:HTMLElement){
@@ -294,11 +305,41 @@ export function Conversation({setup,still,signOut,visible,paused,setEditor}:Prop
     }
     if(guided&&item.origin){close();return}
     if(hub&&work.section==='tasks'&&item.kind!=='event')work.locate(item.id)
-    else work.showAdded(item)
+    else work.confirm(item)
     close()
   }
   const links={work,agent,threadId:chat.thread.id,open,visit,tour:guided?skipGuide:undefined}
-  const {reminder}=planner
+  const messages:Toast[]=[]
+  for(const item of planner.reminders){
+    const closeReminder=()=>planner.acknowledge([item])
+    messages.push({
+      id:reminderKey(item),kind:'reminder',title:'یادآور · '+timeLabel(item),detail:item.title,close:closeReminder,
+      action:{name:'دیدن در تقویم',run:()=>{closeReminder();visit(item.date,undefined,item.id)}}
+    })
+  }
+  if(connection)messages.push(connection)
+  for(const {itemId,key} of work.confirmations){
+    const close=()=>work.dismissConfirmation(key)
+    const id='receipt-'+key
+    if(itemId===undefined){
+      messages.push(temporary?
+        {id,kind:'temporary',title:'ذخیره در مرورگر انجام نشد',detail:'تغییرات تا بارگذاری دوباره می‌مانند.',timeout:6500,close}:
+        {id,kind:'account',title:'پروفایل ذخیره شد',timeout:4500,close})
+      continue
+    }
+    const item=planner.items.find(entry=>entry.id===itemId)
+    if(!item)continue
+    const story=item.storyId!==undefined
+    messages.push({id,kind:'saved',title:item.kind==='event'?'رویداد ثبت شد':'کار ثبت شد',
+      detail:item.title,close,timeout:4500,action:{
+        name:story?'دیدن در کارها':'دیدن در تقویم',
+        run:()=>{
+          close()
+          if(story)openHub('tasks',item.id)
+          else visit(item.date,undefined,item.id)
+        }
+      }})
+  }
   const style={'--dye':palette.ink,'--tip':palette.tip,'--paper':palette.paper} as CSSProperties
   const selected=pals[targetAgent]
 
@@ -312,11 +353,13 @@ export function Conversation({setup,still,signOut,visible,paused,setEditor}:Prop
         screen.current?.querySelector<HTMLElement>('[data-tab][aria-current]')?.focus({preventScroll:true})
       }
     }}>
+    <ScreenBoundary home={()=>{trigger.current=null;openHub('home')}}>
     <div className="conversation-content" inert={!!panel}>
       {(!hub||inHome||inCalendar)&&<header className="art-trigger">
-        {inHome?<><WeatherChip/>
+        {inHome?<>
+          <NotificationBell count={notices.filter(row=>row.unread).length} show={button=>show('notifications',button)}/>
           <button className="round open-account" type="button" aria-label="پروفایل من"
-            onClick={e=>show('account',e.currentTarget)}><AccountPhoto account={work.account}/></button>
+            onClick={({currentTarget})=>launch(currentTarget,()=>show('account',currentTarget))}><AccountPhoto account={work.account}/></button>
         </>:inCalendar?<>
           {pal&&<button type="button" className="round history-back" aria-label="بازگشت به مکالمه" onClick={chat.back}>
             <ChevronRight size={23}/></button>}
@@ -330,13 +373,14 @@ export function Conversation({setup,still,signOut,visible,paused,setEditor}:Prop
           <button type="button" className="round open-history" aria-label={'بازگشت به '+titles[work.section]}
             onClick={()=>openHub(work.section)}><ChevronRight size={23}/></button>
           <Presence key={chat.thread.id} chat={chat} pal={pal} still={state.still}
-            saved={!!work.added} settings={button=>{target(agent);show('profile',button)}}/>
+            saved={messages.some(row=>row.kind==='saved')} settings={button=>{target(agent);show('profile',button)}}/>
           <button type="button" className="round to-talk" aria-label={'تماس صوتی با '+pal.name}
             title="تماس صوتی" onClick={()=>chat.open('talk')}><Phone size={20} strokeWidth={1.85}/></button>
         </>}
       </header>}
+      <ToastStack rows={messages} still={still} hidden={paused||!!panel}/>
       <motion.div key={chat.mode} className="conversation-pane"
-        initial={still?false:{opacity:0,x:hub?30:-23}} animate={{opacity:1,x:0}}
+        initial={still||document.documentElement.hasAttribute('data-launch')?false:{opacity:0,x:hub?30:-23}} animate={{opacity:1,x:0}}
         transition={{duration:.25,ease:[.22,.75,.24,1]}}>
         {hub?<Hub data={state} show={show} guided={guide==='plus'} skip={skipGuide}
           manage={manage} dockTour={dockTour} guideDock={guideDock} open={open}/>:chat.mode==='talk'?
@@ -345,25 +389,14 @@ export function Conversation({setup,still,signOut,visible,paused,setEditor}:Prop
             guided={guided} skip={skipGuide}
             still={state.still} behavior={behavior} actions={button=>show('actions',button)}/>}
       </motion.div>
-      {reminder?<motion.div role="status" className="task-toast cal-reminder"
-        initial={still?false:{opacity:0,y:-8}} animate={{opacity:1,y:0}}>
-        <Bell size={18}/><button type="button" onClick={()=>{
-          planner.dismissReminder()
-          visit(reminder.date,undefined,reminder.id)
-        }}>یادآور · {timeLabel(reminder)}<bdi>{reminder.title}</bdi></button>
-        <button type="button" aria-label="بستن یادآور" onClick={planner.dismissReminder}><X size={17}/></button>
-      </motion.div>:accountSaved&&hub&&(inHome||work.section==='apps')?<div role="status" className="task-toast account-saved">
-        {temporary?'ذخیره در مرورگر انجام نشد. تغییرات تا بارگذاری دوباره می‌مانند.':'پروفایل ذخیره شد'}
-      </div>:work.added&&<motion.div role="status" className="task-toast"
-        initial={still?false:{opacity:0,y:-8}} animate={{opacity:1,y:0}}>
-        <span>{work.added.kind==='event'?'رویداد ثبت شد':'کار ثبت شد'}</span>
-        {work.added.storyId!==undefined?
-          <button type="button" onClick={()=>openHub('tasks',work.added?.id)}>دیدن در کارها</button>:
-          <button type="button" onClick={()=>visit(work.added!.date,undefined,work.added!.id)}>دیدن در تقویم</button>}
-      </motion.div>}
     </div>
+    {panel==='construction'&&<Layer className="construction-sheet" title="ابزارها در حال ساخت است" still={still} close={close}>
+      <Scene name="construction"/>
+      <p>ابزارهای تازهٔ آوا به‌زودی اینجا در دسترس قرار می‌گیرند.</p>
+    </Layer>}
+    {panel==='notifications'&&<NotificationCenter {...state} entries={notices} still={still} open={open} close={close}/>}
     {panel==='account'&&<UserProfile work={work} navigate={section=>{trigger.current=null;openHub(section)}} active={visible&&!paused} still={still} close={close}
-      temporary={temporary} save={value=>{work.setAccount(value);setAccountSaved(true);close()}} signOut={signOut}/>}
+      temporary={temporary} save={value=>{work.setAccount(value);work.confirm();close()}} signOut={signOut}/>}
     {panel==='manage'&&selected&&<AgentMenu pal={selected} main={targetAgent===work.mainAgent}
       still={still} close={close} edit={()=>show('profile')} remove={removeAgent}
       rename={name=>{work.editAgent(targetAgent,{...selected,name});close()}}
@@ -390,5 +423,6 @@ export function Conversation({setup,still,signOut,visible,paused,setEditor}:Prop
       <button type="button" onClick={()=>{chat.create(agent);close()}}><MessageCircle/>گفت‌وگوی تازه</button>
       <button type="button" onClick={()=>show('new')}><Plus/>ساخت دستیار</button>
     </Layer>}
+    </ScreenBoundary>
   </div>
 }

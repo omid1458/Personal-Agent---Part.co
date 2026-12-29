@@ -1,3 +1,4 @@
+import {SlidingTabs} from './SlidingTabs'
 import {useId,useRef,useState,type FormEvent} from 'react'
 import {Bell,Check,ChevronLeft,ClipboardList,Plus,Repeat2,RotateCcw,SlidersHorizontal,Trash2} from 'lucide-react'
 import {motion} from 'motion/react'
@@ -100,10 +101,10 @@ export function AgentSettings({agent,work,close,still}:Props){
         </div>
         {disclosure('appearance','سبک، لباس، چهره و لوازم',SlidersHorizontal)}
         {expanded==='appearance'&&<div className="extra-traits">
-          <div className="trait-tabs" role="group" aria-label="جزئیات ظاهر">
+          <SlidingTabs className="trait-tabs" label="جزئیات ظاهر">
             {appearance.map(key=><button type="button" key={key} data-trait={key} aria-pressed={key===trait}
               onClick={()=>pick(key)}>{traits[key]}</button>)}
-          </div>
+          </SlidingTabs>
           <motion.div key={trait} initial={still?false:{opacity:0,y:4}} animate={{opacity:1,y:0}}>
             {options(trait)}
           </motion.div>
@@ -155,7 +156,7 @@ export function AgentSettings({agent,work,close,still}:Props){
         <Switch label="نشان پیام تازه" checked={behavior.notify}
           change={()=>setBehavior({...behavior,notify:!behavior.notify})}/>
       </div>
-      <p className="preference-hint">وقتی در گفت‌وگوی دیگری هستی، پاسخ تازه را با یک نقطه در فهرست نشان می‌دهم.</p>
+      <p className="preference-hint">وقتی بیرون از این گفت‌وگو هستی، پاسخ تازه را در اعلان‌ها و فهرست دستیارها می‌بینی.</p>
     </form>
   </Layer>
 }

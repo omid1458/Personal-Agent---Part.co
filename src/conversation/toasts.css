@@ -1,0 +1,83 @@
+.toast-stack{
+  position:absolute;z-index:6;inset-inline:0;margin-inline:auto;top:calc(var(--pad-top) + 52px);
+  width:min(340px,100% - 24px);text-align:start;isolation:isolate;
+  --stack-room:calc(100cqh - var(--pad-top) - var(--pad-bottom) - 143px);
+}
+.toast-stack[data-many=true]{padding-top:28px}
+/* Persistent reminders sit between the header and the scrollable pane.
+   Only the expanded deck overlays the content. */
+.conversation[data-calendar=true] .toast-stack,
+.conversation .toast-stack:has(.cal-reminder){
+  position:relative;top:auto;margin-top:6px;flex:none;height:64px;box-sizing:content-box;
+}
+.conversation-content>.toast-stack:first-child[data-many=true]:has(.cal-reminder){margin-top:19px}
+.conversation[data-mode=chat] .toast-stack:has(.cal-reminder){
+  margin-block:10px;
+  --stack-room:calc(100cqh - var(--pad-top) - var(--pad-bottom) - var(--portrait-height) - 96px);
+}
+.conversation[data-mode=chat] .toast-stack[data-many=true]:has(.cal-reminder){margin-top:27px}
+.toast-stack[data-open=false] .toast-deck{pointer-events:none}
+.toast-stack[data-open=false] .toast-card[data-tucked=false]{pointer-events:auto}
+.toast-stack[data-open=false] .toast-window{height:64px}
+.toast-window{overflow:visible;overflow-anchor:none}
+.toast-stack[data-open=true] .toast-window{
+  max-height:max(64px,var(--stack-room));
+  overflow:auto;scrollbar-width:none;overscroll-behavior:contain;border-radius:20px;
+}
+.toast-deck{position:relative;isolation:isolate}
+.toast-card{
+  position:absolute;inset:0 0 auto;min-width:0;height:64px;border-radius:20px;
+  transform-origin:top center;display:flex;align-items:center;gap:8px;
+  background:color-mix(in srgb,var(--base) 94%,var(--glass-fill));color:var(--text);
+  box-shadow:var(--glass-edge),0 6px 21px -9px var(--shadow);
+  -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);
+  padding-inline:12px 3px;line-height:1.55;
+}
+.toast-card[data-tucked=true]{background:color-mix(in srgb,var(--base) 94%,var(--text));box-shadow:var(--glass-edge)}
+.toast-stack[data-open=true] .toast-card{box-shadow:var(--glass-edge),0 4px 8px -4px var(--shadow)}
+@supports (height:round(down,100px,10px)){
+  .toast-stack[data-open=true] .toast-window{
+    max-height:max(64px,round(down,var(--stack-room),74px) - 10px);
+  }
+}
+.stack-count{
+  position:absolute;z-index:2;left:calc(50% - 22px);top:-19px;width:44px;height:44px;
+  display:grid;place-items:center;isolation:isolate;border-radius:50%;
+}
+.stack-count span{
+  width:27px;height:27px;display:grid;place-items:center;color:var(--opposite);
+  background:var(--action);border-radius:50%;font-weight:710;font-size:13px;
+  box-shadow:0 0 0 2px var(--base);
+}
+.toast-icon{
+  width:36px;height:36px;display:grid;place-items:center;flex:none;border-radius:50%;
+  color:var(--link);background:var(--tint-soft);
+}
+.toast-card[data-signal=temporary] .toast-icon{color:#ae3a27;background:#ffded1}
+.toast-card .scene{width:53px;margin-inline:-8px 2px}
+.toast-body{
+  flex:1;min-width:0;display:grid;align-content:center;align-items:center;
+  grid-template-columns:minmax(0,1fr) auto;column-gap:5px;text-align:start;
+  min-height:44px;font-size:14px;border-radius:12px;
+}
+.toast-body strong,.toast-body bdi{grid-column:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast-body strong{font-weight:690}
+.toast-body bdi{font-size:13px;color:var(--secondary)}
+.toast-body svg{grid-column:2;grid-row:1/3;color:var(--link)}
+.dismiss-toast{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--secondary)}
+@media(hover:hover) and (pointer:fine){
+  .dismiss-toast:hover{background:var(--under)}
+  button.toast-body:hover{color:var(--link)}
+}
+@container phone (max-height:430px){
+  .toast-stack{top:calc(var(--pad-top) + 46px)}
+  .toast-stack[data-open=true] .toast-window{max-height:min(var(--stack-room),100cqh - var(--pad-top) - 110px)}
+}
+@container phone (max-height:470px) and (min-width:560px){
+  /* The transcript owns the right column, leaving the full left column for the call. */
+  .conversation[data-mode=talk] .toast-stack:has(.cal-reminder){
+    position:absolute;inset-inline:var(--gutter) auto;top:calc(var(--pad-top) + 52px);
+    width:min(340px,51cqw);margin:0;
+  }
+  .conversation:has(.cal-reminder) .talk-view .talk-content{height:calc(100% - 112px);margin-bottom:0}
+}

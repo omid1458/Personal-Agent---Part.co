@@ -37,6 +37,10 @@ for(const path of Object.keys(result.metafile.inputs)){
   if(scope) packages.add(scope[0])
 }
 const notices=['IRANYekanXVF · Copyright (c) 2021 by www.fontiran.com (Moslem Ebrahimi). All rights reserved. https://fontiran.com/licenses',
+  'Bencho · Toast Stack (adapted) https://bencho.dev/blocks/toast-stack',
+  'Skiper UI · #106 (adapted) https://skiper-ui.com/v1/skiper106',
+  'Transitions.dev · notification-badge, tabs-sliding, shimmer-text and thinking-states (adapted) https://transitions.dev/library.html',
+  'Gesture reference · Milkinside, Generative Launcher https://dribbble.com/shots/27652758-Gen-UI-for-AI-phone-OS-launcher-by-Milkinside',
   'Skiper UI · #63, SquiCircleFilterStatic https://skiper-ui.com/v1/skiper63',
   'Text States Swap · Transitions.dev https://transitions.dev/studio.html?lib=text-states-swap (adapted)']
 for(const name of packages){

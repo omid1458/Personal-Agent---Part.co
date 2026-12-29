@@ -31,12 +31,17 @@ import '../atmosphere/sky.css'
 import '../atmosphere/materials.css'
 import '../atmosphere/weather.css'
 import '../conversation/home.css'
+import '../conversation/notifications.css'
 import '../conversation/emoji.css'
 import '../conversation/presence.css'
 import '../conversation/tour.css'
 import '../conversation/dock.css'
 import '../conversation/profile.css'
 import '../conversation/settings.css'
+import '../conversation/interaction.css'
+import '../conversation/indicators.css'
+import '../conversation/scenes.css'
+import '../conversation/toasts.css'
 
 const variant:Variant=16
 const mobile=matchMedia('(max-width:739px), (max-height:539px) and (pointer:coarse)')
@@ -62,7 +67,7 @@ function Guide({close}:{close:()=>void}){
       <p>مجوز اعلان و میکروفون با انتخاب خودت از مرورگر درخواست می‌شود.</p>
       <p>تقویم تو در این مرورگر با نام اولیه‌ات ذخیره می‌شود. تغییر نام در پروفایل برنامه‌هایت را جابه‌جا نمی‌کند. ساعت‌ها به وقت تهران هستند. نام و تنظیمات دستیارها تا بستن تب یا شروع دوباره می‌مانند. بارگذاری مجدد، خانه را با گفت‌وگوهای خالی باز می‌کند.</p>
       <p>ورود، اتصال ابزارها و پاسخ‌های دستیار آزمایشی‌اند. برای ویرایش دستیار روی نامش در بالای مکالمه بزن.</p>
-      <p>در «دستیار ها» یک دستیار را نگه دار یا روی آن راست‌کلیک کن تا دستیار اصلی را برای وسط نوار انتخاب کنی. در خانه برای تغییر نام، سمت یا عکس روی تصویر پروفایل بزن. برای تغییر نور و آسمان، وضعیت هوا را لمس کن.</p>
+      <p>در «دستیار ها» یک دستیار را نگه دار یا روی آن راست‌کلیک کن تا دستیار اصلی را برای وسط نوار انتخاب کنی. در خانه برای تغییر نام، سمت یا عکس روی تصویر پروفایل بزن. زنگ بالای خانه، یادآورهای تقویم و پاسخ‌های تازه را نشان می‌دهد. برای تغییر نور و آسمان به تنظیمات پروفایل برو.</p>
       <div className="guide-links">
         <a href="https://mobbin.com/screens/0a9953c0-5cc7-41a1-8218-88b5eaebca60?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp" target="_blank" rel="noreferrer">جدول هفته در Google Calendar</a>
         <a href="https://mobbin.com/flows/962651f8-b9e1-4fcb-9919-8f4a33d24f35?tab=screens&utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp" target="_blank" rel="noreferrer">افزودن کار در Todoist</a>

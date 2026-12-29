@@ -1,3 +1,5 @@
+import {SlidingTabs} from './SlidingTabs'
+import {Badge} from './Indicators'
 import {useLayoutEffect,useRef,useState,type ReactNode} from 'react'
 import {ChevronLeft, ChevronDown, Search, Settings2, Star, X} from 'lucide-react'
 import {persian} from '../model'
@@ -17,13 +19,13 @@ function byTime(a:Thread,b:Thread){
 }
 
 function hasMessages(t:Thread){
-  return Boolean(t.pending||t.turns.length||t.draft.trim()||t.stopped)
+  return Boolean(t.pending||t.turns.length||t.draft.trim()||t.stopped.length)
 }
 
 function summary(t:Thread){
   if(t.pending)return 'در حال پاسخ به «'+t.pending.turn.question+'»'
   if(t.draft.trim())return 'پیش‌نویس · '+t.draft
-  if(t.stopped)return 'متوقف شد · '+t.stopped
+  if(t.stopped.length)return 'متوقف شد · '+t.stopped[0]
   return t.turns.at(-1)?.answer.text
 }
 
@@ -52,7 +54,7 @@ function AgentRow({pal,open,preview,thread,unread}:RowProps){
         {thread&&<time>{time.format(thread.updated)}</time>}
       </span>
       <span className="history-snippet">
-        {unread&&<i className="unread-dot" aria-label="پاسخ تازه" role="img"/>}
+        {unread&&<Badge className="unread-dot" label="پاسخ تازه"/>}
         <span dir="auto">{preview}</span>
       </span>
     </span>
@@ -84,7 +86,7 @@ function AssistantRow({pal,agent,threads,work,chat,manage}:{
             {primary&&<span className="main-mark"><Star size={12} fill="currentColor"/>اصلی</span>}
           </span>
           <span className="history-snippet">
-            {unread&&<i className="unread-dot" aria-label="پاسخ تازه" role="img"/>}
+            {unread&&<Badge className="unread-dot" label="پاسخ تازه"/>}
             <span dir="auto">{latest?summary(latest):pal.role||'شروع گفت‌وگو'}</span>
           </span>
         </span>
@@ -100,6 +102,7 @@ function AssistantRow({pal,agent,threads,work,chat,manage}:{
         {persian(others.length)} گفت‌وگوی قبلی <ChevronDown size={16}/>
       </button>
       {expanded&&others.map(t=><button key={t.id} type="button" className="past-chat" onClick={()=>chat.resume(t.id)}>
+        {t.unread&&work.options(agent).notify&&<Badge className="unread-dot" label="پاسخ تازه"/>}
         <span dir="auto">{summary(t)}</span><time>{time.format(t.updated)}</time>
       </button>)}
     </>}
@@ -132,7 +135,7 @@ export function SearchChats({chat,pals,still,close}:SheetProps){
       const result=matchingText(turn,term)
       return result?[{thread,index,result,key:'turn-'+index}]:[]
     })
-    const pending=[thread.draft,thread.pending?.turn.question,thread.stopped].flatMap((result,index)=>{
+    const pending=[thread.draft,thread.pending?.turn.question,...thread.stopped].flatMap((result,index)=>{
       if(!result?.trim()||!normalize(result).includes(term))return []
       return [{thread,index:undefined,result,key:'pending-'+index}]
     })
@@ -148,10 +151,10 @@ export function SearchChats({chat,pals,still,close}:SheetProps){
       {query&&<button type="button" aria-label="پاک کردن جست‌وجو" onClick={()=>{search('');field.current?.focus()}}>
         <X size={18}/></button>}
     </div>
-    <div className="filters-row" role="group" aria-label="نوع نتیجه">
+    <SlidingTabs className="filters-row" label="نوع نتیجه">
       {['همه','دستیارها','پیام‌ها'].map(key=><button type="button" key={key} aria-pressed={filter===key}
         onClick={()=>pick(key)}>{key}</button>)}
-    </div>
+    </SlidingTabs>
     {showAgents&&<>
       <h3 className="list-section">دستیارها</h3>
       {agents.map(({pal,agent})=><AgentRow key={agent} pal={pal} preview="دیدن گفت‌وگو" open={()=>{

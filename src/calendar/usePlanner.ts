@@ -2,7 +2,7 @@ import {useEffect, useMemo, useRef, useState} from 'react'
 import {clockMinutes, today, type CalendarSystem} from './dates'
 import {buildTask, complete, emptyFilters, taskForList, type Task, type TaskDraft} from './schedule'
 import {canReplace,decodeSchedule,encodeSchedule,mergeSchedule,removeTask,replaceTask,reschedule,type Original} from './store'
-import {markDismissed,pendingAlerts,readDismissed} from './reminders'
+import {notificationStartDay,pendingAlerts,readDismissed,recentReminders,reminderKey,saveDismissed} from './reminders'
 
 export type Period='week'|'month'
 
@@ -69,7 +69,9 @@ export function usePlanner(variant:number,nickname:string){
   const [grid,setGrid]=useState(false)
   const [filters,setFilters]=useState(emptyFilters)
   const [reminders,setReminders]=useState<Task[]>([])
-  const [dismissed]=useState(()=>readDismissed(key+'.alerts'))
+  const [dismissed,setDismissed]=useState(()=>readDismissed(key+'.alerts'))
+  const [readTemporary,setReadTemporary]=useState(false)
+  const recent=useMemo(()=>recentReminders(items,now),[items,now])
   const lastTick=useRef(now-1)
   const lastDay=useRef(day)
   useEffect(()=>{
@@ -91,10 +93,22 @@ export function usePlanner(variant:number,nickname:string){
     lastTick.current=now
     setReminders(old=>pendingAlerts(old,items,previous,now,dismissed))
   },[items,now,dismissed])
-  function dismissReminder(){
-    if(!reminders.length)return
-    markDismissed(key+'.alerts',dismissed,reminders[0])
-    setReminders(list=>list.slice(1))
+  useEffect(()=>{
+    if(dismissed.size)setReadTemporary(!saveDismissed(key+'.alerts',dismissed))
+  },[key,dismissed])
+
+  function acknowledge(rows:Task[]){
+    if(!rows.length)return
+    const keys=new Set(rows.map(reminderKey))
+    setDismissed(previous=>{
+      // The last field of a key is the alert minute. Keep only the current
+      // history window, including read occurrences temporarily marked done.
+      const oldest=notificationStartDay(day)*1440
+      const next=new Set([...previous].filter(k=>Number(k.split('/').at(-1))>=oldest))
+      for(const id of keys)next.add(id)
+      return next
+    })
+    setReminders(list=>list.filter(row=>!keys.has(reminderKey(row))))
   }
 
   const tasks=useMemo(()=>items.filter(item=>item.kind!=='event')
@@ -183,5 +197,5 @@ export function usePlanner(variant:number,nickname:string){
   }
   return {items,tasks,save,saveRoutines,renameAuthor,detachAgent,toggle,remove,previewSample,temporary,day,now,selected,selectDay,showDay,
     period,setPeriod,system,setSystem,grid,setGrid,filters,setFilters,target,reveal,
-    reminder:reminders[0],dismissReminder}
+    reminders,recent,dismissed,acknowledge,readTemporary}
 }

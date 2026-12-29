@@ -3,7 +3,7 @@ import test from 'node:test'
 import {
   canReplace,decodeSchedule,encodeSchedule,mergeSchedule,replaceTask,removeTask,reschedule
 } from '../src/calendar/store.ts'
-import {pendingAlerts,reminderKey} from '../src/calendar/reminders.ts'
+import {pendingAlerts,recentReminders,reminderKey,alertMinute} from '../src/calendar/reminders.ts'
 import {
   occursOn, onDay, taskForList, complete, omitOccurrence, firstConflict, validate,
   dueReminders, nextAvailable, buildTask, occurrenceFor, filterItems, emptyFilters, isOverdue
@@ -12,6 +12,22 @@ import {
 const today = 20700
 const base = {id: 12, title: 'مرور قرارداد', date: today, agent: -1, repeat:'once', done:false}
 const daily = {...base, repeat:'daily', start: 540, end: 600, reminder:15}
+
+test('the notification center includes seven Tehran dates, sorted by alert time, including pre-alerts',()=>{
+  const day=today+8
+  const early={...base,id:21,date:day+1,start:10,end:40,reminder:20}
+  const later={...early,id:22,start:30}
+  const rows=recentReminders([daily,early,later,{...early,id:23,sample:true}],day*1440+1435)
+  assert.equal(rows.length,8)
+  assert.equal(rows[0].id,early.id)
+  assert.equal(alertMinute(rows[0]),day*1440+1430)
+  assert.deepEqual(rows.slice(1).map(row=>row.date),Array.from({length:7},(_,i)=>day-i))
+  assert.equal(new Set(rows.map(reminderKey)).size,rows.length)
+  const skipped=omitOccurrence(complete(daily,day-1),day-2)
+  assert.deepEqual(recentReminders([skipped],day*1440+525).map(row=>row.date),
+    [day,day-3,day-4,day-5,day-6])
+  assert.deepEqual(recentReminders([{...base,start:0,reminder:0}],today*1440).map(row=>row.id),[base.id])
+})
 
 test('only unfinished tasks from past days belong to the overdue group',()=>{
   assert.equal(isOverdue(base,today),false)
@@ -86,6 +102,18 @@ test('reminders added this minute appear once and queued alerts follow external 
     assert.deepEqual(pendingAlerts(queue, [daily,changed],now,now+1,dismissed),[])
   }
   assert.equal(pendingAlerts([], [daily],now,now+1440,dismissed)[0].date,today+1)
+})
+
+test('queued banners expire with notification history and never precede their alert',()=>{
+  const now=today*1440+525
+  const item={...daily,repeat:'once'}
+  const queue=pendingAlerts([], [item],now-1,now,new Set())
+  const expiry=(today+7)*1440
+  assert.equal(queue.length,1)
+  assert.deepEqual(pendingAlerts(queue,[item],now,expiry-1,new Set()),queue)
+  assert.deepEqual(pendingAlerts(queue,[item],now,expiry,new Set()),[])
+  assert.deepEqual(pendingAlerts(queue,[item],now,now-1,new Set()),[])
+  assert.deepEqual(pendingAlerts(queue,[item],now-2,now,new Set()),queue)
 })
 
 test('tasks and events share one schedule and sort all-day first', () => {

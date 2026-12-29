@@ -77,8 +77,6 @@
 .account-fields svg{color:var(--sub)}
 .account-fields input{font:inherit;font-size:16px;width:100%;min-width:0;min-height:51px;text-align:start}
 .user-profile [aria-disabled=true]{opacity:.62;cursor:progress}
-.account-saved{min-height:42px;max-width:calc(100% - 24px);text-align:center;pointer-events:none}
-.duo .account-saved{white-space:normal;padding-block:7px}
 .account-fields input:focus-visible{outline:0;box-shadow:inset 0 -2px var(--focus)}
 .account-fields input[aria-invalid=true]{box-shadow:inset 0 -2px var(--danger)}
 .user-profile .issue{grid-column:1/-1;margin-bottom:10px;font-size:13px;color:var(--danger)}
@@ -121,7 +119,7 @@
 .earlier{margin-inline-start:54px;margin-top:-6px}
 .earlier[aria-expanded=true] svg{rotate:180deg}
 .past-chat{color:var(--text);width:100%;border-top:1px solid var(--line)}
-.past-chat span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.past-chat>span[dir]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .past-chat time{color:var(--secondary)}
 @media(hover:hover){
   .agent-row:hover .manage-agent,.agent-row:focus-within .manage-agent{color:var(--link);background:var(--control-dense)}

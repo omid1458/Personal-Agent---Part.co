@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import {ArrowUpLeft,LayoutGrid,LoaderCircle,RefreshCw,Shirt,Star,UserRound} from 'lucide-react'
+import {Scene} from './Scenes'
 import {Brand} from '../EntryParts'
 
 const repository='omid1458/Personal-Agent---Part.co'
@@ -73,7 +74,7 @@ function ReleaseCheck(){
       {checking?'در حال بررسی…':lookup.state==='error'?'تلاش دوباره':'بررسی به‌روزرسانی'}
     </button>
     <div role="status" aria-live="polite" aria-atomic="true">
-      {lookup.state==='error'&&<p>{lookup.reason}</p>}
+      {lookup.state==='error'&&<><Scene name="error"/><p>{lookup.reason}</p></>}
       {'tag' in lookup&&<>
         <strong>{lookup.state==='available'?'نسخهٔ تازه آماده است':lookup.state==='current'
           ?'آوا به‌روز است':'این پیش‌نمایش از آخرین انتشار جدیدتر است'}</strong>

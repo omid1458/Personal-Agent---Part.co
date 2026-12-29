@@ -47,16 +47,39 @@ async function check(browser, size) {
     await convo(page, version)
     assert.equal(await micCount(), 0)
     const phone = await find('.art-trigger .to-talk').boundingBox()
-    const mic = await find('.composer .dictate').boundingBox()
+    const mic = await find('.compose-area > .dictate').boundingBox()
+    const attach = await find('.composer .add-tools').boundingBox()
+    const surface = await find('.composer').boundingBox()
+    assert.ok(mic.x + mic.width <= surface.x && attach.x >= surface.x && attach.width >= 44)
+    assert.equal(await find('.send-message').isDisabled(), true)
     assert.ok(phone.y < 60 && mic.y > size[1] * .7)
     assert.ok(Math.min(phone.width, phone.height, mic.width, mic.height) >= 44, 'Call and dictation targets must fit a fingertip')
 
+    for (const text of ['پیش‌نویس', 'Project status', 'سلام\nپروژه ۱۴۰۵']) {
+      await field.fill(text)
+      const send = await find('.send-message').boundingBox()
+      const input = await field.boundingBox()
+      assert.ok(send.x >= input.x + input.width - 1 && send.width >= 44)
+      assert.ok(attach.x + attach.width <= input.x + 1)
+      assert.equal(await find('.send-message').isEnabled(), true)
+    }
+    await tap('.add-tools')
+    await find('.quick-actions').waitFor()
+    await page.keyboard.press('Escape')
+    await find('.add-tools:focus').waitFor()
+    assert.equal(await field.inputValue(), 'سلام\nپروژه ۱۴۰۵')
     await field.fill('پیش‌نویس')
     await tap('.dictate')
     await activity('listening')
     assert.equal(await page.evaluate(() => window.mics[0].lang), 'fa-IR')
+    assert.equal(await find('.send-message').isDisabled(), true)
+    assert.equal((await find('.finish-dictation').boundingBox()).x, mic.x)
     await transcript('آزمایش', false)
     await find('.transcript').filter({ hasText: 'آزمایش' }).waitFor()
+    assert.ok(await find('.add-tools').isDisabled())
+    assert.ok(await find('.suggestions button').first().isDisabled())
+    await find('.suggestions button').first().evaluate(button => button.click())
+    assert.equal(await find('.waiting-turn').count(), 0)
     await tap('.cancel-dictation')
     await transcript('پیام دیرهنگام')
     assert.equal(await field.inputValue(), 'پیش‌نویس')
@@ -76,6 +99,7 @@ async function check(browser, size) {
     await find('.chat-view [role=alert]').waitFor()
     assert.equal(await field.inputValue(), 'برنامهٔ فردا در مشهد')
     await tap('.voice-error button')
+    await find('.composer textarea:focus').waitFor()
 
     await tap('.to-talk')
     await activity('listening')
@@ -207,6 +231,44 @@ async function check(browser, size) {
   }
 }
 
+// A second tap on the send position must not cancel the new turn.
+// Stopping a later turn must also leave older drafts recoverable.
+async function interruptedDrafts(browser) {
+  const page = await base(browser,320,568,{hasTouch:true,reducedMotion:'reduce'})
+  page.setDefaultTimeout(7500)
+  try {
+    await convo(page,16)
+    const find = selector => page.locator(selector)
+    const field = find('.composer textarea')
+    const recovery = find('.recover-turn')
+    await field.fill('گزارش یک')
+    const button = await find('.send-message').boundingBox()
+    const tap = () => page.touchscreen.tap(button.x+button.width/2,button.y+button.height/2)
+    await tap()
+    await tap()
+    assert.equal(await find('.waiting-turn').count(),1,'Double tapping send cancelled the turn')
+    for (const [next,previous] of [['پیام دو','گزارش یک'],['پیام سه','پیام دو']]) {
+      await field.fill(next)
+      await page.waitForTimeout(300)
+      await find('.stop-turn').tap()
+      assert.equal(await field.inputValue(),next)
+      assert.equal(await recovery.locator('bdi').innerText(),previous)
+      if (next === 'پیام دو') await find('.send-message').tap()
+    }
+    await recovery.locator('button').last().tap()
+    assert.equal(await recovery.locator('bdi').innerText(),'گزارش یک')
+    await recovery.locator('button').first().tap()
+    await find('.turn .answer').waitFor()
+    assert.equal(await find('.question').innerText(),'گزارش یک')
+    assert.equal(await field.inputValue(),'پیام سه')
+    assert.equal(await recovery.count(),0)
+    console.log('V16 repeat tap, stop, recovery and independent drafts passed')
+  } finally {
+    await page.close()
+  }
+}
+
 module.exports = async function call(browser) {
+  await interruptedDrafts(browser)
   for (const size of phones) await check(browser, size)
 }
