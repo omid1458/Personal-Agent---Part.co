@@ -1,5 +1,5 @@
 import {Component,type ReactNode,useEffect,useRef} from 'react'
-import {Hammer,RefreshCw,WifiOff} from 'lucide-react'
+import {Hammer,CircleAlert} from '../icons'
 import {ClimateContext,calm} from '../art/climate'
 import {Poster} from '../art/Poster'
 
@@ -19,7 +19,7 @@ export function Scene({name}:{name:SceneName}){
       </span>
     </ClimateContext.Provider>
     {construction?<><span className="site-barrier"/><Hammer className="site-hammer"/></>:
-      <span className="scene-sign">{name==='offline'?<WifiOff/>:<RefreshCw/>}</span>}
+      <span className="scene-sign"><CircleAlert/></span>}
   </span>
 }
 
@@ -46,7 +46,7 @@ function RetryScreen({retry,home}:{retry:()=>void,home?:()=>void}){
     {/* Recovery must work even when the shared portrait renderer failed. */}
     <span className="scene" data-scene="error" aria-hidden>
       <span className="scene-face">😯</span>
-      <span className="scene-sign">!</span>
+      <span className="scene-sign"><CircleAlert/></span>
     </span>
     <h2 tabIndex={-1} ref={title} role="alert">این صفحه باز نشد</h2>
     <button className="settings-action" type="button" onClick={retry}>تلاش دوباره</button>

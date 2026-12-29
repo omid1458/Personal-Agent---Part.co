@@ -5,7 +5,7 @@
 }
 .duo .sliding-tabs>.sliding-pill{
   position:absolute;top:0;left:0;z-index:0;pointer-events:none;
-  background:var(--control-dense);box-shadow:var(--glass-shadow);border-radius:inherit;
+  background:var(--glass-reflection),var(--control-dense);box-shadow:var(--glass-shadow);border-radius:inherit;
   transition:transform var(--tab-shift),width var(--tab-shift),height var(--tab-shift);
 }
 .duo .sliding-tabs>button{
@@ -13,16 +13,16 @@
   color:var(--secondary);transition:color var(--tab-shift),scale .19s var(--rebound);
 }
 .duo .sliding-tabs button[aria-pressed=true]{color:var(--text);font-weight:710;background:transparent;box-shadow:none}
-.duo .trait-tabs>.sliding-pill{border-radius:14px}
+.duo .trait-tabs>.sliding-pill{border-radius:16px}
 .duo :is(.notice-tools,.cal-switch) .sliding-pill{background:none;box-shadow:none}
 .duo :is(.notice-tools,.cal-switch) .sliding-pill:before{
   content:"";position:absolute;inset:4px 0;border-radius:inherit;
-  background:var(--control-dense);box-shadow:var(--glass-shadow);
+  background:var(--glass-reflection),var(--control-dense);box-shadow:var(--glass-shadow);
 }
 .duo .notice-tools .sliding-tabs{padding-inline:3px}
 .duo .notice-tools .sliding-pill:before{inset-block:3px}
 .duo :is(.filters-row,.cal-chips).sliding-tabs{
-  display:flex;flex-wrap:nowrap;gap:3px;background:var(--under);border-radius:30px;
+  display:flex;flex-wrap:nowrap;gap:3px;background:var(--under);border-radius:32px;
   padding:3px;box-shadow:inset 0 0 0 1px var(--line);max-width:100%;overflow-x:auto;scrollbar-width:none;
 }
 .duo .filters-row.sliding-tabs{width:fit-content}

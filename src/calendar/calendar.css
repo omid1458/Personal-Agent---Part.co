@@ -33,7 +33,6 @@
 }
 /* Keep the glass on the scrollport so the bottom corners never travel under the dock. */
 .duo .hub-scroll.cal-page{
-  --card-radius:calc(var(--dock-size) / 2);
   margin:16px var(--gutter) var(--dock-space);
   scroll-padding-block:12px;
   min-width:0;
@@ -56,7 +55,7 @@
   align-items:center;
   min-height:44px;
   gap:5px;
-  border-radius:14px;
+  border-radius:16px;
 }
 .cal-title{font-size:clamp(17px,5.25cqw,22px);font-weight:750;line-height:1.55}
 .cal-title svg{color:#606069}
@@ -76,7 +75,7 @@
   inset:6px 0;
   background:#e9f2ff;
   z-index:-1;
-  border-radius:30px;
+  border-radius:32px;
 }
 .cal-switch{
   position:relative;
@@ -84,7 +83,7 @@
   grid-template-columns:repeat(2,minmax(0,1fr));
   isolation:isolate;
   padding:0 3px;
-  border-radius:26px;
+  border-radius:28px;
   min-width:100px;
   width:clamp(101px,30cqw,124px);
   margin-inline-start:auto;
@@ -127,7 +126,7 @@
   align-items:center;
   gap:3px;
   position:relative;
-  border-radius:14px;
+  border-radius:16px;
   font-size:16px;
   font-weight:595;
   line-height:1;
@@ -192,7 +191,7 @@
   flex:1;
   min-width:0;
   align-items:center;
-  border-radius:18px;
+  border-radius:20px;
   padding-inline:17px 6px;
   background:color-mix(in srgb,var(--wash) var(--agenda-tint,69%),transparent);
   box-shadow:var(--card-edge);
@@ -269,22 +268,6 @@
   gap:6px;min-height:clamp(145px,36cqh,370px);color:var(--sub);
 }
 .cal-empty>svg{color:#6c7484;margin-bottom:7px}
-.cal-empty-pal{width:93px;height:93px;position:relative;margin:2px 0 7px}
-.cal-empty-pal .render-poster{inset:-14%}
-.cal-empty-pal>span:last-child{
-  background:white;
-  color:#46526d;
-  border-radius:14px;
-  box-shadow:0 3px 14px #221f2817;
-  position:absolute;
-  bottom:-2px;
-  left:-3px;
-  display:grid;
-  place-items:center;
-  width:36px;
-  height:36px;
-  rotate:-9deg;
-}
 .cal-empty strong{font-size:15px;font-weight:585}
 .cal-empty button{color:var(--blue);font-size:14px;min-height:44px;font-weight:620;padding-inline:12px}
 .cal-empty[data-compact=true]{min-height:114px;padding:8px 0;gap:2px}
@@ -315,7 +298,7 @@
 .cal-hour button[data-current=true]{background:#f0f5ff99}
 .cal-hour button:focus-visible{outline-offset:-2px;z-index:2}
 .cal-full-row button{display:grid;place-items:center;height:44px}
-.cal-full-row button span{width:80%;background:var(--wash);color:var(--tone);font-weight:640;border-radius:9px}
+.cal-full-row button span{width:80%;background:var(--wash);color:var(--tone);font-weight:640;border-radius:8px}
 .cal-block{
   position:absolute;
   inset-inline:1px;
@@ -324,7 +307,7 @@
   font-size:11px;
   line-height:1.38;
   font-weight:620;
-  border-radius:5px;
+  border-radius:4px;
   border-inline-start:2px solid var(--dot);
   overflow:hidden;
   text-align:start;
@@ -366,9 +349,6 @@
   .duo .hub-scroll.cal-page{margin-top:6px}
   .cal-dates{margin-top:9px}
   .cal-agenda-heading{margin:8px 0;padding-top:5px}
-  .cal-empty-pal{width:69px;height:69px}
-  .cal-empty-pal>span:last-child{width:29px;height:29px;border-radius:11px}
-  .cal-empty-pal span svg{width:16px}
   .cal-empty{min-height:149px;gap:2px}
   .cal-line+.cal-line{margin-top:8px}
   .cal-summary{min-height:65px;padding-block:8px}

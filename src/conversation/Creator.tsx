@@ -1,5 +1,5 @@
 import {useEffect,useState,type CSSProperties} from 'react'
-import {RotateCcw} from 'lucide-react'
+import {RotateCcw} from '../icons'
 import {Designer} from '../views/Studio'
 import {colors,type Pal} from '../companions'
 import type {Expression} from '../art/expression'

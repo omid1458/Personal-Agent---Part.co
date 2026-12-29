@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict')
-const { phones, base, convo, create, answer } = require('./journey.cjs')
+const { phones, base, convo, create, openTasks, answer } = require('./journey.cjs')
 
 module.exports = async function scope(browser) {
   const id = 16
@@ -99,8 +99,8 @@ module.exports = async function scope(browser) {
 
     await tap('.open-history')
     await tap('[data-tab=home]')
-    await tap('.tasks-widget')
-    const rows = find('[data-section=tasks] [data-group=recurring] .task-line')
+    await openTasks(p)
+    const rows = find('[data-section=tasks] :is([data-group=today],[data-group=pending]) .task-line')
     assert.equal(await rows.locator('small').textContent(), saved + ' · هر هفته')
     assert.deepEqual(await rows.locator('strong').allTextContents(), [task])
 

@@ -1,0 +1,8 @@
+.glass-icon{
+  display:inline-block;flex:none;vertical-align:middle;pointer-events:none;
+  background-color:currentColor;
+  -webkit-mask-image:url('../assets/liquid-glass.webp');
+  mask-image:url('../assets/liquid-glass.webp');
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  forced-color-adjust:none;
+}

@@ -36,12 +36,13 @@
   margin:4px auto 8px;line-height:1.75;font-size:13px;max-width:90%;
 }
 .answer{text-align:right;width:100%;min-width:0}
+.conversation{--message-size:clamp(14px,3.72cqw,15px)}
 .conversation .answer-text{
-  color:var(--ink);font-size:clamp(14px,3.96cqw,17px);line-height:1.92;
-  font-weight:530;text-wrap:pretty;overflow-wrap:anywhere;
+  color:var(--ink);font-size:var(--message-size);line-height:1.72;
+  font-weight:510;text-wrap:wrap;text-align:start;overflow-wrap:anywhere;
 }
 .answer-card{
-  margin:11px 0 4px;display:flex;flex-direction:column;border-radius:22px;
+  margin:11px 0 4px;display:flex;flex-direction:column;border-radius:24px;
   background:#fffe;box-shadow:var(--fog);padding:4px 13px;isolation:isolate;
 }
 .answer-row{

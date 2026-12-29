@@ -1,8 +1,8 @@
-.wink-emoji,.empty-emoji{
+.wink-emoji,.empty-symbol{
   flex:none;display:inline-block;position:relative;line-height:1;
   font-size:clamp(46px,8cqh,62px);margin-block:3px 7px;
 }
-.empty-emoji{animation:page-nod 4.6s ease-in-out infinite}
+.empty-symbol{width:1em;height:1em;animation:page-nod 4.6s ease-in-out infinite}
 .wink-emoji{
   width:1em;height:1em;border-radius:50%;
   background:
@@ -30,7 +30,7 @@
   position:absolute;left:28%;top:51%;height:.226em;width:.46em;rotate:-9deg;
   border-radius:0 0 55% 55%/0 0 100% 100%;border-bottom:.065em solid #692f13;
 }
-.tasks-widget .wink-emoji{font-size:clamp(32px,4.8cqh,43px);margin:0}
+.free-day .wink-emoji{font-size:clamp(32px,4.8cqh,43px);margin:0}
 @keyframes wink{
   0%,10%,26%,100%{background-color:#492111;background-image:radial-gradient(ellipse 30% 24% at 37% 24%,#fff8de,transparent)}
   13%,23%{background-color:transparent;background-image:none}
@@ -43,7 +43,7 @@
 }
 @keyframes page-nod{0%,12%,42%,100%{transform:none}24%{transform:translateY(-.06em) rotate(-8deg)}}
 @media(prefers-reduced-motion:reduce){
-  .wink-emoji,.empty-emoji,.wink-eye.blinking,.wink-eye.blinking:after{animation:none}
+  .wink-emoji,.empty-symbol,.wink-eye.blinking,.wink-eye.blinking:after{animation:none}
 }
 [data-still] .wink-eye.blinking{background:none}
 @media(prefers-reduced-motion:reduce){.wink-eye.blinking{background:none}}

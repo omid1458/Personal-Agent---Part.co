@@ -1,5 +1,5 @@
 import {useEffect, useId, useState, memo} from 'react'
-import {Mail, Smartphone, Pencil, RotateCw} from 'lucide-react'
+import {Mail, Smartphone, Pencil, RotateCw} from '../icons'
 import {Action, Beam} from '../EntryParts'
 import {Otp} from '../../vendor/bencho/Otp'
 import {FaceGlyph} from '../FaceGlyph'

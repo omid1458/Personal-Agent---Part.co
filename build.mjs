@@ -37,6 +37,7 @@ for(const path of Object.keys(result.metafile.inputs)){
   if(scope) packages.add(scope[0])
 }
 const notices=['IRANYekanXVF · Copyright (c) 2021 by www.fontiran.com (Moslem Ebrahimi). All rights reserved. https://fontiran.com/licenses',
+  await fs.readFile('assets/liquid-glass.LICENSE','utf8'),
   'Bencho · Toast Stack (adapted) https://bencho.dev/blocks/toast-stack',
   'Skiper UI · #106 (adapted) https://skiper-ui.com/v1/skiper106',
   'Transitions.dev · notification-badge, tabs-sliding, shimmer-text and thinking-states (adapted) https://transitions.dev/library.html',

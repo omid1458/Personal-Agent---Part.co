@@ -1,5 +1,6 @@
+import {WarningIcon} from '../WarningIcon'
 import {useId,useRef,useState,type FormEvent} from 'react'
-import {AtSign,BriefcaseBusiness,Building2,Camera,Check,ChevronLeft,MessagesSquare,Pencil,Settings,Trash2,UserRound} from 'lucide-react'
+import {AtSign,BriefcaseBusiness,Building2,Camera,Check,ChevronLeft,MessagesSquare,Pencil,Settings,Trash2,UserRound} from '../icons'
 import {displayName} from '../duo/names'
 import {textDirection} from '../duo/direction'
 import {accountIssue,photoTones,restoreAccount,type Account} from './account'
@@ -10,12 +11,13 @@ import {tools} from './Home'
 import {Poster} from '../art/Poster'
 
 const initials=new Intl.Segmenter('fa',{granularity:'grapheme'})
+const defaultTone=photoTones.indexOf('خاکستری')
 
 export function AccountPhoto({account}:{account:Account}){
   const words=displayName(account.nickname).split(' ')
   const mark=words.length>1?[words[0],words.at(-1)!].map(word=>initials.segment(word).containing(0)?.segment).join(''):''
 
-  return <span className="account-photo" data-tone={account.tone??0} aria-hidden>
+  return <span className="account-photo" data-tone={account.tone??defaultTone} aria-hidden>
     {account.photo?<img src={account.photo} alt=""/>:mark?<bdi>{mark.toLocaleUpperCase()}</bdi>:<UserRound fill="currentColor" strokeWidth={1.15}/>}
   </span>
 }
@@ -63,22 +65,24 @@ type Props={
 
 export function UserProfile({work,active,save,signOut,close,still,temporary,navigate}:Props){
   const [view,setView]=useState<'overview'|'edit'|'settings'>('overview')
-  const from=useRef<'edit'|'settings'|undefined>(undefined)
+  const from=useRef<'edit'|'portrait'|'settings'|undefined>(undefined)
   const {account,agents,mainAgent}=work
   const primary=agents[mainAgent]?.profile
-  function back(){
-    from.current=view==='edit'?'edit':'settings'
-    setView('overview')
+  function show(source:'edit'|'portrait'|'settings'){
+    from.current=source
+    setView(source==='portrait'?'edit':source)
   }
+  function back(){setView('overview')}
   if(view==='settings')return <ProfileSettings work={work} active={active} still={still} temporary={temporary}
     signOut={signOut} close={back}/>
   if(view==='edit')return <ProfileEditor account={account} save={save} close={back} still={still} temporary={temporary}/>
   return <Layer title="پروفایل من" className="profile-overview" full close={close} still={still}
     backLabel="بازگشت به خانه" action={<button type="button" className="edit-account"
-      data-initial-focus={from.current==='edit'||undefined} onClick={()=>setView('edit')}>ویرایش</button>}>
+      data-initial-focus={from.current==='edit'||undefined} onClick={()=>show('edit')}>ویرایش</button>}>
     <div className="profile-summary">
       <div className="profile-identity">
-        <button type="button" className="edit-portrait" aria-label="ویرایش عکس و مشخصات" onClick={()=>setView('edit')}>
+        <button type="button" className="edit-portrait" aria-label="ویرایش عکس و مشخصات"
+          data-initial-focus={from.current==='portrait'||undefined} onClick={()=>show('portrait')}>
           <AccountPhoto account={account}/>
           <span className="portrait-mark"><Pencil size={16} aria-hidden/></span>
         </button>
@@ -88,10 +92,10 @@ export function UserProfile({work,active,save,signOut,close,still,temporary,navi
           <bdi>{account.role}</bdi>{account.role&&account.team&&' · '}<bdi>{account.team}</bdi>
         </p>}
       </div>
-      {temporary&&<p className="issue" role="status">تغییرات تا بارگذاری دوباره در دسترس‌اند.</p>}
+      {temporary&&<p className="issue" role="status"><WarningIcon/>تغییرات تا بارگذاری دوباره در دسترس‌اند.</p>}
       <div className="settings-group">
         <button type="button" className="settings-row open-settings" data-initial-focus={from.current==='settings'||undefined}
-          onClick={()=>setView('settings')}>
+          onClick={()=>show('settings')}>
           <Settings size={21} aria-hidden/><span>تنظیمات<small>ظاهر، صدا و حساب کاربری</small></span>
           <ChevronLeft size={19} aria-hidden/>
         </button>
@@ -171,11 +175,11 @@ function ProfileEditor({account,save,close,still,temporary}:Pick<Props,'save'|'c
             pickButton.current?.focus()
           }}><Trash2 size={16}/>حذف عکس</button>}
       </div>
-      {photoError&&<p className="issue" id={id+'-photo-error'} role="alert">{photoError}</p>}
-      {temporary&&<p className="issue" role="status">ذخیره در مرورگر در دسترس نیست. تغییرات موقتی است.</p>}
+      {photoError&&<p className="issue" id={id+'-photo-error'} role="alert"><WarningIcon/>{photoError}</p>}
+      {temporary&&<p className="issue" role="status"><WarningIcon/>ذخیره در مرورگر در دسترس نیست. تغییرات موقتی است.</p>}
       {!draft.photo&&<div className="portrait-tones" role="group" aria-label="رنگ تصویر پروفایل">
         {photoTones.map((tone,i)=>{
-          const selected=i===(draft.tone??0)
+          const selected=i===(draft.tone??defaultTone)
           return <button type="button" key={tone} data-tone={i} aria-label={tone} aria-pressed={selected}
             onClick={()=>setDraft(old=>({...old,tone:i}))}>
             <span aria-hidden>{selected&&<Check size={18} strokeWidth={2.5}/>}</span>
@@ -194,7 +198,7 @@ function ProfileEditor({account,save,close,still,temporary}:Pick<Props,'save'|'c
                 setDraft({...draft,[key]:event.target.value})
                 if(invalid)setIssue(undefined)
               }}/>
-            {invalid&&<p role="alert" className="issue" id={id+'-error'}>{issue.message}</p>}
+            {invalid&&<p role="alert" className="issue" id={id+'-error'}><WarningIcon/>{issue.message}</p>}
           </div>
         })}
       </div>

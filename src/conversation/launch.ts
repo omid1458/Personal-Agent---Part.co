@@ -8,19 +8,24 @@ function bounds(rect:DOMRect,frame:DOMRect){
   return [y(rect.top-frame.top),x(frame.right-rect.right),y(frame.bottom-rect.bottom),x(rect.left-frame.left)].join(' ')
 }
 
-// The dock is a single piece of glass. Its center button opens the message
-// field, while the other tabs keep their own sliding selection indicator.
+// Expand from the actual writing surface, independently of the tabs below.
 export function launch(button:HTMLElement,change:()=>void){
   endFlight?.()
   if(!button.isConnected||button.closest('[inert]'))return
   const root=document.documentElement
   const screen=button.closest<HTMLElement>('.conversation')
-  const dock=button.closest<HTMLElement>('.hub-nav')
-  const sharedDock=button.matches('.day-widget,.tasks-widget')
+  const dock=button.closest<HTMLElement>('.agent-orbit')
+  const sharedDock=button.matches('.day-widget,.note-widget')
   const bar=dock??(sharedDock?screen?.querySelector<HTMLElement>('.hub-nav'):null)
   function open(){
     flushSync(change)
-    if(dock)screen?.querySelector<HTMLTextAreaElement>('.composer textarea')?.focus({preventScroll:true})
+    if(!dock)return
+    const field=screen?.querySelector<HTMLTextAreaElement>('.composer textarea')
+    if(!field)return
+    field.focus({preventScroll:true})
+    const end=field.value.length
+    field.setSelectionRange(end,end)
+    field.scrollTop=field.scrollHeight
   }
   if(!screen||root.hasAttribute('data-still')||document.hidden){
     open()

@@ -1,7 +1,7 @@
 import {SlidingTabs} from './SlidingTabs'
 import {Badge} from './Indicators'
 import {useLayoutEffect,useRef,useState,type ReactNode} from 'react'
-import {ChevronLeft, ChevronDown, Search, Settings2, Star, X} from 'lucide-react'
+import {ChevronLeft, ChevronDown, Search, Settings2, Star, X} from '../icons'
 import {persian} from '../model'
 import {Poster} from '../art/Poster'
 import {textDirection} from '../duo/direction'
@@ -18,7 +18,7 @@ function byTime(a:Thread,b:Thread){
   return b.updated-a.updated||b.id-a.id
 }
 
-function hasMessages(t:Thread){
+export function hasMessages(t:Thread){
   return Boolean(t.pending||t.turns.length||t.draft.trim()||t.stopped.length)
 }
 
@@ -109,8 +109,13 @@ function AssistantRow({pal,agent,threads,work,chat,manage}:{
   </div>
 }
 
-export function History({chat,pals,work,manage}:Props&{manage:Manage}){
+export function History({chat,pals,work,manage,mascot}:Props&{manage:Manage,mascot:Pal}){
   const threads=chat.threads.filter(hasMessages).sort(byTime)
+  // A direct start can open Ava before a custom assistant exists.
+  if(!pals.length)return <div className="history-list">
+    {threads.map(thread=><AgentRow key={thread.id} pal={mascot} thread={thread}
+      preview={summary(thread)} unread={thread.unread} open={()=>chat.resume(thread.id)}/>)}
+  </div>
   const rows=pals.map((pal,agent)=>({pal,agent,items:threads.filter(t=>t.agent===agent)}))
   rows.sort((a,b)=>(b.items[0]?.updated??0)-(a.items[0]?.updated??0))
   return <div className="history-list">

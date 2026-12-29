@@ -1,6 +1,7 @@
+import {WarningIcon} from '../WarningIcon'
 import {SlidingTabs} from '../conversation/SlidingTabs'
 import {useId,useRef,useState,useLayoutEffect} from 'react'
-import {AudioLines, Check, ChevronLeft, ChevronRight, CircleEllipsis, Ear, Pencil, RotateCcw, Settings, Smile, X} from 'lucide-react'
+import {AudioLines, Check, ChevronLeft, ChevronRight, CircleEllipsis, Ear, Pencil, RotateCcw, Settings, Smile, X} from '../icons'
 import {TraitButtons,traits,type Trait} from '../Traits'
 import {Stage} from '../art/Stage'
 import {colors, type Pal,type Companions} from '../companions'
@@ -119,7 +120,7 @@ export function Designer({model,still,compact,update,commit,cancel,creating,expr
             value={model.name} placeholder={creating?"یک اسم انتخاب کن":undefined} aria-invalid={error} aria-describedby={error?errorId:undefined}
             onFocus={()=>{if(skipTour)guide('name');onReact?.('listening')}} onBlur={()=>onReact?.(manner)} onChange={e=>{setError(false);update({name:e.target.value})}}/>
         </label>
-        {error&&<p className="issue" role="alert" id={errorId}>یک نام برای دستیار بنویسید.</p>}
+        {error&&<p className="issue" role="alert" id={errorId}><WarningIcon/>یک نام برای دستیار بنویسید.</p>}
         <SlidingTabs className="trait-tabs" label="ویژگی دستیار">
           {(Object.keys(traits) as Trait[]).map(key=>
             <button type="button" data-trait={key} key={key} onClick={()=>{setTrait(key);if(skipTour)guide(key)}}

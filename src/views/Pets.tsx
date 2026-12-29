@@ -1,4 +1,4 @@
-import {Pencil,SlidersHorizontal} from 'lucide-react'
+import {Pencil,SlidersHorizontal} from '../icons'
 import {motion} from 'motion/react'
 import {Stage} from '../art/Stage'
 import {TraitButtons} from '../Traits'

@@ -1,7 +1,7 @@
 import {type ReactNode} from 'react'
 import {AnimatePresence,motion} from 'motion/react'
 import {BorderBeam} from 'border-beam'
-import {LoaderCircle} from 'lucide-react'
+import {LoaderCircle} from './icons'
 
 export function Sigil({size=38}:{size?:number}){
   return <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true" className="sigil">

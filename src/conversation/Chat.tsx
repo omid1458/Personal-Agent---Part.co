@@ -1,12 +1,12 @@
+import {WarningIcon} from '../WarningIcon'
 import {Thinking} from './Indicators'
 import {useLayoutEffect,useRef,useState,type RefObject} from 'react'
 import {motion} from 'motion/react'
 import {
   ArrowDown,ArrowUp,AudioLines,Bookmark,CalendarDays,CalendarPlus,ChartNoAxesColumn,ChevronLeft,
   Check,ClipboardCheck,LoaderCircle,Mic,NotebookPen,Plus,Square,Volume2,X
-} from 'lucide-react'
+} from '../icons'
 import type {Pal} from '../companions'
-import {Poster} from '../art/Poster'
 import {prompts} from './assistant'
 import {textDirection} from '../duo/direction'
 import {status} from './Talk'
@@ -15,6 +15,11 @@ import {Answer} from './Answer'
 import {PlanButton,type PlanLinks} from '../calendar/PlanButton'
 import type {ConversationState} from './useConversation'
 import {time,type AgentOptions} from './workspace'
+
+function PromptTime({stamp,previous}:{stamp:number,previous?:number}){
+  if(previous!==undefined&&stamp-previous<5*60_000)return null
+  return <time className="message-time" dateTime={new Date(stamp).toISOString()}>{time.format(stamp)}</time>
+}
 
 const suggestions=[
   [prompts.meetings,'جلسه‌های مشهد',CalendarDays],
@@ -48,27 +53,69 @@ function Suggestions({chat,nickname,guided,skip,insert}:ChatProps & {insert:()=>
         <span>{prompts.appointment}</span>
         <ChevronLeft size={17} aria-hidden/>
       </button>}
-      {guided?<button className="skip-sample" type="button" onClick={skip}>رد کردن تور</button>:
-      <div className="suggestions">
-        {suggestions.map(([prompt,label,Icon])=><button type="button" key={label} disabled={chat.dictating} onClick={()=>chat.send(prompt)}>
-          <Icon size={18}/>{label}<ChevronLeft size={16} aria-hidden/>
-        </button>)}
-      </div>}
+      {guided&&<button className="skip-sample" type="button" onClick={skip}>رد کردن تور</button>}
     </div>
+    {!guided&&<div className="suggestions" role="group" aria-label="پیشنهادهای گفت‌وگو"
+      onFocus={({target})=>{
+        // A partly visible chip can receive keyboard focus without scrolling.
+        if(target.matches(':focus-visible'))target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})
+      }}>
+      {suggestions.map(([prompt,label,Icon])=><button type="button" key={label} title={prompt}
+        disabled={chat.dictating} onClick={()=>chat.send(prompt)}>
+        <Icon size={20} aria-hidden/><span>{label}</span>
+      </button>)}
+    </div>}
   </div>
 }
 
 type ComposerProps=Pick<ChatProps,'chat'|'actions'|'pal'|'guided'> & {field:RefObject<HTMLTextAreaElement|null>}
+function fitDraft(input:HTMLTextAreaElement){
+  input.style.height='auto'
+  input.style.height=input.scrollHeight+'px'
+}
+
 function Composer({chat,actions,pal,field,guided}:ComposerProps){
   const {thread,busy,setDraft,send,voice,dictating}=chat
   const recovery=thread.stopped[0]
   const sentAt=useRef(-Infinity)
   const inserted=useRef(false)
   const composing=useRef(false)
+  const transcript=useRef<HTMLSpanElement>(null)
+  const followSpeech=useRef(true)
+  // Track each attempt even if the browser reports the same error twice.
+  const [dictationRequested,setDictationRequested]=useState(false)
+  useLayoutEffect(()=>{
+    if(!dictationRequested||voice.permission||dictating)return
+    setDictationRequested(false)
+    if(voice.error&&document.activeElement===document.body){
+      field.current?.focus({preventScroll:true})
+    }
+  },[dictationRequested,dictating,voice.permission,voice.error,field])
+  useLayoutEffect(()=>{
+    const node=transcript.current
+    if(!node)followSpeech.current=true
+    else if(followSpeech.current)node.scrollTop=node.scrollHeight
+  },[dictating,voice.partial])
+  useLayoutEffect(()=>{
+    const input=field.current!
+    let width=input.clientWidth
+    let frame=0
+    const observer=new ResizeObserver(()=>{
+      if(width===input.clientWidth)return
+      width=input.clientWidth
+      // Editing the height inside the resize callback re-enters layout on WebKit.
+      cancelAnimationFrame(frame)
+      frame=requestAnimationFrame(()=>fitDraft(input))
+    })
+    observer.observe(input)
+    return ()=>{
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+    }
+  },[field])
   useLayoutEffect(()=>{
     const el=field.current!
-    el.style.height='auto'
-    el.style.height=el.scrollHeight+'px'
+    fitDraft(el)
     if(inserted.current){
       // Restore the caret after speech is appended to a pre-existing draft.
       inserted.current=false
@@ -95,7 +142,10 @@ function Composer({chat,actions,pal,field,guided}:ComposerProps){
         voice.cancel()
         field.current?.focus({preventScroll:true})
       }} aria-label="لغو دیکته"><X size={18}/></button>
-      <span className="transcript" dir={textDirection(voice.partial)}>{voice.partial||status[voice.activity]}</span>
+      <span className="transcript" ref={transcript} dir={textDirection(voice.partial)}
+        onScroll={({currentTarget:node})=>{
+          followSpeech.current=node.scrollHeight-node.scrollTop-node.clientHeight<8
+        }}>{voice.partial||status[voice.activity]}</span>
       <span className="dictation-meter" aria-hidden="true"><i/><i/><i/><i/><i/></span>
     </div>}
     <form className="composer" onSubmit={event=>{event.preventDefault();submit()}}>
@@ -132,14 +182,17 @@ function Composer({chat,actions,pal,field,guided}:ComposerProps){
       disabled={voice.activity!=='listening'} onClick={voice.finish}>
       {voice.activity==='listening'?<Check size={20}/>:<LoaderCircle className="spin" size={18}/>}
     </button>:<button key="mic" type="button" className="round dictate" disabled={!!busy}
-      aria-label="تبدیل گفتار به متن" title="دیکتهٔ پیام" onClick={()=>chat.dictate(()=>{inserted.current=true})}>
+      aria-label="تبدیل گفتار به متن" title="دیکتهٔ پیام" onClick={()=>{
+        setDictationRequested(true)
+        chat.dictate(()=>{inserted.current=true})
+      }}>
       <Mic size={21} strokeWidth={1.9}/>
     </button>}
   </div>
 }
 
 export function Chat(props:ChatProps){
-  const {chat,still,pal,behavior}=props
+  const {chat,still,behavior}=props
   const {thread,busy,voice,send,target}=chat
   const scroll=useRef<HTMLDivElement>(null)
   const field=useRef<HTMLTextAreaElement>(null)
@@ -195,15 +248,13 @@ export function Chat(props:ChatProps){
       {empty&&<Suggestions {...props} insert={insert}/>}
       {thread.turns.map(({question,answer,via,time:stamp,savedAt},i)=>{
         const latest=i===thread.turns.length-1&&!busy
-        const timestamp=i===0||stamp-thread.turns[i-1].time>300000
         return <div key={i} className="turn" data-located={target===i}
           ref={target===i||(target===undefined&&latest)?tail:undefined}>
-          {timestamp&&<time className="message-time">{time.format(stamp)}</time>}
+          <PromptTime stamp={stamp} previous={thread.turns[i-1]?.time}/>
           <div className="question" dir="auto">
             {via==='voice'&&<AudioLines aria-label="گفتاری" size={15}/>}{question}
           </div>
           <motion.div className="response" initial={latest&&!still?{opacity:0,y:9}:false} animate={{opacity:1,y:0}}>
-            <span className="message-avatar"><Poster look={pal}/></span>
             <Answer reply={answer} ask={send} next={latest} behavior={behavior} busy={!!busy||chat.dictating}>
               <PlanButton links={props.calendar} turn={thread.turns[i]} index={i}/>
             </Answer>
@@ -222,6 +273,7 @@ export function Chat(props:ChatProps){
         </div>
       })}
       {busy&&<div className="waiting-turn" ref={target===undefined?tail:undefined}>
+        <PromptTime stamp={busy.turn.time} previous={chat.last?.time}/>
         <div className="question" dir="auto">{busy.turn.question}</div>
         <div className="typing"><Thinking label={status[busy.phase]} still={still}/></div>
       </div>}
@@ -229,7 +281,7 @@ export function Chat(props:ChatProps){
     {!empty&&aboveEnd&&<button className="round scroll-end" aria-label="رفتن به آخر گفت‌وگو" type="button"
       onClick={()=>scroll.current?.scrollTo({top:scroll.current.scrollHeight,behavior:still?'instant':'smooth'})}>
       <ArrowDown size={20}/></button>}
-    {voice.error&&<div className="voice-error" role="alert">{voice.error}
+    {voice.error&&<div className="voice-error" role="alert"><WarningIcon/>{voice.error}
       <button type="button" onClick={()=>{
         voice.cancel()
         field.current?.focus({preventScroll:true})

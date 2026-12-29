@@ -1,10 +1,11 @@
+import {WarningIcon} from '../WarningIcon'
 import {SlidingTabs} from '../conversation/SlidingTabs'
 import {useId,useRef,useState,type FormEvent} from 'react'
 import {motion} from 'motion/react'
 import {
   AlarmClock,AlertCircle,Bell,CalendarDays,Check,ChevronDown,ChevronLeft,
   Clock3,Flag,Folder,MapPin,Repeat2,SlidersHorizontal
-} from 'lucide-react'
+} from '../icons'
 import {persian} from '../model'
 import {displayName} from '../duo/names'
 import {textDirection} from '../duo/direction'
@@ -172,7 +173,7 @@ export function Editor({request,work,pals,close,saved,still,tour}:Props){
           <AlertCircle size={18}/><span>{issue}</span>
           <button type="button" onClick={()=>setIssue(undefined)}>بررسی کردم</button>
         </div>}
-        {error&&(dirty||displayName(draft.title))&&<p role="alert" className="issue">{error}</p>}
+        {error&&(dirty||displayName(draft.title))&&<p role="alert" className="issue"><WarningIcon/>{error}</p>}
         <div className="cal-fields">
           {dateControl('date',event?'روز شروع':'تاریخ')}
           {event&&draft.repeat==='once'&&dateControl('endDate','روز پایان','همان روز')}
@@ -261,7 +262,7 @@ export function Editor({request,work,pals,close,saved,still,tour}:Props){
           <span>اگر زمان و عنوان درسته، ثبتش کن.</span>
           <button type="button" onClick={tour}>رد کردن تور</button>
         </div>}
-        {missing&&<p className="issue" role="alert">برنامه یا این نوبت حذف شده است.</p>}
+        {missing&&<p className="issue" role="alert"><WarningIcon/>برنامه یا این نوبت حذف شده است.</p>}
         <button type="submit" className="task-save" disabled={!!error||!!issue||missing}>
           <Check size={18}/>{conflict?'ثبت با وجود تداخل':editing?'ذخیرهٔ تغییرات':event?'افزودن رویداد':'افزودن کار'}
         </button>

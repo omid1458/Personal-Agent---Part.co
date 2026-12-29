@@ -1,6 +1,6 @@
 import {useLayoutEffect, useRef} from 'react'
 import {motion} from 'motion/react'
-import {ChevronRight} from 'lucide-react'
+import {ChevronRight} from '../icons'
 import {SkyScene} from '../atmosphere/SkyScene'
 import {useAtmosphere} from '../atmosphere/Atmosphere'
 import {Status} from '../Phone'

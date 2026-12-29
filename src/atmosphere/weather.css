@@ -1,7 +1,7 @@
 .weather-sheet{
   width:min(440px,calc(100vw - 24px));max-height:calc(var(--available,100dvh) - 30px);
   margin:auto;overflow:auto;scrollbar-width:none;overscroll-behavior:contain;
-  border-radius:34px;padding:0;font:500 14px/1.7 var(--font-ui);outline:none;
+  border-radius:36px;padding:0;font:500 14px/1.7 var(--font-ui);outline:none;
 }
 .weather-sheet::backdrop{background:#15102353;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
 .weather-inner{padding:17px clamp(16px,5vw,25px) 20px;display:grid;gap:14px}
@@ -10,10 +10,10 @@
 .weather-sheet button{
   display:inline-flex;align-items:center;justify-content:center;
   min-width:44px;min-height:44px;gap:5px;font-weight:590;font-size:13px;
-  background:var(--control);box-shadow:var(--glass-edge);border-radius:25px;
+  background:var(--control);box-shadow:var(--glass-edge);border-radius:24px;
 }
 .sky-sample{
-  justify-content:flex-start;padding:15px 19px;border-radius:22px;box-shadow:var(--glass-edge);
+  justify-content:flex-start;padding:15px 19px;border-radius:24px;box-shadow:var(--glass-edge);
   background:linear-gradient(130deg,var(--zenith),var(--horizon) 43%,var(--valley));
 }
 .sky-sample div{flex:1}

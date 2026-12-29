@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useState} from 'react'
 import {motion} from 'motion/react'
-import {ChevronLeft,Compass,Sparkle} from 'lucide-react'
+import {ChevronLeft,Compass,Sparkle} from '../icons'
 import {Action} from '../EntryParts'
 import {Mascot,type ScreenProps} from './Mascot'
 

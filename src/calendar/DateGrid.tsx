@@ -1,12 +1,12 @@
 import {useLayoutEffect,useRef,useState,type KeyboardEvent,type TouchEvent} from 'react'
 import {motion} from 'motion/react'
-import {ChevronDown,ChevronLeft, ChevronRight} from 'lucide-react'
+import {ChevronDown,ChevronLeft, ChevronRight} from '../icons'
 import {persian} from '../model'
 import {clockText, fromParts, labelDay, labelMonth, monthDays, parts, shiftMonth, weekStart, type CalendarSystem} from './dates'
 import type {Task} from './schedule'
 import type {Period} from './usePlanner'
 
-const weekdays=['ش','ی','د','س','چ','پ','ج']
+export const weekdays=['ش','ی','د','س','چ','پ','ج']
 const glide=[.22,.75,.22,1] as const
 
 export function dateRange(selected:number,period:Period,system:CalendarSystem){

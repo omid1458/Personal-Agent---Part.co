@@ -1,8 +1,9 @@
+import {WarningIcon} from '../WarningIcon'
 import {useLayoutEffect,useRef,useState} from 'react'
 import {
   Bell,CalendarClock,CalendarDays,Check,ChevronLeft,Clock3,Flag,Folder,MapPin,Pencil,Repeat2,
   RotateCcw,Trash2,UserRound
-} from 'lucide-react'
+} from '../icons'
 import {persian} from '../model'
 import {Layer} from '../conversation/Layer'
 import type {SectionProps} from '../conversation/Sections'
@@ -65,7 +66,7 @@ export function Details({item,work,still,pals,close,open,visit}:Props){
   return <Layer title={event?'جزئیات رویداد':'جزئیات کار'} close={close} still={still} className="calendar-sheet cal-inspect">
     <h3 dir="auto" data-tone={base.color??(event?'iris':'mint')}>{base.title}</h3>
     {planner.readTemporary&&reminder&&planner.dismissed.has(reminderKey(current))&&
-      <p className="issue" role="alert">وضعیت خواندن یادآور فقط تا بازخوانی صفحه حفظ می‌شود.</p>}
+      <p className="issue" role="alert"><WarningIcon/>وضعیت خواندن یادآور فقط تا بازخوانی صفحه حفظ می‌شود.</p>}
     <div className="cal-fields">
       <button type="button" className="cal-field" onClick={()=>visit(date,id)} aria-label={'نمایش در تقویم، '+dayLabel(date)}>
         <CalendarDays size={19}/>

@@ -1,8 +1,9 @@
+import {WarningIcon} from '../WarningIcon'
 import {ClimateContext,climateAt} from '../art/climate'
 import {useAppearance} from './appearance'
 import {createContext,useContext,useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react'
 import {Cloud,CloudFog,CloudLightning,CloudRain,Cloudy,RefreshCw,Sparkles,
-  Snowflake,Clock5,Clock8,Clock12,Clock6,Clock10,Clock3,Check,X,Radio} from 'lucide-react'
+  Snowflake,Clock5,Clock8,Clock12,Clock6,Clock10,Clock3,Check,X,Radio} from '../icons'
 import {cities,periods,skies,periodAt,readPreferences,decodeWeather,
   type Forecast,type Preferences,type City,type Period,type Sky} from './conditions'
 
@@ -150,7 +151,7 @@ function AppearanceSheet(){
       <div className="sky-sample">
         <Icon size={34} strokeWidth={1.6}/>
         <div><strong>{periods[period]}{live?' در '+city:' · پیش‌نمایش'}</strong>
-          <p role="status">{condition} <bdi>{temperature}</bdi></p></div>
+          <p role="status">{retry&&<WarningIcon/>}{condition} <bdi>{temperature}</bdi></p></div>
         {retry&&<button type="button" onClick={refresh} aria-label="تلاش دوباره برای دریافت هوا"><RefreshCw size={18}/></button>}
       </div>
       <fieldset><legend>زمان روز</legend>
@@ -180,7 +181,7 @@ function AppearanceSheet(){
           {Object.entries(cities).map(([id,[label]])=><option key={id} value={id}>{label}</option>)}
         </select>
       </label>
-      {weatherTemporary&&<p role="status" className="weather-temporary">مرورگر انتخابت را ذخیره نکرد. این تغییر تا بارگذاری دوباره می‌ماند.</p>}
+      {weatherTemporary&&<p role="status" className="weather-temporary"><WarningIcon/>مرورگر انتخابت را ذخیره نکرد. این تغییر تا بارگذاری دوباره می‌ماند.</p>}
       <footer>
         <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">هوا از <bdi>Open-Meteo</bdi></a>
         <button type="button" className="sky-done" onClick={()=>sheet.current?.close()}><Check size={19}/>انجام شد</button>

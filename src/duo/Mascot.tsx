@@ -21,7 +21,7 @@ export function Company({setup,still,cueId}:ScreenProps & {cueId?:number}){
   const props={expression:setup.reaction,still,cueId}
   return <div className={'company '+(group?'trio':'solo')}>
     <div className="group-space">
-      <div className="nest"/>
+      {group&&<div className="nest"/>}
       {group&&<>
         <Mascot pal={initialPals[3]} partner={1} {...props}/>
         <Mascot pal={initialPals[1]} partner={2} {...props}/>

@@ -7,7 +7,7 @@
 }
 .full-layer .layer-panel{height:100%;max-height:100%;padding-top:var(--pad-top)}
 .sheet-layer .layer-panel{
-  border-radius:33px 33px 0 0;padding-top:16px;box-shadow:0 -10px 40px #1e20270d;
+  border-radius:32px 32px 0 0;padding-top:16px;box-shadow:0 -10px 40px #1e20270d;
 }
 .sheet-layer .layer-panel:before{
   content:"";width:35px;height:4px;position:absolute;left:calc(50% - 17.5px);top:8px;
@@ -24,7 +24,7 @@
   scrollbar-width:none;scroll-padding-bottom:16px;
 }
 .profile-save{
-  border-radius:29px;height:44px;min-width:64px;font-size:15px;
+  border-radius:28px;height:44px;min-width:64px;font-size:15px;
   color:var(--blue);font-weight:655;background:white;box-shadow:var(--elevated);
 }
 .agent-settings .layer-scroll{padding-top:2px}
@@ -32,7 +32,7 @@
 .profile-model{width:100%;position:relative;height:clamp(115px,18.3cqh,172px);margin:0 auto 6px}
 .agent-settings h3{margin:18px 12px 6px;font-size:13px;font-weight:540;color:var(--sub)}
 .pref-group{
-  display:flex;flex-direction:column;background:var(--group);border-radius:19px;
+  display:flex;flex-direction:column;background:var(--group);border-radius:20px;
   padding-inline:15px;min-width:0;
 }
 .pref-group+.pref-group{margin-top:12px}
@@ -67,12 +67,12 @@
 }
 .pref-link span{flex:1}
 .pref-link.reset-look{color:var(--blue);font-weight:515;font-size:14px}
-.pref-link:focus-visible,.setting-switch:focus-visible{outline-offset:0;border-radius:9px}
+.pref-link:focus-visible,.setting-switch:focus-visible{outline-offset:0;border-radius:8px}
 .extra-traits{padding:9px 0 14px}
 .extra-traits .trait-tabs{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:10px;background:#e6e6e9}
 .extra-traits .choices:not(.color) button{background:white;min-width:0}
 .setting-switch{justify-content:space-between}
-.setting-switch i{position:relative;width:49px;height:29px;border-radius:25px;background:#b8b8bf;transition:background .22s}
+.setting-switch i{position:relative;width:49px;height:29px;border-radius:24px;background:#b8b8bf;transition:background .22s}
 .setting-switch i:before{
   content:"";background:white;box-shadow:0 1px 3px #0001,0 2px 6px #0002;
   position:absolute;right:2px;top:2px;width:25px;height:25px;border-radius:50%;
@@ -96,7 +96,7 @@
 }
 .quick-actions .layer-scroll>button{
   display:flex;align-items:center;gap:13px;width:100%;min-height:54px;padding-inline:10px;
-  font-weight:540;border-radius:14px;
+  font-weight:540;border-radius:16px;
 }
 .quick-actions .layer-scroll svg{width:21px;height:21px;stroke-width:1.8}
 .search-layer{height:88%}
@@ -119,3 +119,34 @@
   .layer-scroll{padding-bottom:max(12px,env(safe-area-inset-bottom))}
   .profile-model{height:95px}
 }
+.warning-icon{
+  display:inline-block;vertical-align:-.23em;flex:none;margin-inline-end:5px;
+  color:var(--danger);width:17px;height:17px;
+}
+.permission-dialog{
+  position:fixed;inset:0;margin:auto;width:min(332px,calc(100vw - 36px));max-height:calc(100dvh - 32px);
+  padding:24px 19px 18px;border:0;border-radius:var(--card-radius);
+  background:var(--pane);background:color-mix(in srgb,var(--pane) 20%,var(--base));
+  color:var(--text);text-align:center;font:inherit;
+  box-shadow:var(--card-edge),0 16px 44px -14px var(--shadow);
+  -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);
+}
+.permission-dialog::backdrop{background:rgb(23 18 28 / .33)}
+.permission-dialog>svg{margin:0 auto 10px;color:var(--action)}
+.permission-dialog h2{font-size:18px;font-weight:745;line-height:1.6}
+.duo .permission-dialog p{
+  font-size:14px;line-height:1.85;text-wrap:wrap;margin:8px 0 20px;color:var(--secondary);
+}
+.permission-actions{display:grid;grid-template-columns:1fr 1.25fr;gap:9px}
+.permission-actions button{
+  background:var(--tint-soft);border-radius:32px;min-height:46px;
+  color:var(--action);font-size:14px;font-weight:660;padding:7px;
+}
+.permission-actions .permission-allow{background:var(--action);color:var(--opposite)}
+@media (hover:hover){
+  .permission-actions button:hover{filter:brightness(.94)}
+}
+@media (prefers-reduced-motion:no-preference){
+  :root:not([data-still]) .permission-dialog[open]{animation:dialog-appear .18s ease-out}
+}
+@keyframes dialog-appear{from{opacity:.55;scale:.98}to{opacity:1;scale:1}}

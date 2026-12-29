@@ -1,21 +1,20 @@
-.duo .conversation[data-home=true] .art-trigger{justify-content:space-between}
-.duo .conversation .open-account{min-height:44px;overflow:hidden;padding:3px}
 .account-photo,.portrait-tones button{--hue:#eba486;--letter:#562734}
 :is(.account-photo,.portrait-tones button)[data-tone="1"]{--hue:#e592b3;--letter:#511d42}
 :is(.account-photo,.portrait-tones button)[data-tone="2"]{--hue:#85baff;--letter:#0d3563}
 :is(.account-photo,.portrait-tones button)[data-tone="3"]{--hue:#77d4bf;--letter:#0a443d}
 :is(.account-photo,.portrait-tones button)[data-tone="4"]{--hue:#b39be9;--letter:#32235e}
-:is(.account-photo,.portrait-tones button)[data-tone="5"]{--hue:#acb5c5;--letter:#1a2a3e}
+:is(.account-photo,.portrait-tones button)[data-tone="5"]{--hue:#dededf;--letter:#28212c}
 .account-photo,.portrait-tones button span{
   background:linear-gradient(152deg,color-mix(in srgb,var(--hue) 46%,white),var(--hue) 58%,color-mix(in srgb,var(--hue) 77%,var(--letter)));
-  color:var(--letter);box-shadow:inset 0 1px 2px #ffffffa8;
+  color:var(--letter);box-shadow:inset 0 1px 2px #ffffff32;
 }
 .account-photo{
   width:100%;height:100%;border-radius:50%;display:grid;place-items:center;
   overflow:hidden;font-size:18px;font-weight:750;
 }
 .account-photo img{width:100%;height:100%;object-fit:cover}
-.account-photo svg{width:66%;height:66%;color:#fff;filter:drop-shadow(0 2px 4px #0001)}
+.account-photo svg{width:66%;height:66%;color:#fff;filter:drop-shadow(0 2px 4px #00000009)}
+.account-photo[data-tone="5"] svg{color:inherit}
 .account-photo bdi{font-size:.85em}
 .profile-identity h3,.profile-identity p,.account-handle{min-width:0;max-width:100%}
 .user-profile form,.profile-summary{max-width:500px;margin:auto}
@@ -27,7 +26,7 @@
 .profile-identity p{margin:4px 0 0}
 .edit-portrait{position:relative;border-radius:50%;width:clamp(86px,14cqh,120px);aspect-ratio:1}
 .edit-portrait .account-photo,.pick-photo .account-photo{
-  font-size:clamp(36px,6cqh,50px);box-shadow:0 0 0 4px var(--control),var(--depth-shadow),inset 0 1px 2px #fff8;
+  font-size:clamp(36px,6cqh,50px);box-shadow:0 0 0 1.2px var(--control),var(--depth-shadow),inset 0 1px 2px #ffffff29;
 }
 .portrait-mark{
   position:absolute;display:grid;place-items:center;left:-2px;bottom:0;
@@ -35,7 +34,7 @@
 }
 .edit-account{
   min-height:44px;padding-inline:12px;font-size:14px;color:var(--link);font-weight:650;
-  border-radius:26px;justify-self:end;
+  border-radius:28px;justify-self:end;
 }
 .profile-pal{position:relative;width:48px;height:42px;flex:none}
 .profile-pal .render-poster{inset:-15%}
@@ -81,7 +80,7 @@
 .account-fields input[aria-invalid=true]{box-shadow:inset 0 -2px var(--danger)}
 .user-profile .issue{grid-column:1/-1;margin-bottom:10px;font-size:13px;color:var(--danger)}
 .user-profile .account-caption{font-size:13px;color:var(--secondary);margin:12px 12px 20px;text-wrap:pretty}
-.leave-account,.delete-agent{width:100%;border-radius:22px;min-height:50px;background:var(--control);box-shadow:var(--glass-edge)}
+.leave-account,.delete-agent{width:100%;border-radius:24px;min-height:50px;background:var(--control);box-shadow:var(--glass-edge)}
 .delete-agent{margin-top:12px;font-size:15px}
 .menu-identity{
   display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
@@ -99,7 +98,7 @@
 .menu-options button>svg,.current-main{color:var(--link)}
 .current-main svg:last-child{margin-inline-start:auto}
 .choice-actions{display:flex;gap:10px;margin-top:18px}
-.choice-actions button{font-weight:620;min-height:48px;flex:1;background:var(--control-dense);border-radius:26px;box-shadow:var(--glass-shadow)}
+.choice-actions button{font-weight:620;min-height:48px;flex:1;background:var(--control-dense);border-radius:28px;box-shadow:var(--glass-shadow)}
 .choice-actions .danger{background:color-mix(in srgb,var(--danger) 10%,transparent)}
 .agent-row+.agent-row{border-top:1px solid var(--line)}
 .agent-summary{display:flex;align-items:center;gap:5px}
@@ -123,7 +122,7 @@
 .past-chat time{color:var(--secondary)}
 @media(hover:hover){
   .agent-row:hover .manage-agent,.agent-row:focus-within .manage-agent{color:var(--link);background:var(--control-dense)}
-  .manage-agent{border-radius:22px;padding:0 11px}
+  .manage-agent{border-radius:24px;padding:0 11px}
   .manage-agent span{
     display:block;max-width:0;overflow:hidden;opacity:0;font-size:12px;font-weight:620;
     transition:max-width .2s,opacity .16s,padding .2s;

@@ -1,5 +1,32 @@
 const assert = require('node:assert/strict')
-const {base, preview, convo} = require('./journey.cjs')
+const {declineCall,base, preview, convo} = require('./journey.cjs')
+
+async function checkPrompt(page) {
+  const prompt = page.locator('.agent-orbit')
+  const label = await prompt.getAttribute('aria-label')
+  const initial = await prompt.innerText()
+  await page.waitForFunction(previous => {
+    const surface = document.querySelector('.prompt-window')
+    return surface.childElementCount === 1 && surface.textContent.trim() && surface.textContent !== previous
+  }, initial)
+  assert.equal(await prompt.getAttribute('aria-label'), label, 'Rotating copy must keep a stable accessible name')
+  // Measure the real transition before testing the capture fallback below.
+  await page.evaluate(() => {
+    function opening(event) {
+      if (!event.target.matches('.conversation[data-mode=chat] .conversation-pane')) return
+      document.removeEventListener('animationstart', opening)
+      window.chatStart = event.target.getBoundingClientRect().top
+    }
+    document.addEventListener('animationstart', opening)
+  })
+  await prompt.tap()
+  await page.locator('.composer textarea:focus').waitFor()
+  await page.waitForFunction(() => !document.documentElement.hasAttribute('data-launch'))
+  const rise = await page.locator('.conversation-pane').evaluate(el => window.chatStart - el.getBoundingClientRect().top)
+  assert.ok(rise > 0, 'Chat should rise from the writing surface')
+  await page.locator('.open-history').tap()
+  await page.locator('.dashboard').waitFor()
+}
 
 async function checkLaunch(page) {
   const find = selector => page.locator(selector)
@@ -7,27 +34,28 @@ async function checkLaunch(page) {
     const root = document.documentElement
     return !root.hasAttribute('data-launch') && !root.style.getPropertyValue('--launch-from')
   })
-  const task = find('.tasks-widget')
+  const note = find('.note-widget')
   await find('.open-history').click()
   await find('[data-tab=home]').click()
-  await task.waitFor()
+  await note.waitFor()
   await page.mouse.move(1,1)
+  await checkPrompt(page)
   await page.waitForTimeout(500)
-  const bounds = await task.boundingBox()
-  await task.hover()
+  const bounds = await note.boundingBox()
+  await note.hover()
   await page.waitForTimeout(340)
-  const hover = await task.boundingBox()
+  const hover = await note.boundingBox()
   assert.ok(Math.abs(hover.width - bounds.width) < 1 && Math.abs(hover.y - bounds.y) < 1)
   await page.mouse.down()
   await page.waitForTimeout(145)
-  const pressed = await task.boundingBox()
+  const pressed = await note.boundingBox()
   const ratio = pressed.width / bounds.width
   assert.ok(Math.abs(ratio - .957) < .008, 'Single glass compression, measured ' + ratio)
   await page.mouse.up()
   await find('.section-back').waitFor()
   await waitForEnd()
   await find('.section-back').click()
-  await task.waitFor()
+  await note.waitFor()
 
   // Hold the old screenshot until both taps have arrived. The last tap wins.
   await page.evaluate(() => {
@@ -35,39 +63,39 @@ async function checkLaunch(page) {
       const finished = new Promise(resolve => setTimeout(() => {callback(); resolve()}, 75))
       return {ready:Promise.resolve(),finished,skipTransition(){}}
     }
-    document.querySelector('.tasks-widget').click()
+    document.querySelector('.note-widget').click()
     document.querySelector('.day-widget').click()
   })
   await waitForEnd()
   await find('[data-section=calendar]').waitFor({timeout:1800})
-  assert.equal(await find('[data-section=tasks]').count(),0)
+  assert.equal(await find('[data-section=library]').count(),0)
   await find('[data-tab=home]').click()
-  await task.waitFor()
+  await note.waitFor()
   await page.evaluate(() => {
-    document.querySelector('.tasks-widget').click()
+    document.querySelector('.note-widget').click()
     window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))
   })
   await page.waitForTimeout(140)
   await waitForEnd()
-  assert.equal(await task.count(),1)
+  assert.equal(await note.count(),1)
 
   // A resize should finish the active navigation and ignore its late callback.
   await page.evaluate(() => {
-    document.querySelector('.tasks-widget').click()
+    document.querySelector('.note-widget').click()
     window.dispatchEvent(new Event('resize'))
   })
-  await find('[data-section=tasks]').waitFor()
+  await find('[data-section=library] .library-tabs [aria-pressed=true]').waitFor()
   await waitForEnd()
   await find('.section-back').click()
-  await task.waitFor()
+  await note.waitFor()
   await page.waitForTimeout(140)
-  assert.equal(await task.count(),1)
+  assert.equal(await note.count(),1)
 
   // A failed capture and a missing API both need a visible destination from the outset.
   for (const throws of [true,false]) {
     const visible = await page.evaluate(throws => {
       document.startViewTransition = throws ? () => { throw Error('Capture unavailable') } : undefined
-      document.querySelector('.tasks-widget').click()
+      document.querySelector('.note-widget').click()
       const heading = document.querySelector('.section-title')
       if (!heading) return false
       for (let node = heading; node; node = node.parentElement) {
@@ -77,11 +105,12 @@ async function checkLaunch(page) {
     },throws)
     assert.ok(visible,'Fallback must show the destination without waiting for a missing screenshot')
     await find('.section-back').click()
-    await task.waitFor()
+    await note.waitFor()
     await waitForEnd()
   }
   await find('.widget.attention').click()
-  await find('.cal-title-field').waitFor()
+  await find('.daily-sheet').waitFor()
+  assert.equal(await find('.cal-title-field,.daily-sheet .add-task').count(),0)
   await page.keyboard.press('Escape')
   await waitForEnd()
   assert.equal(await find('.cal-title-field').count(),0)
@@ -164,7 +193,8 @@ async function checkFoldedReminders(page) {
       return box.height > 0 && node.contains(hit)
     }, selector, {timeout:2500})
   }
-  await reachable('.greeting-agent')
+  await reachable('.attention')
+  await reachable('.home-menu-trigger')
   await reachable('.dashboard h1')
   await find('[data-tab=inbox]').tap()
   await find('.manage-agent').first().tap({timeout:2500})
@@ -176,6 +206,7 @@ async function checkFoldedReminders(page) {
   await find('.layer-panel').waitFor()
   await page.keyboard.press('Escape')
   await find('.to-talk').tap()
+  await declineCall(page)
   await reachable('.voice-stage')
   await page.setViewportSize({width:568,height:320})
   await reachable('.voice-stage')
@@ -202,7 +233,7 @@ async function checkReminders(page) {
   await page.mouse.move(0,0)
   await page.emulateMedia({reducedMotion:'no-preference'})
   await page.reload()
-  await find('.open-notifications').waitFor()
+  await find('.home-menu-trigger').waitFor()
   await page.evaluate(() => document.fonts.ready)
   const count = find('.stack-count')
   const stack = find('.toast-window')
@@ -258,6 +289,7 @@ async function checkReminders(page) {
   await find('.cal-jump').waitFor()
   await page.keyboard.press('Escape')
   await find('[data-tab=home]').tap()
+  await find('.home-menu-trigger').tap()
   await find('.open-notifications').tap()
   const selected = find('.notice-tools [aria-pressed=true]')
   await selected.press('ArrowLeft')
@@ -276,10 +308,10 @@ async function checkReminders(page) {
   // Reopen in the same alert minute. Only the two acknowledged rows should be gone.
   await page.setViewportSize({width:320,height:568})
   await page.reload()
-  await find('.open-notifications').waitFor()
+  await find('.home-menu-trigger').waitFor()
   await count.waitFor()
   await checkFoldedReminders(page)
-  await find('.open-notifications').focus()
+  await find('.home-menu-trigger').focus()
   await count.press('Enter')
   await find('.toast-stack[data-open=true]').waitFor()
   const labels = await find('.cal-reminder bdi').allTextContents()
@@ -294,7 +326,7 @@ async function checkReminders(page) {
     assert.ok(await dismiss.last().evaluate(button => button === document.activeElement))
   }
   await dismiss.press('Enter')
-  await find('.open-notifications:focus').waitFor()
+  await find('.home-menu-trigger:focus').waitFor()
   assert.equal(await find('.cal-reminder,.stack-count,.bell-count').count(),0)
 }
 

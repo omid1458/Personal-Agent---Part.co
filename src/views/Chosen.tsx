@@ -1,4 +1,4 @@
-import {Check, ChevronRight, Pencil} from 'lucide-react'
+import {Check, ChevronRight, Pencil} from '../icons'
 import {motion} from 'motion/react'
 import {PalStage} from './Studio'
 import {ClubHero} from './Pets'

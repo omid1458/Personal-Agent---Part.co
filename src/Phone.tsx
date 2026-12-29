@@ -1,6 +1,6 @@
 import {useLayoutEffect, useRef, type KeyboardEvent} from 'react'
 import {motion} from 'motion/react'
-import {ArrowRight, Pencil, Wifi} from 'lucide-react'
+import {ArrowRight, Pencil, Wifi} from './icons'
 import {ArtworkMenu, type Controls} from './Menus'
 import {Brand} from './EntryParts'
 import {useEntry} from './useEntry'

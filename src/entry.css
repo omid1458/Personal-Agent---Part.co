@@ -81,15 +81,15 @@ svg{display:block;flex-shrink:0}
 .system strong{font-weight:650}
 .system>span,.bars{display:flex;align-items:center;gap:6px}
 .bars{gap:1.55px;align-items:end;height:12px}
-.bars b{width:3px;background:currentColor;border-radius:1px;height:4px}
+.bars b{width:3px;background:currentColor;border-radius:4px;height:4px}
 .bars b:nth-child(2){height:7px}
 .bars b:nth-child(3){height:9.5px}
 .bars b:nth-child(4){height:12px}
-.battery{position:relative;width:23px;height:11.8px;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:3.7px}
+.battery{position:relative;width:23px;height:11.8px;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:4px}
 .battery:before,.battery:after{content:"";position:absolute;background:currentColor}
-.battery:before{inset:1.2px;border-radius:1.7px}
-.battery:after{right:-3px;top:3px;width:1.5px;height:4px;border-radius:0 2px 2px 0;opacity:.55}
-.home-line{position:absolute;width:33%;bottom:8px;height:4.5px;left:33.5%;background:currentColor;border-radius:99px}
+.battery:before{inset:1.2px;border-radius:4px}
+.battery:after{right:-3px;top:3px;width:1.5px;height:4px;border-radius:0 4px 4px 0;opacity:.55}
+.home-line{position:absolute;width:33%;bottom:8px;height:4.5px;left:33.5%;background:currentColor;border-radius:100px}
 .more{
   position:relative;display:grid;place-items:center;z-index:2;
   width:48px;height:48px;margin-left:-8px;
@@ -116,7 +116,7 @@ svg{display:block;flex-shrink:0}
 .phone .beam{display:block;min-width:0;width:100%;height:auto;isolation:isolate;border-radius:32px}
 .phone .beam>:first-child{position:relative;width:100%}
 .under,.alternative{font-size:13.5px;color:var(--muted);font-weight:525}
-.alternative{margin:10px auto 0;min-height:44px;gap:7px;max-width:100%;padding-inline:8px;border-radius:22px}
+.alternative{margin:10px auto 0;min-height:44px;gap:7px;max-width:100%;padding-inline:8px;border-radius:24px}
 .identity{display:flex;flex-direction:column;gap:14px;margin-top:25px}
 .field{
   --field-bg:var(--card);
@@ -138,7 +138,7 @@ svg{display:block;flex-shrink:0}
 .verified h1:focus{outline:none}
 .verification .masked{font:500 14px/1.7 Inter,sans-serif;word-break:break-word;overflow-wrap:anywhere;margin:6px auto 0;max-width:100%}
 .code-lane{margin:25px auto 20px;position:relative;max-width:100%;width:max-content}
-.otp-row:has(:focus-visible){outline:2px solid var(--ring);outline-offset:5px;border-radius:15px}
+.otp-row:has(:focus-visible){outline:2px solid var(--ring);outline-offset:5px;border-radius:16px}
 .otp-digit{font-family:Inter,sans-serif}
 .phone .verification .issue,.phone .verification .help {min-height:27px;font-size:14px;text-align:center}
 .otp-ok{direction:rtl}

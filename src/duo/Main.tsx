@@ -2,7 +2,7 @@ import {useEffect, useLayoutEffect, useRef, useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {MotionConfig} from 'motion/react'
 import {AnimateUIProvider} from '@animate-ui/react/provider'
-import {Info, Pause, Play, RotateCcw, X} from 'lucide-react'
+import {Info, Pause, Play, RotateCcw, X} from '../icons'
 import {SquiCircleFilterStatic} from '../Squircle'
 import {Atmosphere,useAtmosphere} from '../atmosphere/Atmosphere'
 import {trackTypingDirection} from './direction'
@@ -61,13 +61,13 @@ function Guide({close}:{close:()=>void}){
         <span>نام کاربری سازمانی <bdi>{demo.username}</bdi></span>
         <span>رمز عبور <bdi>{demo.password}</bdi></span>
       </div>
-      <p>بعد از معرفی آوا، «تور آموزشی» را انتخاب کن یا با «رد کردن تور آموزشی» وارد خانه شو. با دکمهٔ وسط اولین دستیار را بساز. همین دکمه بعداً چت دستیار اصلی‌ات را باز می‌کند. گوشی بالای چت برای تماس و میکروفون پایین برای نوشتن پیام با صداست.</p>
+      <p>بعد از معرفی آوا، «تور آموزشی» را انتخاب کن یا با «رد کردن تور آموزشی» وارد خانه شو. برای ساخت اولین دستیار به بخش «دستیار ها» برو و روی + بزن. برای نوشتن پیام، نوار شیشه‌ای بالای تب‌ها را لمس کن. در چت، گوشی بالا برای تماس و میکروفون پایین برای نوشتن با صداست.</p>
       <p>از نوار پایین یا دکمهٔ + در چت وارد «تقویم» شو. روز را انتخاب کن، روی + بزن و «ساخت دستی» یا «با دستیار» را انتخاب کن. برای امتحان نماها، «دیدن برنامهٔ نمونه» را انتخاب کن.</p>
       <p>به دستیار بگو «فردا ساعت ۹ گزارش فروش رو یادم بنداز». روز و ساعت را بررسی و پیش‌نویس را ثبت کن. یادآور هنگام باز بودن آوا نمایش داده می‌شود.</p>
       <p>مجوز اعلان و میکروفون با انتخاب خودت از مرورگر درخواست می‌شود.</p>
       <p>تقویم تو در این مرورگر با نام اولیه‌ات ذخیره می‌شود. تغییر نام در پروفایل برنامه‌هایت را جابه‌جا نمی‌کند. ساعت‌ها به وقت تهران هستند. نام و تنظیمات دستیارها تا بستن تب یا شروع دوباره می‌مانند. بارگذاری مجدد، خانه را با گفت‌وگوهای خالی باز می‌کند.</p>
       <p>ورود، اتصال ابزارها و پاسخ‌های دستیار آزمایشی‌اند. برای ویرایش دستیار روی نامش در بالای مکالمه بزن.</p>
-      <p>در «دستیار ها» یک دستیار را نگه دار یا روی آن راست‌کلیک کن تا دستیار اصلی را برای وسط نوار انتخاب کنی. در خانه برای تغییر نام، سمت یا عکس روی تصویر پروفایل بزن. زنگ بالای خانه، یادآورهای تقویم و پاسخ‌های تازه را نشان می‌دهد. برای تغییر نور و آسمان به تنظیمات پروفایل برو.</p>
+      <p>در بخش «دستیار ها» انگشتت را روی یک دستیار نگه دار یا روی آن راست‌کلیک کن تا دستیار اصلی را انتخاب کنی. برای دیدن اعلان‌ها، کارها و پروفایل، منوی بالای خانه را باز کن. برای تغییر نور و آسمان به تنظیمات پروفایل برو.</p>
       <div className="guide-links">
         <a href="https://mobbin.com/screens/0a9953c0-5cc7-41a1-8218-88b5eaebca60?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp" target="_blank" rel="noreferrer">جدول هفته در Google Calendar</a>
         <a href="https://mobbin.com/flows/962651f8-b9e1-4fcb-9919-8f4a33d24f35?tab=screens&utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp" target="_blank" rel="noreferrer">افزودن کار در Todoist</a>

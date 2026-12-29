@@ -1,7 +1,8 @@
+import {WarningIcon} from '../WarningIcon'
 import {SlidingTabs} from './SlidingTabs'
 import {Badge} from './Indicators'
 import {useRef,useState} from 'react'
-import {Bell,BellRing,CalendarDays,CheckCheck,ChevronLeft,ListChecks} from 'lucide-react'
+import {Bell,BellRing,CalendarDays,CheckCheck,ChevronLeft,ListChecks} from '../icons'
 import {Poster} from '../art/Poster'
 import {clockMinutes,clockText,labelDay,today} from '../calendar/dates'
 import {alertMinute,notificationStartDay,reminderKey} from '../calendar/reminders'
@@ -21,7 +22,7 @@ type Entry={
   | {type:'reply',thread:number,index:number,pal:Pal,preview:string}
 )
 
-export function notificationEntries({chat,work,pals}:SectionProps){
+export function notificationEntries({chat,work,pals,mascot}:SectionProps){
   const {recent,dismissed,day}=work.planner
   const rows:Entry[]=recent.map(item=>{
     const key=reminderKey(item)
@@ -29,8 +30,8 @@ export function notificationEntries({chat,work,pals}:SectionProps){
   })
   for(const thread of chat.threads){
     const notice=thread.notification
-    const pal=pals[thread.agent]
-    if(!notice||!pal||!work.options(thread.agent).notify)continue
+    const pal=pals[thread.agent]??mascot
+    if(!notice||!work.options(thread.agent).notify)continue
     const {index,receivedAt}=notice
     const date=today(receivedAt)
     const turn=thread.turns[index]
@@ -43,12 +44,13 @@ export function notificationEntries({chat,work,pals}:SectionProps){
   return rows.sort((a,b)=>b.minute-a.minute)
 }
 
-export function NotificationBell({count,show}:{count:number,show:(trigger:HTMLElement)=>void}){
+export function NotificationBell({count,show}:{count:number,show:()=>void}){
   const label=count?'اعلان‌ها، '+persian(count)+' خوانده‌نشده':'اعلان‌ها'
-  return <button type="button" className="round open-notifications"
-    aria-label={label} aria-haspopup="dialog" onClick={e=>show(e.currentTarget)}>
+  return <button type="button" className="open-notifications"
+    aria-label={label} aria-haspopup="dialog" onClick={show}>
     <Bell size={22} strokeWidth={1.8} aria-hidden/>
-    {count>0&&<Badge className="bell-count">{count>99?'۹۹+':persian(count)}</Badge>}
+    <span>اعلان‌ها</span>
+    {count>0?<Badge className="menu-count">{count>99?'۹۹+':persian(count)}</Badge>:<ChevronLeft size={18} aria-hidden/>}
   </button>
 }
 
@@ -123,7 +125,7 @@ export function NotificationCenter({entries,work,chat,close,open,still}:CenterPr
         {unread.length?persian(unread.length)+' اعلان خوانده‌نشده':'همهٔ اعلان‌ها را خواندی'}
       </span>
     </div>}
-    {planner.readTemporary&&<p className="issue" role="alert">ذخیرهٔ وضعیت خواندن ممکن نیست. با بارگذاری دوباره ممکن است این اعلان‌ها برگردند.</p>}
+    {planner.readTemporary&&<p className="issue" role="alert"><WarningIcon/>ذخیرهٔ وضعیت خواندن ممکن نیست. با بارگذاری دوباره ممکن است این اعلان‌ها برگردند.</p>}
     {!visible.length&&<div className="notices-empty">
       <span className="notice-emblem" aria-hidden>{onlyUnread?<CheckCheck/>:<BellRing/>}</span>
       <strong>{onlyUnread?'همهٔ اعلان‌ها را خواندی':'هنوز اعلانی نداری'}</strong>

@@ -1,12 +1,13 @@
+import {WarningIcon} from '../WarningIcon'
 import {SlidingTabs} from '../conversation/SlidingTabs'
 import {useState} from 'react'
-import {ArrowUp,PenLine,CalendarDays,ChevronLeft,Flag,Folder,Mic,Search,Sparkles,Square,UserRound,X} from 'lucide-react'
+import {ArrowUp,PenLine,CalendarDays,ChevronLeft,Flag,Folder,Mic,Search,Sparkles,Square,UserRound,X} from '../icons'
 import type {Pal} from '../companions'
-import {Poster} from '../art/Poster'
 import {textDirection} from '../duo/direction'
 import {persian} from '../model'
 import type {SectionProps} from '../conversation/Sections'
 import {Layer} from '../conversation/Layer'
+import {PermissionDialog} from '../duo/PermissionDialog'
 import {useVoice} from '../conversation/useVoice'
 import {status} from '../conversation/Talk'
 import {newTask,reviewPlan,type CalendarSheet,type OpenSheet} from './actions'
@@ -125,7 +126,7 @@ function AskPlanner({work,pals,still,close,mascot,open}:Props){
     if(active)return voice.finish()
     if(speaking)return voice.cancel()
     setError(false)
-    voice.listen(words=>setText(append(words)))
+    voice.listen(words=>setText(append(words)),'calendar')
   }
   function review(raw:string){
     if(speaking)return
@@ -135,7 +136,7 @@ function AskPlanner({work,pals,still,close,mascot,open}:Props){
   }
   return <Layer title="برنامه‌ریزی با دستیار" close={close} still={still} className="calendar-sheet cal-agent">
     <div className="cal-helper">
-      <span className="list-portrait"><Poster look={pal} expression={active?'hearing':'ready'}/></span>
+      <span className="write-symbol" aria-hidden><Sparkles size={21}/></span>
       <div>
         {pals.length>1?<select aria-label="انتخاب دستیار" value={agent} onChange={e=>setAgent(Number(e.target.value))}>
           {pals.map((pal,i)=><option key={i} value={i}>{pal.name}</option>)}
@@ -164,8 +165,9 @@ function AskPlanner({work,pals,still,close,mascot,open}:Props){
             <ArrowUp size={21}/></button>}
       </div>
     </form>
-    {voice.error&&<p role="alert" className="issue">{voice.error}</p>}
-    {error&&<p role="alert" className="issue">نام کار و زمانش را بنویس یا یکی از نمونه‌ها را انتخاب کن.</p>}
+    {voice.permission&&<PermissionDialog request={voice.permission}/>}
+    {voice.error&&<p role="alert" className="issue"><WarningIcon/>{voice.error}</p>}
+    {error&&<p role="alert" className="issue"><WarningIcon/>نام کار و زمانش را بنویس یا یکی از نمونه‌ها را انتخاب کن.</p>}
     <div className="cal-examples">
       {examples.map(text=><button type="button" key={text} disabled={speaking} onClick={()=>review(text)}>
         <Sparkles size={17}/>{text}<ChevronLeft size={16}/>
@@ -183,7 +185,7 @@ export function CalendarSheets(props:Props){
       <p>{labelDay(selected,system)}</p>
       <div className="menu-options">
         <button type="button" className="cal-assist" onClick={()=>props.open({type:'agent'})}>
-          <span className="list-portrait"><Poster look={primary} expression="ready"/></span>
+          <span className="write-symbol" aria-hidden><Sparkles size={21}/></span>
           <span>با دستیار<small>برنامه‌ات را به <bdi>{primary.name}</bdi> بگو</small></span>
           <ChevronLeft size={18}/>
         </button>

@@ -1,10 +1,12 @@
+import {WarningIcon} from '../WarningIcon'
 import {SlidingTabs} from './SlidingTabs'
 import {useLayoutEffect,useRef,useState} from 'react'
 import {motion} from 'motion/react'
 import {
   ArrowUpLeft, Bookmark, CalendarDays, Check, ChevronLeft,
-  ListPlus, Plus, RotateCcw, Trash2
-} from 'lucide-react'
+  ListPlus, NotebookText, Plus, RotateCcw, Trash2
+} from '../icons'
+import {persian} from '../model'
 import type {Pal} from '../companions'
 import {StateEmoji} from './StateEmoji'
 import {Poster} from '../art/Poster'
@@ -14,7 +16,7 @@ import {respond} from './assistant'
 import type {ConversationState} from './useConversation'
 import {ideas,repeats,time,type Task,type Workspace} from './workspace'
 
-export type SectionProps={chat:ConversationState,pals:Pal[],work:Workspace,still:boolean}
+export type SectionProps={chat:ConversationState,pals:Pal[],mascot:Pal,work:Workspace,still:boolean}
 function Miniature({index}:{index:number}){
   return <i className="idea-art" style={{backgroundPosition:(index*25)+'% center'}} aria-hidden/>
 }
@@ -80,8 +82,14 @@ export function Feed({chat,work,still}:SectionProps){
   </div>
 }
 
-export function Tasks({work,pals,create,inspect}:SectionProps & {
-  create:(trigger:HTMLButtonElement)=>void
+export function revealTask(button:HTMLButtonElement){
+  const group=button.closest('details')
+  if(group)group.open=true
+  button.focus({preventScroll:true})
+  button.scrollIntoView({block:'nearest',inline:'nearest'})
+}
+
+export function Tasks({work,pals,inspect}:SectionProps & {
   inspect:(item:Task,trigger:HTMLButtonElement)=>void
 }){
   const [removed,confirm]=useState<number>()
@@ -91,9 +99,8 @@ export function Tasks({work,pals,create,inspect}:SectionProps & {
     const selector=nextFocus.current
     if(!selector)return
     nextFocus.current=undefined
-    const button=list.current?.querySelector<HTMLButtonElement>(selector)
-    button?.focus({preventScroll:true})
-    button?.scrollIntoView({block:'nearest'})
+    const button=list.current?.closest('.hub-scroll')?.querySelector<HTMLButtonElement>(selector)
+    if(button)revealTask(button)
   })
   function changeRemoval(id:number,open:boolean){
     const button=open?'.cancel-remove':'.remove-task'
@@ -103,16 +110,20 @@ export function Tasks({work,pals,create,inspect}:SectionProps & {
   const {day}=work.planner
   const groups=[
     {id:'overdue',label:'عقب‌افتاده',filter:(row:Task)=>isOverdue(row,day)},
-    {id:'pending',label:'در حال پیگیری',filter:(row:Task)=>!row.done&&row.date>=day&&row.repeat==='once'},
-    {id:'recurring',label:'تکرارشونده',filter:(row:Task)=>!row.done&&row.date>=day&&row.repeat!=='once'},
+    {id:'today',label:'کارهای امروز',filter:(row:Task)=>!row.done&&row.date===day},
+    {id:'pending',label:'در انتظار انجام',filter:(row:Task)=>!row.done&&row.date>day},
     {id:'done',label:'انجام‌شده',filter:(row:Task)=>row.done}
   ]
-  return <div className="task-list" ref={list}>
+  return <div className="task-list" ref={list} role="group" aria-label="فهرست کارها" tabIndex={0}>
+    {work.planner.temporary&&<p role="alert" className="issue"><WarningIcon/>دسترسی به کارهای ذخیره‌شده محدود است. تغییرات فعلاً در همین صفحه می‌مانند.</p>}
     {groups.map(({id,label,filter})=>{
-      const members=work.tasks.filter(filter)
+      const members=work.tasks.filter(filter).sort((a,b)=>a.date-b.date||(a.start??-1)-(b.start??-1)||a.id-b.id)
       if(!members.length)return null
-      return <section key={id} data-group={id}>
-        <h2 className="list-section">{label}</h2>
+      return <details open key={id} className="task-group" data-group={id}>
+        <summary>
+          <h2 className="list-section">{label} <span>{persian(members.length)}</span></h2>
+          <ChevronLeft size={17} aria-hidden/>
+        </summary>
         {members.map(item=><div key={item.id} className="task-line" data-done={item.done}
           data-task={item.id} data-located={work.taskTarget===item.id}>
           {removed===item.id?<div className="confirm-remove">
@@ -133,9 +144,11 @@ export function Tasks({work,pals,create,inspect}:SectionProps & {
               <span className="task-box">{item.done&&<Check size={15} strokeWidth={3}/>}</span>
               <span>
                 <strong dir="auto">{item.title}</strong>
-                <small><bdi>{pals[item.agent]?.name??item.author??'شخصی'}</bdi>{item.repeat!=='once'&&' · '+repeats[item.repeat]}</small>
-                <span className="task-schedule">{labelDay(item.date,work.planner.system)}
-                  {item.start!==undefined&&' · '+clockText(item.start)}</span>
+                <span className="task-meta">
+                  <small><bdi>{pals[item.agent]?.name??item.author??'شخصی'}</bdi>{item.repeat!=='once'&&' · '+repeats[item.repeat]}</small>
+                  <span className="task-schedule">{item.date===day?'امروز':labelDay(item.date,work.planner.system)}
+                    {item.start!==undefined&&' · '+clockText(item.start)}</span>
+                </span>
               </span>
             </button>
             <button type="button" className="task-calendar-link" aria-label={'جزئیات '+item.title}
@@ -144,18 +157,17 @@ export function Tasks({work,pals,create,inspect}:SectionProps & {
               onClick={()=>changeRemoval(item.id,true)}><Trash2 size={17}/></button>
           </>}
         </div>)}
-      </section>
+      </details>
     })}
-    {!work.tasks.length&&<div className="no-items" role="status"><StateEmoji/><h3>کاری برای پیگیری نداری</h3></div>}
-    <button type="button" className="add-task" onClick={e=>create(e.currentTarget)}><Plus size={19}/>کار جدید</button>
+    {!work.tasks.length&&!work.planner.temporary&&<div className="no-items" role="status"><StateEmoji/><h3>کاری برای پیگیری نداری</h3></div>}
   </div>
 }
 
-export function Library({work,chat,pals,still}:SectionProps){
+export function Library({work,chat,pals,mascot,still}:SectionProps){
   const saved=work.collection==='saved'
   const entries=chat.threads.flatMap(thread=>thread.turns.flatMap((message,index)=>{
     const included=saved?message.savedAt:message.answer.kind==='note'
-    return included?[{thread,message,index}]:[]
+    return included?[{thread,message,index,author:pals[thread.agent]??mascot}]:[]
   })).sort((a,b)=>saved?b.message.savedAt!-a.message.savedAt!:b.message.time-a.message.time)
   return <div className="collection">
     <SlidingTabs className="library-tabs" label="دسته‌بندی کتابخانه">
@@ -164,17 +176,17 @@ export function Library({work,chat,pals,still}:SectionProps){
     </SlidingTabs>
     <motion.div className="library-list" key={work.collection} initial={still?false:{opacity:0,x:saved?15:-15}} animate={{opacity:1,x:0}}>
       {!entries.length&&<div className="no-items" role="status">
-        <StateEmoji symbol={saved?'🔖':'📝'}/>
+        {saved?<Bookmark className="empty-symbol"/>:<NotebookText className="empty-symbol"/>}
         <h3>{saved?'هنوز پاسخی ذخیره نکردی':'هنوز یادداشتی نداری'}</h3>
         <p>{saved?'برای دسترسی سریع، نشانک زیر پاسخ دستیار را بزن.':'یادداشت‌های همهٔ گفت‌وگوها را اینجا می‌بینی.'}</p>
         {saved&&<button type="button" onClick={()=>work.visit('inbox')}><RotateCcw size={16}/>گفت‌وگوها</button>}
       </div>}
-      {entries.map(({thread,message,index})=><div className="library-item" key={thread.id+'-'+index}>
+      {entries.map(({thread,message,index,author})=><div className="library-item" key={thread.id+'-'+index}>
         <button className="locate-message" type="button" onClick={()=>chat.resume(thread.id,index)}>
-          <span className="list-portrait"><Poster look={pals[thread.agent]}/></span>
+          <span className="list-portrait"><Poster look={author}/></span>
           <span>
             <strong dir="auto">{saved?message.question:message.answer.rows?.[0]?.title}</strong>
-            <small><bdi>{pals[thread.agent].name}</bdi> · {time.format(message.time)}</small>
+            <small><bdi>{author.name}</bdi> · {time.format(message.time)}</small>
           </span>
         </button>
         {saved&&<button type="button" className="unsave" aria-label="حذف از ذخیره‌ها" onClick={()=>chat.bookmark(thread.id,index)}>

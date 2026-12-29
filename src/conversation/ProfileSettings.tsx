@@ -1,8 +1,9 @@
-import {useEffect,useId,useRef,useState} from 'react'
+import {WarningIcon} from '../WarningIcon'
+import {useEffect,useId,useLayoutEffect,useRef,useState} from 'react'
 import {
   AudioLines,Check,ChevronDown,ChevronLeft,Cloud,Info,LogOut,
   Orbit,Play,RefreshCw,Square
-} from 'lucide-react'
+} from '../icons'
 import {Stage} from '../art/Stage'
 import {useAtmosphere} from '../atmosphere/Atmosphere'
 import {themes,type Theme} from '../atmosphere/appearance'
@@ -59,7 +60,7 @@ function DisplayPreferences(){
         <span className="switch-track" aria-hidden><i/></span>
       </button>
     </div>
-    {temporary&&<p className="settings-note" role="status">ذخیره در مرورگر ممکن نیست. ظاهر تا بارگذاری دوباره حفظ می‌شود.</p>}
+    {temporary&&<p className="settings-note" role="status"><WarningIcon/>ذخیره در مرورگر ممکن نیست. ظاهر تا بارگذاری دوباره حفظ می‌شود.</p>}
   </>
 }
 
@@ -102,6 +103,14 @@ function SoundPreferences({work,active,still,temporary,voices}:SoundProps){
   const speaking=voice.activity==='speaking'
   const pal=agent===undefined?initialPals[0]:work.agents[agent].profile
   const personal=agent!==undefined&&!!work.options(agent).voiceId
+  const selectedRadio=useRef<HTMLInputElement>(null)
+  const resetting=useRef(false)
+  useLayoutEffect(()=>{
+    if(resetting.current&&!personal){
+      resetting.current=false
+      selectedRadio.current?.focus()
+    }
+  },[personal])
   const agentNames=work.agents.map(item=>item.profile.name)
   const voiceNames=voices.map(item=>item.name)
   function sample(){
@@ -110,7 +119,7 @@ function SoundPreferences({work,active,still,temporary,voices}:SoundProps){
   }
   function choice(id:VoiceId,title:string,detail:string){
     return <label className="settings-row voice-choice" key={id}>
-      <input type="radio" name={group} value={id} checked={selected===id} onChange={()=>{
+      <input type="radio" name={group} value={id} ref={effective===id?selectedRadio:undefined} checked={selected===id} onChange={()=>{
         voice.cancel()
         work.saveVoice(agent,id)
       }}/>
@@ -142,10 +151,10 @@ function SoundPreferences({work,active,still,temporary,voices}:SoundProps){
         {speaking?<Square size={14} fill="currentColor"/>:<Play size={14} fill="currentColor"/>}
         {speaking?'توقف پخش':'شنیدن نمونه'}
       </button>
-      {voice.error&&<p className="settings-note" role="alert">{voice.error}</p>}
+      {voice.error&&<p className="settings-note" role="alert"><WarningIcon/>{voice.error}</p>}
     </div>
-    {!available&&<p className="settings-note" role="status">صدای انتخابی در دسترس نیست. فعلاً صدای آوا پخش می‌شود.</p>}
-    {temporary&&<p className="settings-note" role="status">تغییر صدا تا بارگذاری دوباره حفظ می‌شود.</p>}
+    {!available&&<p className="settings-note" role="status"><WarningIcon/>صدای انتخابی در دسترس نیست. فعلاً صدای آوا پخش می‌شود.</p>}
+    {temporary&&<p className="settings-note" role="status"><WarningIcon/>تغییر صدا تا بارگذاری دوباره حفظ می‌شود.</p>}
     <fieldset className="voice-options">
       <legend>لحن صدای آوا</legend>
       <div className="settings-group">
@@ -160,6 +169,7 @@ function SoundPreferences({work,active,still,temporary,voices}:SoundProps){
     </fieldset>
     {personal&&<button type="button" className="use-default" onClick={()=>{
       voice.cancel()
+      resetting.current=true
       work.saveVoice(agent)
     }}>بازگشت به صدای پیش‌فرض</button>}
     {agent===undefined&&<p className="settings-note">این انتخاب برای دستیارهایی است که هنوز صدای اختصاصی ندارند.</p>}
@@ -184,7 +194,7 @@ export function ProfileSettings({work,active,still,temporary,signOut,close}:Prop
   if(screen==='leave')return <Layer key="leave" title={titles.leave} close={back}
     className="confirm-account" still={still}>
     <p>با خروج، دستیارها، پیام‌ها و پروفایل این نشست پاک می‌شوند و به صفحهٔ ورود برمی‌گردی. برنامه‌های تقویم در مرورگر می‌مانند.</p>
-    {exitFailed&&<p role="alert">مرورگر نتوانست اطلاعات نشست را پاک کند. برای خروج دوباره تلاش کن.</p>}
+    {exitFailed&&<p role="alert"><WarningIcon/>مرورگر نتوانست اطلاعات نشست را پاک کند. برای خروج دوباره تلاش کن.</p>}
     <div className="choice-actions">
       <button type="button" data-initial-focus onClick={back}>انصراف</button>
       <button type="button" className="danger sign-out" onClick={()=>{if(!signOut())setExitFailed(true)}}>

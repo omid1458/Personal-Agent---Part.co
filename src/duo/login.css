@@ -28,11 +28,6 @@
   background:radial-gradient(ellipse at 52% 74%,#ffcf3520,#ffda4611 70%,#fff6),
     var(--wool) 70% 85% / 292px auto;
 }
-.solo .nest{
-  inset:19% 14% 13%;rotate:-19deg;
-  box-shadow:inset 3px 7px 16px #99919911,0 1px 16px #2d1d3106;
-  opacity:.58;
-}
 .contact{
   position:absolute;left:23%;bottom:1%;width:54%;height:10%;z-index:-1;
   background:radial-gradient(ellipse,#31272b3d 0%,#4b414020 26%,transparent 70%);
@@ -65,7 +60,7 @@
 .login-sheet{
   position:relative;flex:none;width:100%;
   padding:clamp(17px,3.7cqh,36px) var(--edge) var(--pad-bottom);
-  border-radius:clamp(28px,10cqw,44px) clamp(28px,10cqw,44px) 0 0;
+  border-radius:var(--card-radius) var(--card-radius) 0 0;
   background:#fff;box-shadow:var(--sheet-shadow);
 }
 .sign-in{
@@ -96,7 +91,7 @@
 .sorbet .credential{background:#fff;box-shadow:inset 0 0 0 1px #dcdce3}
 .credential label{flex:1;align-self:stretch;display:flex;min-width:0;position:relative;align-items:stretch;cursor:text}
 .credential input{
-  width:100%;flex:1;min-width:0;border-radius:10px;color:var(--ink);font-size:16px;line-height:1.55;
+  width:100%;flex:1;min-width:0;border-radius:12px;color:var(--ink);font-size:16px;line-height:1.55;
   padding:18px 0 0;caret-color:var(--accent);letter-spacing:0;
 }
 .credential input[dir=ltr]{font:475 16px/1.4 var(--font-ui)}
@@ -133,7 +128,7 @@
 .show-password svg{stroke-width:1.8}
 .login-help,.rename{
   align-self:center;display:flex;align-items:center;justify-content:center;gap:7px;
-  min-height:44px;padding-inline:9px;border-radius:22px;
+  min-height:44px;padding-inline:9px;border-radius:24px;
   font-size:13px;color:#5d5e68;font-weight:530;
 }
 .login-help{margin-top:clamp(-18px,-1.7cqh,-8px);margin-bottom:-8px}
@@ -156,7 +151,7 @@
   .duo[data-view=login] .more{pointer-events:auto}
   .duo[data-view=login] .brand{display:none}
   .duo[data-view=login] .page{padding-top:env(safe-area-inset-top)}
-  .login-sheet{padding-block:13px calc(9px + env(safe-area-inset-bottom));border-radius:25px 25px 0 0}
+  .login-sheet{padding-block:13px calc(9px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0}
   .sign-in{gap:12px}
   .sign-in header{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
   .duo[data-view=login] .company{flex-basis:88px}

@@ -1,5 +1,5 @@
 import {useState,type ReactNode} from 'react'
-import {CalendarDays,ChartNoAxesColumn,ChevronLeft,ClipboardCheck,Clock3,NotebookPen, Sparkles} from 'lucide-react'
+import {CalendarDays,ChartNoAxesColumn,ChevronLeft,ClipboardCheck,Clock3,NotebookPen, Sparkles} from '../icons'
 import type {Reply} from './assistant'
 import type {AgentOptions} from './workspace'
 

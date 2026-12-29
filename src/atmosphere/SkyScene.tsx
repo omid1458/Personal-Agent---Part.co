@@ -24,8 +24,8 @@ export function SkyScene({still}:{still:boolean}){
   const {weather,dark}=useAtmosphere()
   const falls=weather==='rain'||weather==='snow'||weather==='storm'
   return <div className="sky-scene" data-still={still?'true':undefined} aria-hidden="true">
-    <div className="sky-glow"/>
     <div className="sky-silk"/>
+    <div className="sky-glow"/>
     {dark&&<Stars/>}
     {weather&&weather!=='clear'&&<div className="sky-mist"><i/><i/></div>}
     {falls&&<div className="sky-drops">

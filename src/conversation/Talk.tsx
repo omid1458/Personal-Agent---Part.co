@@ -1,14 +1,16 @@
+import {WarningIcon} from '../WarningIcon'
 import {Thinking} from './Indicators'
 import {useLayoutEffect, useRef, useState} from 'react'
 import {motion} from 'motion/react'
 import {
   Check, ChevronLeft, Mic, MicOff, PhoneOff, Play, Square,
   Volume2, VolumeX
-} from 'lucide-react'
+} from '../icons'
 import {Stage} from '../art/Stage'
 import type {Pal} from '../companions'
 import type {ConversationState} from './useConversation'
 import {Answer} from './Answer'
+import {recognitionEngine} from './media'
 import {PlanButton,type PlanLinks} from '../calendar/PlanButton'
 import {textDirection} from '../duo/direction'
 import type {AgentOptions} from './workspace'
@@ -120,11 +122,14 @@ function Transcript({chat,still,behavior,calendar}:Omit<TalkProps,'pal'>){
     const top=offset+last.getBoundingClientRect().top-12
     const answer=last.querySelector<HTMLElement>('.talk-answer')
     const dock=node===content?0:node.querySelector<HTMLElement>('.talk-dock')!.offsetHeight
-    const target=answer&&last.clientHeight>node.clientHeight-dock
-      ?Math.max(top,offset+answer.getBoundingClientRect().top-46):node.scrollHeight
-    node.scrollTo({top:target,behavior:still||!!interim?'instant':'smooth'})
+    const answerTop=answer?offset+answer.getBoundingClientRect().top:0
+    // Retry controls below this exchange can change the height of the viewport.
+    // Keep the question clear of the fade when the exchange fits.
+    const tooLong=last.clientHeight+24>node.clientHeight-dock
+    const target=answer?(tooLong?Math.max(top,answerTop-54):top):node.scrollHeight
+    node.scrollTo({top:target,behavior:still||!!interim||voice.error?'instant':'smooth'})
     state.top=node.scrollTop
-  },[count,interim,busy?.turn,still])
+  },[count,interim,busy?.turn,still,voice.error,chat.micOff])
 
   const messages=thread.turns.slice(from)
   const indices=messages.map((_,offset)=>from+offset)
@@ -151,23 +156,28 @@ function Transcript({chat,still,behavior,calendar}:Omit<TalkProps,'pal'>){
       </div>
     })}
     </div>
-    {!empty&&activity==='idle'&&voice.error&&!chat.micOff&&<TryExample chat={chat}/>}
+    {!empty&&activity==='idle'&&voice.error&&!chat.micOff&&!recognitionEngine()&&<TryExample chat={chat}/>}
   </div>
 }
 
 export function Talk({pal,still,chat,behavior,calendar}:TalkProps){
   const {activity,voice,expression}=chat
   const cue=activity==='idle'?(chat.micOff?'میکروفون خاموش است':''):status[activity]
-  return <div className="talk-view">
+  const panel=useRef<HTMLDivElement>(null)
+  useLayoutEffect(()=>{
+    if(document.activeElement===document.body&&!voice.permission){
+      panel.current?.querySelector<HTMLButtonElement>('.talk-mic')?.focus({preventScroll:true})
+    }
+  },[activity,voice.permission])
+  return <div className="talk-view" ref={panel}>
     <div className="voice-stage" role="img" aria-label={pal.name}>
       <span className="voice-portrait">
-        <span className="voice-aura" aria-hidden="true"/>
         <Stage id="friends" compact={false} pal={pal} expression={activity==='idle'?'ready':expression} still={still}/>
       </span>
     </div>
     <Transcript chat={chat} still={still} behavior={behavior} calendar={calendar}/>
     <div className="activity-line">
-      {voice.error?<p className="voice-error" role="alert">{voice.error}</p>:<>
+      {voice.error?<p className="voice-error" role="alert"><WarningIcon/>{voice.error}</p>:<>
         <VoiceRipple/>
         {chat.busy?<Thinking label={cue} still={still}/>:cue&&<span role="status">{cue}</span>}
       </>}

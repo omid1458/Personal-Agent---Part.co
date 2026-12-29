@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Check } from "lucide-react";
+import { Check } from "../../src/icons";
 import { latinDigits } from "../../src/model";
 
 /* ══ One-time code ════════════════════════════════════════

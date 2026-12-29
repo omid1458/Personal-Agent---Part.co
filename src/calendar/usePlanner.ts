@@ -13,7 +13,7 @@ function currentMinute(){
 
 function initialItems(key:string){
   try{return decodeSchedule(window.localStorage.getItem(key))}
-  catch{return []}
+  catch{return undefined}
 }
 
 function allocateId(){
@@ -22,9 +22,10 @@ function allocateId(){
 }
 
 function useCalendarItems(key:string){
-  const [items,setItems]=useState(()=>initialItems(key))
+  const [initial]=useState(()=>initialItems(key))
+  const [items,setItems]=useState<Task[]>(()=>initial??[])
   const prior=useRef(items)
-  const [temporary,setTemporary]=useState(false)
+  const [temporary,setTemporary]=useState(initial===undefined)
 
   useEffect(()=>{
     const before=prior.current
@@ -47,6 +48,7 @@ function useCalendarItems(key:string){
     function refresh(event:StorageEvent){
       if((event.key!==key&&event.key!==null)||temporary)return
       const fresh=initialItems(key)
+      if(!fresh){setTemporary(true);return}
       const current=prior.current
       prior.current=mergeSchedule(current,current,fresh)
       setItems(prior.current)

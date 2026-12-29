@@ -3,7 +3,7 @@
 :root[data-launch]{
   --unfold:415ms cubic-bezier(.27,.055,.18,1);
   --launch-to:0 0 0 0;
-  --landing-round:32px;
+  --landing-round:var(--card-radius);
 }
 :root[data-launch=dock]{--unfold:480ms cubic-bezier(.3,.08,.14,1)}
 :root[data-launch]::view-transition{pointer-events:none}
@@ -63,7 +63,7 @@
 @keyframes catch-light{
   0%{box-shadow:var(--hover-rim)}
   12%{box-shadow:var(--press-rim)}
-  42%{box-shadow:inset 0 2px 2px #fffffff0,inset 0 0 14px #ffffff42}
+  42%{box-shadow:inset 0 2px 2px #ffffff48,inset 0 0 14px #ffffff14}
 }
 :root[data-launch=section] .duo :is(.hub-scroll,.art-trigger,.cal-dock),
 :root[data-launch]:not([data-landing],[data-launch=section]) .duo .conversation-content,
@@ -75,6 +75,13 @@
 }
 :root[data-launch][data-landing=panel] .duo .sheet-layer .layer-panel{
   animation:clarify .19s .32s ease-out backwards;
+}
+@keyframes rise-to-chat{
+  from{transform:translateY(min(24cqh,164px));opacity:.1}
+  to{transform:translateY(0);opacity:1}
+}
+:root[data-launch=dock]:not([data-still]) .duo .conversation[data-mode=chat] .conversation-pane{
+  animation:rise-to-chat .42s cubic-bezier(.18,.78,.2,1) both;
 }
 :root[data-launch][data-landing=prompt] .duo .chat-view .compose-area{
   animation:clarify .15s .045s ease-out backwards;
@@ -91,48 +98,47 @@
 
 /* Light travels in the rim, leaving content and card fills undisturbed. */
 .duo{
-  --press-rim:inset 0 1.5px 2px #fffffff0,inset 0 0 12px #ffffff56,0 3px 15px #32456818;
-  --hover-rim:inset 0 1px 1.5px #fff,inset 0 0 8px #ffffff36,0 7px 22px -10px #30435f35;
+  --press-rim:inset 0 1.5px 2px #ffffff48,inset 0 0 12px #ffffff1a,0 3px 15px #3245680c;
+  --hover-rim:inset 0 1px 1.5px #ffffff4d,inset 0 0 8px #ffffff10,0 7px 22px -10px #30435f1b;
   --rebound:cubic-bezier(.21,.89,.26,1.15);
 }
 [data-night=true] .duo{
-  --press-rim:inset 0 1px 1.5px #e6efffa6,inset 0 0 14px #c2d6ff40,0 3px 15px #05081c39;
-  --hover-rim:inset 0 1px 1.5px #e4efff70,inset 0 0 9px #b9d1ff20,0 6px 19px -10px #08041d60;
+  --press-rim:inset 0 1px 1.5px #e6efff32,inset 0 0 14px #c2d6ff13,0 3px 15px #05081c1d;
+  --hover-rim:inset 0 1px 1.5px #e4efff22,inset 0 0 9px #b9d1ff0a,0 6px 19px -10px #08041d30;
 }
 :where(.duo,.weather-sheet) button:where(:enabled){
   transition:scale .32s var(--rebound,ease-out),box-shadow .24s,color .2s,background-color .2s;
 }
-.duo .conversation :is(button.widget,.sample-meeting,.suggestions button,.notice-row,.round,.shortcuts button),
+.duo .conversation :is(button.widget,.sample-meeting,.suggestions button,.notice-row,.round),
 .duo .cal-dock{
   transition:box-shadow .29s,scale .33s var(--rebound),background-color .26s,filter .23s;
 }
 /* The browser already interpolates both bar bounds in a shared transition. */
 :root[data-launch=section] .duo .hub-nav{transition:none}
 @media (hover:hover) and (pointer:fine){
-  .duo .conversation :is(button.widget,.sample-meeting,.suggestions button,.notice-row,.round,.shortcuts button):enabled:hover,
-  .duo .hub-nav:has(.agent-orbit:hover),.duo .cal-dock:hover{
+  .duo .conversation :is(button.widget,.sample-meeting,.suggestions button,.notice-row,.round):enabled:hover,
+  .duo .hub-nav .agent-orbit:hover,.duo .cal-dock:hover{
     box-shadow:var(--hover-rim);
     filter:brightness(1.035);
   }
   .duo .hub-nav button:enabled:hover .tab-symbol{color:var(--tab-active)}
-  .duo .greeting-agent:enabled:hover{filter:brightness(1.05)}
 }
 .duo button:enabled:not([aria-disabled=true]):active,.weather-sheet button:enabled:active{
   scale:.958;transition-duration:.095s;transition-timing-function:ease-out;
 }
-.duo .conversation :is(button.widget,.sample-meeting,.suggestions button,.notice-row,.round,.shortcuts button):enabled:active,
-.duo .conversation .hub-nav:has(.agent-orbit:active),.duo .conversation .cal-dock:has(button:active){
+.duo .conversation :is(button.widget,.sample-meeting,.suggestions button,.notice-row,.round):enabled:active,
+.duo .conversation .cal-dock:has(button:active){
   scale:.957;box-shadow:var(--press-rim);
   filter:brightness(1.07);transition-duration:.11s;transition-timing-function:ease-out;
 }
 .duo .conversation .hub-nav .agent-orbit:enabled:active,.duo .conversation .cal-dock button:enabled:active{scale:1}
 .duo .hub-nav button:enabled:active .tab-symbol{color:var(--tab-active)}
 .duo .conversation .hub-nav[data-dragging] button:enabled{scale:1}
-[data-still] .duo :is(button:enabled:active,.hub-nav,.cal-dock,.tab-symbol,.dock-pal),
+[data-still] .duo :is(button:enabled:active,.hub-nav,.cal-dock,.tab-symbol),
 [data-still] .duo .conversation .hub-nav:has(.agent-orbit:active),
 [data-still] .duo .conversation .cal-dock:has(button:active),
 [data-still] .duo .conversation button:enabled:active,
-[data-still] .duo .hub-nav button:enabled:is(:active,:hover) :is(.tab-symbol,.dock-pal){scale:1!important}
+[data-still] .duo .hub-nav button:enabled:is(:active,:hover) .tab-symbol{scale:1!important}
 @media (prefers-reduced-motion:reduce){
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
 }

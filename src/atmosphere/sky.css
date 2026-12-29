@@ -110,6 +110,56 @@
   from{transform:translate3d(-7%,0,0) scale(1.04);opacity:.7}
   to{transform:translate3d(7%,6%,0) scale(.95);opacity:1}
 }
+/* A single sheet of light passes under the widgets and the launcher.
+   Weather, stars and the original time-of-day wash are composited above it. */
+.duo[data-version="16"] .sky-scene{
+  --glass-art-opacity:.93;
+  --veil:linear-gradient(174deg,#2f466d50,transparent 35%,#faf5ff19 76%);
+}
+[data-night=true] .duo[data-version="16"] .sky-scene{
+  --glass-art-opacity:.28;
+  --veil:linear-gradient(171deg,#17224152 5%,#0914351a 58%,#17182f9c 95%);
+}
+.duo[data-version="16"] .sky-silk{
+  inset:-5%;background:url('../../assets/fold.webp') center / cover;
+  filter:saturate(.78);opacity:var(--glass-art-opacity);transform:none;
+  animation:fold-motion 28s ease-in-out infinite alternate;
+}
+.duo[data-version="16"] .sky-silk:after{
+  inset:-6%;background:
+    conic-gradient(from 208deg at 72% 9%,transparent 0deg,#fff4 8deg,transparent 19deg 340deg,#fff1 356deg,transparent),
+    radial-gradient(ellipse 36% 19% at 84% 74%,#fff7,transparent 95%);
+  filter:blur(18px);opacity:.57;animation-duration:29s;
+}
+.duo[data-version="16"] .sky-glow{
+  z-index:0;inset:0;background:var(--veil);
+  opacity:.8;animation:none;
+}
+.duo[data-version="16"]:has(.conversation[data-home=true]):not(:has(.full-layer)) .sky-glow{
+  background:
+    radial-gradient(ellipse 92% 26% at 39% var(--headline-y,20%),#182c51da,#192e5499 42%,transparent 80%),
+    radial-gradient(ellipse 36% 12% at 81% 43%,#ceb8f966,transparent),
+    radial-gradient(ellipse 23% 11% at 91% 35%,#ffe3a983,transparent),
+    radial-gradient(ellipse 34% 9% at 30% 68%,#ffbdae66,transparent),
+    radial-gradient(ellipse 24% 19% at 52% 72%,#76bffb7d,transparent),
+    var(--veil);
+}
+.duo[data-version="16"]:has(.conversation[data-home=true] .cal-reminder) .sky-glow{--headline-y:clamp(165px,21cqh,220px)}
+[data-night=true] .duo[data-version="16"]:has(.conversation[data-home=true]) .sky-glow{opacity:.38}
+.duo[data-version="16"]:has(.conversation[data-home=true]) .sky-silk{
+  filter:saturate(.79) brightness(.98);opacity:var(--glass-art-opacity);
+}
+.duo[data-version="16"]:is(:has(.full-layer),:not(:has(.conversation[data-home=true]))) .sky-silk{
+  opacity:calc(var(--glass-art-opacity)*.47);filter:saturate(.74) blur(11px);
+}
+[data-sky] .duo[data-version="16"] .sky-scene:before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:color-mix(in srgb,var(--cast) var(--dim),transparent);
+}
+@keyframes fold-motion{
+  from{transform:translate3d(-2%,1.5%,0) scale(1.025)}
+  to{transform:translate3d(3%,-2%,0) scale(1.07)}
+}
 .sky-stars,.sky-drops,.sky-mist,.still-drops{position:absolute;inset:0}
 .sky-stars{
   inset:-4%;mask-image:linear-gradient(#000 12%,#0006 45%,#0001 80%,transparent);
@@ -187,7 +237,7 @@
 .sky-mist i{animation:cloud-breeze 26s ease-in-out infinite alternate}
 .sky-mist i+i{animation-duration:36s;animation-delay:-14s}
 @keyframes cloud-breeze{from{translate:-3.4% 0}to{translate:4% -3%}}
-.sky-scene[data-still] *,.sky-scene[data-still] .sky-silk:after{animation:none!important;transition:none!important}
+.duo .sky-scene[data-still] *,.duo .sky-scene[data-still] .sky-silk:after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){
   .sky-scene *,.sky-silk:after{animation:none!important;transition:none!important}
 }

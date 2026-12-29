@@ -1,6 +1,6 @@
 import {useRef, useEffect, type ReactNode} from 'react'
 import {ContextMenu as Menu} from '@animate-ui/react/primitives/base-ui/context-menu'
-import {CalendarDays,CloudSun,House,Ellipsis,Info,LayoutGrid,Mail,Pause,Play,RotateCcw,Smartphone,X} from 'lucide-react'
+import {CalendarDays,CloudSun,House,Ellipsis,Info,LayoutGrid,Mail,Pause,Play,RotateCcw,Smartphone,X} from './icons'
 import type {Entry} from './useEntry'
 
 export type Controls={

@@ -2,7 +2,7 @@
 .phone.dark{--accent:#84c6ff;--card:#1b2339}
 .phone .art-trigger>.brand{position:absolute;left:50%;transform:translateX(-50%);font-size:32px;pointer-events:none}
 .agents-open,.back,.tweak,.pal-edit,.studio-bar button,.cancel-pal,.switcher button{
-  display:flex;align-items:center;justify-content:center;min-height:48px;min-width:48px;gap:7px;border-radius:99px
+  display:flex;align-items:center;justify-content:center;min-height:48px;min-width:48px;gap:7px;border-radius:100px
 }
 .agents-open{font-size:12px;font-weight:600;margin-right:-6px;gap:4px;position:relative;padding:0 6px}
 .agents-open>.portrait{width:38px;height:38px;flex:none}
@@ -30,7 +30,7 @@
 .paired{display:flex;gap:12px;align-items:center}
 .identity{gap:12px}
 .identity label{font-size:14px;line-height:1.65;text-align:right;font-weight:575;margin:0 4px -5px}
-.identity .field{border-radius:18px;border:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+.identity .field{border-radius:20px;border:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
 .identity .field:focus-within{border-color:var(--ring)}
 .identity .field.invalid{border-color:var(--error)}
 .identity .field input{font-variant-numeric:tabular-nums;text-align:left}
@@ -60,9 +60,9 @@
 .phone .code-lane{margin-block:22px 18px}
 .phone .otp[data-phase=no] .otp-digit{color:var(--error)}
 .phone .otp-field:focus{outline:none}
-.phone .otp-row:focus-within{outline:2px solid var(--ring);outline-offset:5px;border-radius:15px}
+.phone .otp-row:focus-within{outline:2px solid var(--ring);outline-offset:5px;border-radius:16px}
 .signal{display:flex;align-items:center;justify-content:space-between;gap:2px;pointer-events:none}
-.signal i{flex:1;border-radius:30px;background:currentColor;animation:voice 2s ease-in-out infinite;min-height:3px}
+.signal i{flex:1;border-radius:32px;background:currentColor;animation:voice 2s ease-in-out infinite;min-height:3px}
 .step .signal{width:98%;height:clamp(80px,19cqh,180px);color:var(--accent)}
 .phone:has([data-status=check]) .signal{filter:brightness(1.35) saturate(1.25)}
 .phone:has([data-status=ok]) .signal{color:#27c692}

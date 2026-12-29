@@ -16,13 +16,14 @@
 .board-brand span{font-size:13px;color:#595a65;font-weight:500}
 .preview-number{font-size:14px;font-weight:650;opacity:.72}
 .board-tools .tools{justify-self:end}
-.board-tools bdi,.guide .try bdi{font-family:Inter,sans-serif;direction:ltr}
+.board-tools bdi,.guide .try bdi{font-family:var(--font-ui);direction:ltr}
+.duo[data-version="16"] :is(button,input,textarea,select,option,.system){font-family:var(--font-ui)}
 .compare{display:flex;justify-content:center;align-items:center;gap:clamp(22px,4.7vw,82px)}
 .version{width:clamp(332px,min(44vw,calc((100dvh - 136px) * .49)),410px)}
 .frame{
   width:100%;height:clamp(613px,100dvh - 136px,886px);
   max-height:calc((100vw - 40px) * 1.04);
-  isolation:isolate;position:relative;border-radius:47px;overflow:hidden;
+  isolation:isolate;position:relative;border-radius:48px;overflow:hidden;
   box-shadow:0 0 0 1px #17172714,0 0 0 5px #f8f8f9,0 0 0 6px #11121a12,0 14px 45px #0f102014;
 }
 .guide .try bdi{user-select:all;font-size:15px;letter-spacing:.4px}
@@ -122,7 +123,7 @@
 }
 .duo .typing-caret{
   z-index:12;position:absolute;inset:0 auto auto 0;width:2px;pointer-events:none;
-  background:var(--link,#1473ff);border-radius:2px;
+  background:var(--link,#1473ff);border-radius:4px;
   animation:beam-blink 1.06s .32s ease-in-out infinite;
 }
 .duo .typing-caret[hidden]{display:none}

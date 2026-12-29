@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react'
-import {ArrowUpLeft,LayoutGrid,LoaderCircle,RefreshCw,Shirt,Star,UserRound} from 'lucide-react'
+import {ArrowUpLeft,LayoutGrid,ListChecks,LoaderCircle,MessagesSquare,UserRound,RefreshCw} from '../icons'
 import {Scene} from './Scenes'
 import {Brand} from '../EntryParts'
 
@@ -91,10 +91,10 @@ function ReleaseCheck(){
 }
 
 const changes=[
-  {icon:LayoutGrid,title:'خانه و نوار پایین',detail:'کارت‌ها زمینهٔ یکدست دارند. وقتی کاری نمانده، یک لبخند چشمک‌زن می‌بینی.'},
-  {icon:Star,title:'مدیریت دستیارها',detail:'انگشتت را روی دستیار نگه دار تا نامش را عوض کنی، دستیار اصلی‌ات را انتخاب کنی یا او را حذف کنی.'},
-  {icon:UserRound,title:'پروفایل من',detail:'رنگ تصویر، نام، سمت و تیمت را ویرایش کن. کارها، خوراک روز، ایده‌ها و کتابخانه هم اینجا هستند.'},
-  {icon:Shirt,title:'ظاهر دستیار',detail:'یقهٔ کت سرمه‌ای و لبهٔ کلاه شاپو بهتر با فرم دستیار هماهنگ می‌شوند.'}
+  {icon:LayoutGrid,title:'خانه',detail:'برنامهٔ امروز، مرور روز، تاریخ و یادداشت‌هایت را روی چهار کارت ببین.'},
+  {icon:UserRound,title:'منوی پروفایل',detail:'عکست را بالای خانه لمس کن تا پروفایل، اعلان‌ها، کارها، خوراک روز، ایده‌ها و کتابخانه را ببینی.'},
+  {icon:MessagesSquare,title:'گفت‌وگو',detail:'نوار بالای چهار زبانه را لمس کن تا پیام تازه‌ای بنویسی یا پیش‌نویست را ادامه بدهی.'},
+  {icon:ListChecks,title:'کارها',detail:'کارهای امروز، عقب‌افتاده، در انتظار و انجام‌شده را در گروه‌های جدا پیگیری کن.'}
 ]
 
 export function ReleaseInfo(){

@@ -1,4 +1,4 @@
-import {Check} from 'lucide-react'
+import {Check} from './icons'
 import {colors,looks,extras,tempers,styles,initialPals,outfits,outfitIndex,type Look} from './companions'
 import {Poster} from './art/Poster'
 

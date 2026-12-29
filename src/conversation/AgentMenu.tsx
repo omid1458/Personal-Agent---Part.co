@@ -1,5 +1,6 @@
+import {WarningIcon} from '../WarningIcon'
 import {useId,useState} from 'react'
-import {Check,MessageCirclePlus,Pencil,Settings2,Star,Trash2} from 'lucide-react'
+import {Check,MessageCirclePlus,Pencil,Settings2,Star,Trash2} from '../icons'
 import {displayName} from '../duo/names'
 import {textDirection} from '../duo/direction'
 import {Layer} from './Layer'
@@ -38,7 +39,7 @@ export function AgentMenu({pal,main,still,close,edit,rename,select,remove,start}
             onChange={event=>setName(event.target.value)} aria-invalid={!clean} />
         </div>
       </div>
-      {!clean&&<p role="alert" className="issue">نام دستیار را وارد کن.</p>}
+      {!clean&&<p role="alert" className="issue"><WarningIcon/>نام دستیار را وارد کن.</p>}
       <div className="choice-actions">
         <button type="button" onClick={close}>انصراف</button>
         <button type="submit" className="save-rename" disabled={unchanged}>ذخیره</button>

@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react'
-import {ChevronLeft} from 'lucide-react'
+import {ChevronLeft} from '../icons'
 import type {Pal} from '../companions'
 import {Stage} from '../art/Stage'
 import type {Expression} from '../art/expression'
@@ -9,11 +9,12 @@ type Props={
   pal:Pal
   still:boolean
   chat:ConversationState
+  hasProfile:boolean
   settings:(trigger:HTMLElement)=>void
   saved:boolean
 }
 
-export function Presence({pal,still,chat,settings,saved}:Props){
+export function Presence({pal,still,chat,hasProfile,settings,saved}:Props){
   const {activity,thread,voice,expression}=chat
   const replies=thread.turns.length
   const previous=useRef(replies)
@@ -37,7 +38,7 @@ export function Presence({pal,still,chat,settings,saved}:Props){
   }
   const cue=presence()
   return <h1 className="presence" data-answering={activity==='thinking'||activity==='working'||activity==='speaking'} data-cue={cue} tabIndex={-1}>
-    <button type="button" className="open-profile" aria-label={'تنظیمات دستیار '+pal.name}
+    <button type="button" className="open-profile" aria-label={hasProfile?'تنظیمات دستیار '+pal.name:'ساخت دستیار'}
       onClick={e=>settings(e.currentTarget)}>
       <span className="header-portrait" data-color={pal.color}>
         <Stage id="friends" pal={pal} still={still} compact expression={cue}/>

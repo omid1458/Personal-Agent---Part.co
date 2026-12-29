@@ -1,45 +1,100 @@
 import {Badge} from './Indicators'
 import {launch} from './launch'
-import {useRef,type KeyboardEvent,type PointerEvent} from 'react'
-import {motion,useMotionValue,useSpring} from 'motion/react'
-import {CalendarDays,House,LayoutGrid,MessagesSquare,Plus} from 'lucide-react'
+import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent} from 'react'
+import {AnimatePresence,motion,useMotionValue,useSpring} from 'motion/react'
+import {CalendarDays,House,LayoutGrid,MessagesSquare} from '../icons'
 import {GlassRim} from './GlassRim'
-import {Stage} from '../art/Stage'
 import {titles,toolsEnabled} from './workspace'
-import {useAgentPress} from './useAgentPress'
+import {useAgentPress,watchForCancellation} from './useAgentPress'
 import type {SectionProps} from './Sections'
 
-const slots=['home','inbox','agent','calendar','apps'] as const
+const slots=['agent','home','inbox','calendar','apps'] as const
 const icons={home:House,inbox:MessagesSquare,calendar:CalendarDays,apps:LayoutGrid}
+const tabs=slots.filter(slot=>slot!=='agent')
+const prompts=['آیا سؤالی داری؟','برنامهٔ امروزت رو مرور کنیم؟','جلسه‌ای تنظیم کنیم؟','چیزی یادداشت کنم؟','کارهای تیمت رو پیگیری کنیم؟']
+
+function ChatPrompt({still}:{still:boolean}){
+  const [index,setIndex]=useState(0)
+  const prompt=useRef<HTMLSpanElement>(null)
+  useEffect(()=>{
+    if(still)return
+    const timer=window.setInterval(()=>{
+      if(document.hidden||prompt.current?.closest('button:is(:focus,:hover,:active)'))return
+      setIndex(current=>(current+1)%prompts.length)
+    },4300)
+    return ()=>window.clearInterval(timer)
+  },[still])
+  return <span className="prompt-window" aria-hidden ref={prompt}>
+    <AnimatePresence initial={false}>
+      <motion.span key={index}
+        initial={{opacity:0,y:9}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-9}}
+        transition={{duration:still?0:.32,ease:[.22,.72,.23,1]}}>
+        {prompts[index]}
+      </motion.span>
+    </AnimatePresence>
+  </span>
+}
 
 type DockProps={
   data:SectionProps
-  create:(button:HTMLElement)=>void
   manage:(agent:number,button:HTMLElement)=>void
   construction:(button:HTMLElement)=>void
   navigate:(tab:keyof typeof icons)=>void
   top:()=>void
 }
 
-export function Dock({data,create,manage,navigate,top,construction}:DockProps){
+type Gesture={
+  x:number
+  y:number
+  step:number
+  pointer:number
+  dragging:boolean
+  stopWatching:()=>void
+}
+
+export function Dock({data,manage,navigate,top,construction}:DockProps){
   const {chat,work,pals,still}=data
   const {section,mainAgent}=work
   const agent=pals[mainAgent]
   const primaryPress=useAgentPress(
-    button=>launch(button,()=>agent?chat.enterAgent(mainAgent):create(button)),
+    button=>launch(button,()=>chat.enterAgent(mainAgent)),
     agent?button=>manage(mainAgent,button):undefined
   )
   const current=section==='calendar'||section==='inbox'?section:
     toolsEnabled&&section!=='home'?'apps':'home'
   const unread=chat.threads.some(t=>t.unread&&work.options(t.agent).notify)
   const nav=useRef<HTMLElement>(null)
-  const gesture=useRef<{start:number,pointer:number,dragging:boolean}|null>(null)
+  const gesture=useRef<Gesture|null>(null)
   const drag=useMotionValue(0)
   const offset=useSpring(drag,{stiffness:720,damping:39,mass:.6})
-  const selectedIndex=slots.indexOf(current)
+  const selectedIndex=tabs.indexOf(current)
+
+  function resetGesture(){
+    if(!gesture.current)return
+    gesture.current.stopWatching()
+    gesture.current=null
+    const bar=nav.current!
+    delete bar.dataset.dragging
+    bar.style.removeProperty('--shine-at')
+    drag.set(0)
+  }
+
+  useEffect(()=>{
+    const bar=nav.current!
+    // A native fling can consume the next tap. Only claim horizontal drags
+    // of the selected tab, leaving scrolling and multi-touch to the browser.
+    function preventFling(event:TouchEvent){
+      if(gesture.current?.dragging&&event.touches.length===1&&event.cancelable)event.preventDefault()
+    }
+    bar.addEventListener('touchmove',preventFling,{passive:false})
+    return ()=>{
+      gesture.current?.stopWatching()
+      bar.removeEventListener('touchmove',preventFling)
+    }
+  },[])
 
   function move(event:KeyboardEvent<HTMLElement>){
-    const buttons=Array.from(nav.current!.querySelectorAll<HTMLButtonElement>('button:enabled'))
+    const buttons=Array.from(nav.current!.querySelectorAll<HTMLButtonElement>('button:enabled:not(.agent-orbit)'))
     const index=buttons.indexOf(event.target as HTMLButtonElement)
     if(index<0||event.altKey||event.metaKey||event.ctrlKey)return
     const count=buttons.length
@@ -56,30 +111,29 @@ export function Dock({data,create,manage,navigate,top,construction}:DockProps){
   function track(event:PointerEvent<HTMLElement>){
     const action=gesture.current
     if(!action||action.pointer!==event.pointerId)return
-    const distance=event.clientX-action.start
-    if(!action.dragging&&Math.abs(distance)<6)return
+    const distance=event.clientX-action.x
     if(!action.dragging){
+      const vertical=Math.abs(event.clientY-action.y)
+      if(Math.max(vertical,Math.abs(distance))<6)return
+      if(vertical>=Math.abs(distance)||!event.buttons)return resetGesture()
       action.dragging=true
       event.currentTarget.setPointerCapture(action.pointer)
       event.currentTarget.dataset.dragging='true'
     }
-    const step=event.currentTarget.querySelector('button')!.getBoundingClientRect().width
-    const last=toolsEnabled?slots.length-1:slots.length-2
+    const {step}=action
+    const last=toolsEnabled?tabs.length-1:tabs.length-2
     const x=Math.max((selectedIndex-last)*step,Math.min(selectedIndex*step,distance))
     drag.set(x)
-    if(!still)event.currentTarget.style.setProperty('--shine-at',((4.5-selectedIndex+x/step)*20)+'%')
+    if(!still)event.currentTarget.style.setProperty('--shine-at',((3.5-selectedIndex+x/step)*25)+'%')
   }
   function end(event:PointerEvent<HTMLElement>){
     // Touch capture moves from the pressed icon to the nav on the first drag.
     if(event.type==='lostpointercapture'&&event.target!==event.currentTarget)return
     const action=gesture.current
     if(!action||action.pointer!==event.pointerId)return
-    gesture.current=null
-    delete event.currentTarget.dataset.dragging
-    event.currentTarget.style.removeProperty('--shine-at')
-    drag.set(0)
+    resetGesture()
     if(!action.dragging||event.type!=='pointerup')return
-    const buttons=[...event.currentTarget.querySelectorAll<HTMLButtonElement>('button:enabled:not(.tools-info)')]
+    const buttons=[...event.currentTarget.querySelectorAll<HTMLButtonElement>('button:enabled:not(.tools-info,.agent-orbit)')]
     const over=buttons.find(button=>{
       const box=button.getBoundingClientRect()
       return event.clientX>=box.left&&event.clientX<=box.right&&event.clientY>=box.top-12&&event.clientY<=box.bottom+12
@@ -89,9 +143,17 @@ export function Dock({data,create,manage,navigate,top,construction}:DockProps){
 
   return <nav className="hub-nav" aria-label="بخش‌های آوا" ref={nav} onKeyDown={move}
     onPointerDown={event=>{
-      if(event.isPrimary&&event.button===0&&(event.target as Element).closest('[aria-current]')){
-        gesture.current={start:event.clientX,pointer:event.pointerId,dragging:false}
+      if(!event.isPrimary||event.button!==0)return
+      resetGesture()
+      const tab=(event.target as Element).closest<HTMLButtonElement>('button[aria-current]')
+      if(!tab)return
+      gesture.current={
+        x:event.clientX,y:event.clientY,step:tab.offsetWidth,pointer:event.pointerId,
+        dragging:false,stopWatching:watchForCancellation(resetGesture)
       }
+    }}
+    onPointerLeave={event=>{
+      if(event.pointerId===gesture.current?.pointer&&!gesture.current.dragging)resetGesture()
     }}
     onPointerMove={track} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}>
     <GlassRim/>
@@ -102,11 +164,9 @@ export function Dock({data,create,manage,navigate,top,construction}:DockProps){
     </motion.span>
     {slots.map(item=>{
       if(item==='agent')return <button key={item} type="button" className="agent-orbit" data-tab={item}
-        aria-label={agent?'گفت‌وگو با '+agent.name:'ساخت اولین دستیار'}
+        aria-label={'نوشتن پیام برای '+(agent?.name??'آوا')}
         {...primaryPress}>
-        {agent?<span className="dock-pal" data-color={agent.color}>
-          <Stage id="friends" pal={agent} compact still={still} expression={chat.thread.agent===mainAgent?chat.expression:'idle'}/>
-        </span>:<Plus aria-hidden size={25}/>}
+        <ChatPrompt still={still}/>
       </button>
       const Icon=icons[item]
       if(item==='apps'&&!toolsEnabled)return <button key={item} type="button" className="tools-info"

@@ -2,6 +2,7 @@ import {useEffect, useLayoutEffect, useRef, useState} from 'react'
 import {prompts,type Reply} from './assistant'
 import {claimAudio,recognitionEngine,recognize} from './media'
 import {play} from './playback'
+import type {PermissionRequest} from '../duo/PermissionDialog'
 import type {VoiceId} from './voices'
 
 type Activity='idle'|'connecting'|'listening'|'finishing'|'sample'|'speaking'
@@ -21,8 +22,11 @@ export function useVoice(enabled:boolean,voiceId:VoiceId='ava'){
   const [muted,setMuted]=useState(false)
   const current=useRef<Channel|null>(null)
   const quiet=useRef(false)
+  const accepted=useRef(false)
+  const [permission,ask]=useState<PermissionRequest>()
 
   function cancel(){
+    ask(undefined)
     const channel=current.current
     if(channel){
       current.current=null
@@ -32,6 +36,10 @@ export function useVoice(enabled:boolean,voiceId:VoiceId='ava'){
     caption('')
     setActivity('idle')
     report('')
+  }
+  function disconnect(){
+    accepted.current=false
+    cancel()
   }
   function reserve():Channel{
     cancel()
@@ -47,25 +55,47 @@ export function useVoice(enabled:boolean,voiceId:VoiceId='ava'){
     report(message)
   }
   useLayoutEffect(()=>{
-    if(!enabled)cancel()
-    return ()=>cancel()
+    if(!enabled)disconnect()
+    return disconnect
   },[enabled,voiceId])
   useEffect(()=>{
-    function hidden(){if(document.hidden)cancel()}
+    function hidden(){if(document.hidden)disconnect()}
     document.addEventListener('visibilitychange',hidden)
-    window.addEventListener('pagehide',cancel)
+    window.addEventListener('pagehide',disconnect)
     return ()=>{
       document.removeEventListener('visibilitychange',hidden)
-      window.removeEventListener('pagehide',cancel)
+      window.removeEventListener('pagehide',disconnect)
     }
   },[])
 
-  function listen(send:Send,dictating=false){
+  function listen(send:Send,purpose:'dictation'|'calendar'|'call',pause?:()=>void){
     const channel=reserve()
     const Engine=recognitionEngine()
-    if(!Engine)return fail(dictating?'امکان تبدیل صدا به متن در این مرورگر نیست. پیامت را بنویس.':
+    if(!Engine)return fail(purpose!=='call'?'امکان تبدیل صدا به متن در این مرورگر نیست. پیامت را بنویس.':
       'تشخیص گفتار در این مرورگر در دسترس نیست. نمونه را امتحان کن یا بنویس.')
+    function decline(){
+      if(!owns(channel))return
+      disconnect()
+      pause?.()
+    }
+    function allow(){
+      if(!owns(channel)||!Engine)return
+      if(document.hidden)return decline()
+      ask(undefined)
+      accepted.current=true
+      start(channel,Engine,send,pause)
+    }
+    if(accepted.current)allow()
+    else ask({purpose,allow,decline})
+  }
+  function start(channel:Channel,Engine:NonNullable<ReturnType<typeof recognitionEngine>>,send:Send,pause?:()=>void){
     setActivity('connecting')
+    function failed(message:string){
+      if(!owns(channel))return
+      accepted.current=false
+      pause?.()
+      fail(message)
+    }
     try{
       const mic=recognize(Engine,{
         ready:()=>{if(owns(channel))setActivity('listening')},
@@ -75,11 +105,11 @@ export function useVoice(enabled:boolean,voiceId:VoiceId='ava'){
           cancel()
           send(text,'voice')
         },
-        fail:message=>{if(owns(channel))fail(message)}
+        fail:failed
       })
       channel.cancel=mic.cancel
       channel.finish=mic.finish
-    }catch{fail('میکروفون در دسترس نیست. با متن ادامه بده.')}
+    }catch{failed('میکروفون در دسترس نیست. با متن ادامه بده.')}
   }
   function finish(){
     if(!current.current?.finish)return
@@ -125,5 +155,5 @@ export function useVoice(enabled:boolean,voiceId:VoiceId='ava'){
     // Muting skips playback without releasing a pending turn or the mic.
     if(quiet.current)current.current?.silence?.()
   }
-  return {activity,partial,error,muted,listen,finish,example,speak,cancel,reserve,toggleMute}
+  return {activity,partial,error,muted,permission,disconnect,listen,finish,example,speak,cancel,reserve,toggleMute}
 }

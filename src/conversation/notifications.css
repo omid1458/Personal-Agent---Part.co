@@ -11,7 +11,7 @@
 .notice-tools,.notice-tools>div,.read-notices{display:flex;align-items:center}
 .notice-tools{justify-content:space-between;gap:6px;flex-wrap:wrap}
 .notice-tools>div{
-  border-radius:30px;background:var(--under);box-shadow:inset 0 0 0 1px var(--line);
+  border-radius:32px;background:var(--under);box-shadow:inset 0 0 0 1px var(--line);
 }
 .notice-tools button{
   min-height:44px;min-width:54px;font-size:13px;font-weight:630;
@@ -31,8 +31,7 @@
   color:var(--link);background:var(--tint-soft);box-shadow:var(--card-edge);
 }
 .notice-row .list-portrait,.notice-symbol{width:44px;height:44px}
-.notice-symbol[data-event=true]{background:#dcdeffb3;color:#4b419a}
-[data-night=true] .notice-symbol[data-event=true]{background:#a2a6ff26;color:#e5e3ff}
+.notice-symbol[data-event=true]{background:var(--tint-soft);color:var(--action)}
 .notice-text{display:grid;gap:3px;min-width:0;flex:1}
 .notice-text strong,.notice-text>span{
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;

@@ -1,4 +1,4 @@
-import {CalendarDays,CalendarPlus,Check} from 'lucide-react'
+import {CalendarDays,CalendarPlus,Check} from '../icons'
 import type {Message} from '../conversation/useConversation'
 import type {Workspace} from '../conversation/workspace'
 import {reviewPlan,type OpenSheet} from './actions'

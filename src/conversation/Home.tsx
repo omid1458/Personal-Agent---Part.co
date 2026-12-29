@@ -1,25 +1,23 @@
+import {WarningIcon} from '../WarningIcon'
 import {Badge} from './Indicators'
 import {launch} from './launch'
 import type {ReactNode} from 'react'
 import {
-  ArrowUpLeft,AudioLines,CalendarDays,ChevronLeft,CircleCheck,Cloud,
-  Lightbulb,Newspaper,NotebookText,Phone,Plus,UserRound,Sparkles,SquareCheck,Volume2,Square
-} from 'lucide-react'
-import {Stage} from '../art/Stage'
-import {useAgentPress} from './useAgentPress'
+  CalendarDays,ChevronLeft,CircleCheck,Clock3,Cloud,Library,Lightbulb,
+  Newspaper,NotebookText,UserRound,SquareCheck,ChartNoAxesColumn
+} from '../icons'
 import {useAtmosphere} from '../atmosphere/Atmosphere'
 import {persian} from '../model'
-import {newTask,type OpenSheet} from '../calendar/actions'
+import type {OpenSheet} from '../calendar/actions'
 import {clockText,labelDay,labelMonth,parts} from '../calendar/dates'
-import {isOverdue,onDay,type Task} from '../calendar/schedule'
+import {finish,onDay} from '../calendar/schedule'
 import {StateEmoji} from './StateEmoji'
 import {Layer} from './Layer'
 import type {SectionProps} from './Sections'
 import {titles,type Workspace} from './workspace'
-import {useVoice} from './useVoice'
 
-export function LibraryIcon(){
-  return <span aria-hidden="true" className="library-glyph"/>
+export function LibraryIcon({size=24}:{size?:number}){
+  return <Library className="library-glyph" size={size} aria-hidden/>
 }
 
 export const tools=[
@@ -35,125 +33,105 @@ const greetings={
 
 type HomeProps={
   data:SectionProps
-  nickname:string
+  menu:(button:HTMLElement)=>void
+  menuOpen:boolean
+  avatar:ReactNode
+  unread:number
   open:OpenSheet
-  brief:(target:HTMLElement,attention:boolean)=>void
-  create:(target:HTMLElement)=>void
-  manage:(agent:number,button:HTMLElement)=>void
+  brief:(target:HTMLElement)=>void
 }
 
 function agenda(work:Workspace){
   const {items,day,now}=work.planner
   const today=onDay(items,day)
-  const pending=today.filter(item=>item.kind!=='event'&&!item.done)
-  const events=today.filter(item=>item.kind==='event'&&(item.end??1440)>now%1440)
-  const overdue=work.tasks.filter(item=>isOverdue(item,day))
-  const attention=[...overdue,...pending.filter(item=>item.priority==='high')]
-  const tasks=[...overdue,...pending]
-  return {today,events,pending,tasks,attention}
+  const tasks=today.filter(item=>item.kind!=='event')
+  const done=tasks.filter(item=>item.done).length
+  const events=today.length-tasks.length
+  const next=today.find(item=>!item.done && item.start!==undefined && finish(item)>now%1440)
+    ??today.find(item=>!item.done && item.start===undefined)
+    ??tasks.find(item=>!item.done)
+  return {today,events,done,total:tasks.length,next}
 }
 
-export function Home({data,nickname,open,brief,create,manage}:HomeProps){
-  const {chat,work,pals}=data
-  const {day,system,showDay}=work.planner
+export function Home({data,menu,menuOpen,avatar,unread,open,brief}:HomeProps){
+  const {chat,work}=data
+  const {day,system,showDay,temporary}=work.planner
   const {period}=useAtmosphere()
-  const {today,tasks,attention,events}=agenda(work)
-  const date=parts(day,system)
-  const agent=pals[work.mainAgent]
-  const primaryPress=useAgentPress(
-    button=>launch(button,()=>chat.enterAgent(work.mainAgent)),
-    agent?button=>manage(work.mainAgent,button):undefined
-  )
-  const urgent=attention.length>0
-  const next=urgent?attention[0]:events[0]??tasks[0]
-  const [weekday]=labelDay(day,system).split(' ')
-  const month=labelMonth(day,system).split(' ')[0]
+  const {today,events,done,total,next}=agenda(work)
+  const notes=chat.threads.flatMap(t=>t.turns.filter(turn=>turn.answer.kind==='note')).sort((a,b)=>b.time-a.time)
   function calendar(){
     showDay(day)
     work.visit('calendar')
   }
+  function showNote(){
+    work.showCollection('notes')
+    work.visit('library')
+  }
   return <div className="dashboard">
-    <div className="greeting">
-      <h1 tabIndex={-1}><span>{greetings[period]}،</span><br/><bdi>{nickname}</bdi></h1>
-      {agent&&<button className="greeting-agent" type="button" {...primaryPress}
-        aria-label={'باز کردن گفت‌وگوی '+agent.name}>
-        <Stage id="friends" still={data.still} compact={false} pal={agent} expression="idle"/>
-      </button>}
-    </div>
-    <div className="widgets">
-      <button type="button" className="widget attention" onClick={({currentTarget})=>launch(currentTarget,()=>{
-        if(urgent)brief(currentTarget,true)
-        else if(next)open({type:'details',item:next},currentTarget)
-        else open(newTask(day),currentTarget)
-      })}>
-        <span className="focus-symbol">{urgent?<Sparkles size={21}/>:next?<CalendarDays size={21}/>:<Plus size={23}/>}</span>
-        <span className="focus-copy">
-          <strong>{urgent?'نیاز به پیگیری':next?'در ادامهٔ امروز':'برنامهٔ امروز'}
-            {urgent&&<Badge className="follow-count" label={persian(attention.length)+' مورد'}>{persian(attention.length)}</Badge>}</strong>
-          <span>{next?<>{next.start!==undefined&&<><bdi dir="ltr">{clockText(next.start)}</bdi> · </>}<bdi>{next.title}</bdi></>:
-            today.length?'وقت آزادت رو برنامه‌ریزی کن':'اولین کار امروزت رو اضافه کن'}</span>
-        </span>
-        <ChevronLeft size={17} aria-hidden/>
-      </button>
-      <button type="button" className="widget daily" onClick={({currentTarget})=>launch(currentTarget,()=>brief(currentTarget,false))}>
-        <AudioLines size={21}/>مرور روز<ArrowUpLeft size={16}/>
-      </button>
-      <div className="widget shortcuts" role="group" aria-label="دسترسی سریع">
-        <button type="button" aria-label="کار جدید" onClick={({currentTarget})=>launch(currentTarget,()=>open(newTask(day),currentTarget))}><Plus size={21}/></button>
-        <button type="button" aria-label="یادداشت جدید" onClick={({currentTarget})=>launch(currentTarget,()=>{
-          if(agent)chat.create(work.mainAgent,'یادداشت کن ')
-          else create(currentTarget)
-        })}><NotebookText size={19}/></button>
-        <button type="button" aria-label="گفت‌وگوی صوتی" onClick={({currentTarget})=>launch(currentTarget,()=>agent?chat.enterAgent(work.mainAgent,'talk'):create(currentTarget))}><Phone size={19}/></button>
+    <header className="greeting">
+      <div className="welcome-copy">
+        <h1 tabIndex={-1}><span>{greetings[period]}،</span> <bdi>{work.account.nickname}</bdi></h1>
+        <p>خلاصهٔ برنامهٔ امروزت</p>
       </div>
-      <button className="widget day-widget" type="button" onClick={e=>launch(e.currentTarget,calendar)} aria-label={'تقویم امروز، '+labelDay(day,system)}>
-        <span>{weekday}</span><strong>{persian(date.day)}</strong><span>{month}</span>
-        <CalendarDays size={18} aria-hidden/>
+      <button type="button" className="round home-menu-trigger" aria-haspopup="dialog" aria-expanded={menuOpen}
+        aria-label={'منوی پروفایل '+work.account.nickname+(unread?'، '+persian(unread)+' اعلان خوانده‌نشده':'')}
+        onClick={event=>menu(event.currentTarget)}>
+        {avatar}
+        {unread>0&&<Badge className="bell-count">{unread>99?'۹۹+':persian(unread)}</Badge>}
       </button>
-      <button className="widget tasks-widget" type="button" onClick={e=>launch(e.currentTarget,()=>work.visit('tasks'))}>
-        <strong>کارها <ArrowUpLeft size={17}/></strong>
-        {tasks.slice(0,3).map(task=><span className="tiny-task" key={task.id} data-tone={task.color}>
-          <i/><bdi>{task.title}</bdi>
-        </span>)}
-        {!tasks.length&&<span className="caught-up"><StateEmoji/>{today.some(t=>t.done)?'همه انجام شدند':'کاری باقی نمونده'}</span>}
+    </header>
+    <div className="widgets">
+      <button type="button" className="widget attention" aria-haspopup="dialog" onClick={({currentTarget})=>launch(currentTarget,()=>{
+        if(next)open({type:'details',item:next},currentTarget)
+        else brief(currentTarget)
+      })}>
+        <strong>برنامهٔ امروز<Clock3 size={17} aria-hidden/></strong>
+        {next?<bdi className="next-time">{next.start===undefined?'تمام روز':clockText(next.start)}</bdi>:
+          <span className="widget-detail">{today.length?'برنامه‌ها تمام شدند':'امروز برنامه‌ای نداری'}</span>}
+        {next?<span className="paper"><bdi>{next.title}</bdi></span>:
+          <span className="free-day"><StateEmoji/></span>}
+      </button>
+      <button type="button" className="widget daily" aria-haspopup="dialog" onClick={({currentTarget})=>launch(currentTarget,()=>brief(currentTarget))}>
+        <strong>مرور روز<ChartNoAxesColumn size={17} aria-hidden/></strong>
+        <span className="daily-totals">
+          <span><b>{persian(total)}</b> کار</span>
+          <span><b>{persian(events)}</b> رویداد</span>
+        </span>
+        {temporary?<span className="storage-alert"><WarningIcon/>ذخیرهٔ موقت</span>:
+          <span className="daily-progress">
+            {total?persian(done)+' از '+persian(total)+' انجام شده':'امروز کاری نداری'}
+            {total>0&&<span aria-hidden><i style={{width:100*done/total+'%'}}/></span>}
+          </span>}
+      </button>
+      <button className="widget day-widget" type="button" onClick={e=>launch(e.currentTarget,calendar)}>
+        <strong>تقویم<CalendarDays size={17} aria-hidden/></strong>
+        <span className="date-display">
+          <b>{persian(parts(day,system).day)}</b>
+          <span>{labelDay(day,system).split(' ')[0]}<small>{labelMonth(day,system)}</small></span>
+        </span>
+      </button>
+      <button type="button" className="widget note-widget" onClick={({currentTarget})=>launch(currentTarget,showNote)}>
+        <strong>یادداشت‌ها<NotebookText size={17} aria-hidden/></strong>
+        <span className="widget-detail">{notes.length?persian(notes.length)+' یادداشت':'هنوز یادداشتی نداری'}</span>
+        <span className="paper">{notes.length?<bdi>{notes[0].answer.rows?.[0]?.title}</bdi>:
+          <span className="paper-lines" aria-hidden/>}</span>
       </button>
     </div>
   </div>
 }
 
-export function DailySheet({data,open,close,urgent,active}:{
-  data:SectionProps,open:OpenSheet,close:()=>void,urgent:boolean,active:boolean
-}){
+export function DailySheet({data,open,close}:{data:SectionProps,open:OpenSheet,close:()=>void}){
   const {work,still}=data
-  const {day,system}=work.planner
-  const {today,attention,events,pending}=agenda(work)
-  const items=urgent?attention:today
-  const title=urgent?'نیاز به پیگیری':'مرور روز'
-  const voice=useVoice(active,work.voiceFor(work.mainAgent))
-  const playing=voice.activity==='speaking'
-  const summary=urgent?persian(attention.length)+' کار نیاز به پیگیری داره.':
-    persian(events.length)+' رویداد و '+persian(pending.length)+' کار برای امروز مونده.'
-  function when(item:Task){
-    if(item.date<day)return labelDay(item.date,system)
-    return item.start===undefined?'تمام روز':clockText(item.start)
-  }
-  const remaining=urgent?attention:[...events,...pending].sort((a,b)=>(a.start??1440)-(b.start??1440))
-  const spoken=[summary,...remaining.slice(0,5).map(item=>when(item)+'، '+item.title)].join('، ')
-  return <Layer title={title} close={close} className="daily-sheet" still={still}>
+  const {today,events,done,total}=agenda(work)
+  return <Layer title="مرور روز" close={close} className="daily-sheet" still={still}>
     <div className="brief-summary">
-      <p>{items.length?summary:'برای امروز برنامه‌ای ثبت نکردی.'}</p>
-      {!!items.length&&<button type="button" className="round" aria-label={playing?'توقف پخش':'پخش خلاصهٔ روز'}
-        onClick={()=>playing?voice.cancel():voice.speak({kind:'calendar',text:summary,spoken,clip:'report'})}>
-        {playing?<Square size={16} fill="currentColor"/>:<Volume2 size={20}/>}
-      </button>}
+      <p>{today.length?persian(events)+' رویداد و '+persian(total-done)+' کار باقی‌مانده':'برای امروز برنامه‌ای ثبت نکردی.'}</p>
     </div>
-    {voice.error&&<p role="alert" className="voice-error">{voice.error}</p>}
-    {items.map(item=><button type="button" className="brief-row" key={item.id}
+    {today.map(item=><button type="button" className="brief-row" key={item.id}
       onClick={e=>open({type:'details',item},e.currentTarget)}>
-      <span>{when(item)}</span><bdi>{item.title}</bdi>
+      <span>{item.start===undefined?'تمام روز':clockText(item.start)}</span><bdi>{item.title}</bdi>
       {item.done?<CircleCheck size={18} aria-label="انجام شد"/>:<ChevronLeft size={17}/>}
     </button>)}
-    <button className="add-task" type="button" onClick={e=>open(newTask(day),e.currentTarget)}><Plus size={19}/>کار جدید</button>
   </Layer>
 }
 

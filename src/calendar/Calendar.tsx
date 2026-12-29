@@ -1,12 +1,12 @@
+import {WarningIcon} from '../WarningIcon'
 import {SlidingTabs} from '../conversation/SlidingTabs'
 import {useLayoutEffect,useMemo,useRef} from 'react'
 import {motion} from 'motion/react'
 import {
   Bell,CalendarCheck2,CalendarDays,Check,ChevronDown,Flag,
   List,MapPin,Plus,Repeat2,Search,SlidersHorizontal,Table2,X
-} from 'lucide-react'
+} from '../icons'
 import {GlassRim} from '../conversation/GlassRim'
-import {Poster} from '../art/Poster'
 import type {SectionProps} from '../conversation/Sections'
 import type {Workspace} from '../conversation/workspace'
 import {persian} from '../model'
@@ -68,20 +68,15 @@ function AgendaItem({item,open,work}:Links&{item:Task}){
   </div>
 }
 
-function Agenda({entries,work,open,still,pals}:Props&{entries:Map<number,Task[]>}){
+function Agenda({entries,work,open,still}:Props&{entries:Map<number,Task[]>}){
   const {selected,day,period,system,items,previewSample}=work.planner
-  const pal=pals[work.mainAgent]
   const selectedItems=entries.get(selected)??[]
   const next=period==='week'?[...entries].filter(([date,rows])=>date!==selected&&rows.length):[]
   return <motion.div key={selected} className="cal-agenda"
     initial={still?false:{y:7,opacity:.2}} animate={{y:0,opacity:1}} transition={{duration:.2}}>
     {selectedItems.map(item=><AgendaItem key={item.id} item={item} open={open} work={work}/>)}
     {!selectedItems.length&&<div className="cal-empty" data-compact={!!next.length||period==='month'}>
-      {pal&&!items.length&&period==='week'?<motion.div className="cal-empty-pal" aria-hidden
-        animate={still?{y:0,rotate:0}:{y:[0,-6,0],rotate:[0,3,0]}}
-        transition={still?{duration:0}:{duration:3.2,repeat:Infinity,ease:'easeInOut'}}>
-        <Poster look={pal} expression="ready"/><span><CalendarCheck2 size={20} strokeWidth={1.8}/></span>
-      </motion.div>:<CalendarCheck2 size={30} strokeWidth={1.6} aria-hidden/>}
+      <CalendarCheck2 size={30} strokeWidth={1.6} aria-hidden/>
       <strong>{items.length?'برای این روز برنامه‌ای دیده نمی‌شود':selected===day?'برای امروز برنامه‌ای نداری':'این روز خالی است'}</strong>
       {!items.length&&<button type="button" onClick={previewSample}>دیدن برنامهٔ نمونه</button>}
     </div>}
@@ -143,7 +138,7 @@ export function Calendar(props:Props){
       {sample&&<button type="button" className="cal-sample" aria-label="بستن برنامهٔ نمونه"
         onClick={planner.previewSample}>بستن نمونه<X size={14}/></button>}
       {hasFilters&&<button type="button" onClick={()=>planner.setFilters(emptyFilters)}>حذف فیلترها <X size={15}/></button>}
-      {planner.temporary&&<span role="alert">ذخیره در مرورگر در دسترس نیست. تغییرات موقت‌اند.</span>}
+      {planner.temporary&&<span role="alert"><WarningIcon/>ذخیره در مرورگر در دسترس نیست. تغییرات موقت‌اند.</span>}
     </div>}
     <div className="cal-range" data-table={hourly}>
       <DateGrid selected={selected} today={day} period={period} system={system} entries={entries}

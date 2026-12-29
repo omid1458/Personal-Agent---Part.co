@@ -1,5 +1,7 @@
+import {WarningIcon} from '../WarningIcon'
 import {useEffect, useLayoutEffect, useRef, useState} from 'react'
-import {Bell, BellRing, Check} from 'lucide-react'
+import {Bell, BellRing, Check} from '../icons'
+import {PermissionDialog} from './PermissionDialog'
 import {Action} from '../EntryParts'
 import {Portrait} from '../views/Studio'
 import {Mascot,type ScreenProps} from './Mascot'
@@ -26,6 +28,7 @@ const messages:Record<Permission,string>={
 export function Notifications({setup,still}:ScreenProps){
   const pal=setup.mascot
   const [state,setState]=useState<Permission>(current)
+  const [confirming,confirm]=useState(false)
   const [dismissed,setDismissed]=useState(false)
   const active=useRef(true)
   const asking=useRef(false)
@@ -34,7 +37,7 @@ export function Notifications({setup,still}:ScreenProps){
   useLayoutEffect(()=>{
     if(!restoreFocus.current||state==='pending')return
     restoreFocus.current=false
-    if(document.activeElement===document.body){
+    if(document.activeElement===document.body||document.activeElement?.closest('.permission-dialog')){
       actions.current?.querySelector<HTMLButtonElement>('button:enabled')?.focus({preventScroll:true})
     }
   },[state])
@@ -43,6 +46,9 @@ export function Notifications({setup,still}:ScreenProps){
     function refresh(){
       if(asking.current)return
       const next=current()
+      if(next!=='default'&&actions.current?.parentElement?.querySelector('.permission-dialog[open]')){
+        restoreFocus.current=true
+      }
       setState(previous=>previous==='error'&&next==='default'?previous:next)
     }
     window.addEventListener('focus',refresh)
@@ -53,7 +59,9 @@ export function Notifications({setup,still}:ScreenProps){
       window.removeEventListener('ava-permission',refresh)
     }
   },[])
+  useEffect(()=>{if(state!=='default'&&state!=='error')confirm(false)},[state])
   async function request(){
+    confirm(false)
     if(asking.current)return
     asking.current=true
     restoreFocus.current=true
@@ -87,12 +95,17 @@ export function Notifications({setup,still}:ScreenProps){
     </div>
     <header>
       <h1 tabIndex={-1}>{enabled?'مجوز اعلان داده شد':'قبل از جلسه خبرت کنم؟'}</h1>
-      <p role="status">{dismissed&&state==='default'?'درخواست بسته شد. می‌توانی بعداً هم اجازه بدهی.':messages[state]}</p>
+      <p role="status">{['denied','unsupported','error'].includes(state)&&<WarningIcon/>}{dismissed&&state==='default'?'درخواست بسته شد. می‌توانی بعداً هم اجازه بدهی.':messages[state]}</p>
     </header>
+    {confirming&&ask&&<PermissionDialog request={{
+      purpose:'notifications',
+      allow:request,
+      decline:()=>{confirm(false);actions.current?.querySelector<HTMLButtonElement>('.request-notifications')?.focus({preventScroll:true})}
+    }}/>}
     <div className="notice-actions" ref={actions}>
       <span className="notice-caption"><BellRing size={14}/><span>مجوز مرورگر واقعی است. اعلان‌ها در این نسخه نمونه‌اند.</span></span>
       {ask&&<Action label={state==='error'?'تلاش دوباره':'اجازهٔ نمایش اعلان‌ها'}
-        icon={<Bell size={19}/>} onClick={request} className="request-notifications"
+        icon={<Bell size={19}/>} onClick={()=>confirm(true)} className="request-notifications"
         busy={state==='pending'} pendingLabel="منتظر پاسخ…"/>}
       <Action className="notification-next" kind={ask?'secondary':'primary'}
         label={enabled?'ادامه':state==='pending'?'ادامه بدون انتظار':ask?'فعلاً نه':'ادامه بدون اعلان'}

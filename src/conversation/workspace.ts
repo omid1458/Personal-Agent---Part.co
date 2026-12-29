@@ -34,6 +34,7 @@ export const ideas=[
 
 export function useWorkspace(variant:number,nickname:string,tour:boolean,session?:WorkspaceSession){
   const [section,change]=useState<Section>(tour?'inbox':'home')
+  const [calendarOrigin,setCalendarOrigin]=useState<{section:Section,fromChat:boolean}>({section:'home',fromChat:false})
   const scrollPositions=useRef<Partial<Record<Section,number>>>({})
   const [taskTarget,locate]=useState<number>()
   const [confirmations,setConfirmations]=useState<{key:number,itemId?:number}[]>([])
@@ -90,8 +91,10 @@ export function useWorkspace(variant:number,nickname:string,tour:boolean,session
     setConfirmations(entries=>entries.filter(entry=>entry.key!==key))
   }
 
-  function visit(next:Section,taskId?:number){
+  function visit(next:Section,taskId?:number,fromChat=false){
     if(next==='apps'&&!toolsEnabled)return
+    // Keep the entry point when navigating between dates or returning from a chat opened over the calendar.
+    if(next==='calendar'&&section!=='calendar')setCalendarOrigin({section,fromChat})
     locate(taskId)
     slide(sections.indexOf(next)>sections.indexOf(section)?-1:1)
     change(next)
@@ -116,7 +119,7 @@ export function useWorkspace(variant:number,nickname:string,tour:boolean,session
     setPreferences(old=>({...old,[agent]:next}))
     planner.saveRoutines(agent,name,routines)
   }
-  return {section,direction,visit,scrollPositions,collection,showCollection,topic,filter,confirmations,confirm,dismissConfirmation,taskTarget,
+  return {section,direction,visit,calendarOrigin,scrollPositions,collection,showCollection,topic,filter,confirmations,confirm,dismissConfirmation,taskTarget,
     account,setAccount,calendarOwner,mainAgent,setMainAgent,removeAgent,
     agents,preferences,defaultVoice,voiceFor,saveVoice,addAgent,editAgent,options,saveSettings,planner,tasks:planner.tasks,add,locate}
 }

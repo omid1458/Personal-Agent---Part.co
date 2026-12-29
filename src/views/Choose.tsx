@@ -1,5 +1,5 @@
 import {useId, useRef, type CSSProperties, type PointerEvent, type ReactNode} from 'react'
-import {CalendarDays, Check, ChartNoAxesColumn, ListChecks, NotebookPen, Pencil} from 'lucide-react'
+import {CalendarDays, Check, ChartNoAxesColumn, ListChecks, NotebookPen, Pencil} from '../icons'
 import {Action, Sigil} from '../EntryParts'
 import {colors, type Companions, type Pal} from '../companions'
 import {persian} from '../model'

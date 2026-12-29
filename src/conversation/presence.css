@@ -12,7 +12,7 @@
 }
 .duo .presence .open-profile{
   display:flex;flex-direction:column;align-items:center;gap:0;justify-content:center;
-  border-radius:33px;padding:0;isolation:isolate;pointer-events:auto;outline-offset:1px;
+  border-radius:32px;padding:0;isolation:isolate;pointer-events:auto;outline-offset:1px;
 }
 .duo .presence .header-portrait{
   /* Lift the artwork within the button's transparent upper margin. Keep the
@@ -48,7 +48,7 @@
 .duo .welcome-bubble h2{text-align:center;font-size:clamp(19px,5.55cqw,25px);font-weight:680;line-height:1.75}
 .duo .prompt-hint{margin:auto;max-width:24em;text-align:center;padding:5px 8px}
 .duo .empty-chat[data-guided=true] .welcome-bubble{
-  background:var(--panel);box-shadow:var(--glass-shadow);border-radius:29px;
+  background:var(--panel);box-shadow:var(--glass-shadow);border-radius:var(--card-radius);
   padding:15px 16px 5px;-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);
 }
 .duo .empty-chat[data-guided=true] .welcome-bubble h2{font-size:18px}
@@ -62,13 +62,12 @@
 }
 .duo .suggestions button{
   display:grid;grid-template-columns:minmax(0,1fr) 16px;align-content:center;
-  gap:5px;padding:11px 14px;min-height:77px;line-height:1.7;border:0;border-radius:22px;font-size:13px;
+  gap:5px;padding:11px 14px;min-height:77px;line-height:1.7;border:0;border-radius:var(--card-radius);font-size:13px;
 }
 .duo .suggestions button svg:first-child{grid-column:span 2;color:var(--link);width:21px;height:21px}
 .duo .suggestions button svg:last-child{color:var(--faint)}
 .duo .question{
-  color:var(--opposite);background:linear-gradient(148deg,color-mix(in srgb,var(--action) 88%,var(--twilight)),var(--action));
-  box-shadow:inset 0 1px 2px #fff3,0 6px 20px -9px var(--shadow);
+  color:var(--opposite);background:var(--action);box-shadow:var(--depth-shadow);
 }
 .duo .message-time,.duo .reply-tools,.duo .row-value small,.duo .answer-source,.duo .answer-detail{color:var(--sub)}
 .duo .continue-question{color:var(--blue)}
@@ -84,9 +83,9 @@
 .duo .composer .add-tools,.duo .composer .send-message:disabled{color:var(--text)}
 .duo .composer .add-tools:before,.duo .composer .send-message:disabled:before{background:var(--tint-soft)}
 .duo .composer textarea::placeholder,.duo .chat-search input::placeholder{color:var(--faint)}
-.duo .typing{padding:9px 16px;gap:7px;align-self:start;border-radius:28px;background:var(--panel)}
+.duo .typing{padding:9px 16px;gap:7px;align-self:flex-end;border-radius:var(--card-radius);background:var(--panel)}
 .duo .chat-view .scroll-end{background:var(--pane)}
-.duo .conversation .voice-error{color:#572807;background:#ffedda}
+.duo .conversation .voice-error{color:var(--danger);background:var(--quiet)}
 @media(hover:hover){
   .duo .presence .open-profile:hover .name-tag,
   .duo .reply-tools button:hover,.duo .chat-search button:hover{background:var(--control-dense)}
@@ -113,39 +112,4 @@
   .duo .conversation .art-trigger .presence .name-tag{margin:0;max-width:24cqw;font-size:12px;min-height:24px;padding:2px 8px}
   .duo .empty-chat{justify-content:flex-start}
   .duo .compose-area{padding-block:3px}
-}
-
-
-
-/* One continuous writing surface from the suggestions to the input. */
-.duo .chat-view[data-prompt=true]{
-  flex:0 1 auto;margin:auto var(--gutter) 2px;max-height:100%;
-  border-radius:32px;isolation:isolate;
-  background:var(--sheen),var(--glass-fill);box-shadow:var(--glass-shadow);
-  -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);
-}
-.duo .conversation[data-mode=chat] .chat-view[data-prompt=true] .chat-log{
-  padding:0 10px 4px;margin:0;mask-image:none;scroll-padding-top:8px;
-  border-radius:32px 32px 0 0;
-}
-.duo [data-prompt=true] .empty-chat{flex:none;padding-top:16px}
-.duo [data-prompt=true] .welcome-bubble{width:100%;padding:0}
-.duo [data-prompt=true] .welcome-bubble h2{font-size:17px;margin:0 10px 14px;text-align:start}
-.duo [data-prompt=true] .suggestions{display:flex;flex-direction:column;gap:5px;margin:5px 0 0}
-.duo .conversation [data-prompt=true] :is(.sample-meeting,.suggestions button){
-  display:flex;align-items:center;gap:9px;min-height:44px;padding:8px 12px;border-radius:20px;
-  font-size:14px;line-height:1.75;background:var(--control);box-shadow:none;
-  -webkit-backdrop-filter:none;backdrop-filter:none;margin:0;width:100%;
-}
-.duo .conversation [data-prompt=true] .sample-meeting{font-weight:550}
-.duo [data-prompt=true] .sample-meeting .row-symbol{width:20px;height:20px;background:none;color:var(--link)}
-.duo [data-prompt=true] .suggestions button svg:first-child{width:20px;height:20px}
-.duo [data-prompt=true] .compose-area{padding:5px 7px 7px;gap:4px}
-.duo [data-prompt=true] .composer{background:transparent;box-shadow:none;padding-inline-start:6px;backdrop-filter:none}
-.duo [data-prompt=true] .composer:has(textarea:focus-visible){box-shadow:inset 0 0 0 1.5px var(--ring)}
-.duo [data-prompt=true] .composer .add-tools:before{background:none}
-.duo [data-prompt=true] .compose-area>.dictate{background:var(--control);box-shadow:var(--glass-edge)}
-@container phone (max-height:520px){
-  .duo .chat-view[data-prompt=true]{margin-inline:12px;border-radius:25px}
-  .duo [data-prompt=true] .compose-area{padding:3px 6px}
 }

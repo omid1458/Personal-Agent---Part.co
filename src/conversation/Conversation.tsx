@@ -1,7 +1,7 @@
+import {PermissionDialog} from '../duo/PermissionDialog'
 import {ToastStack,type Toast} from './ToastStack'
 import {reminderKey} from '../calendar/reminders'
 import {Scene,ScreenBoundary} from './Scenes'
-import {launch} from './launch'
 import {ClimateContext,calm} from '../art/climate'
 import {saveSession} from '../duo/session'
 import {useId,useLayoutEffect,useRef,useState,type CSSProperties} from 'react'
@@ -9,12 +9,12 @@ import {motion} from 'motion/react'
 import {
   AudioLines,CalendarDays,ChevronRight,Lightbulb,MessageCircle,Newspaper,NotebookPen,Phone,
   Plus,Search,Sparkles,SquareCheck
-} from 'lucide-react'
+} from '../icons'
 import {AgentMenu} from './AgentMenu'
 import {AccountPhoto,UserProfile} from './UserProfile'
 import {colors,type Pal} from '../companions'
 import {Creator} from './Creator'
-import {AppGrid,DailySheet,Home,LibraryIcon} from './Home'
+import {AppGrid,DailySheet,Home,LibraryIcon,tools} from './Home'
 import {NotificationBell,NotificationCenter,notificationEntries} from './NotificationCenter'
 import {Dock} from './Dock'
 import {Presence} from './Presence'
@@ -22,9 +22,9 @@ import {dockSteps,TourDock} from './Tour'
 import type {Setup,Variant} from '../duo/useSetup'
 import {useConversation} from './useConversation'
 import {titles,toolsEnabled,useWorkspace,type Section} from './workspace'
-import {History,SearchChats} from './History'
+import {History,SearchChats,hasMessages} from './History'
 import {AgentSettings} from './AgentSettings'
-import {Feed,Ideas,Library,Tasks,type SectionProps} from './Sections'
+import {Feed,Ideas,Library,Tasks,revealTask,type SectionProps} from './Sections'
 import {Calendar,CalendarActions,CalendarDock} from '../calendar/Calendar'
 import {CalendarSheets} from '../calendar/CalendarSheets'
 import {newTask,type CalendarSheet,type OpenSheet} from '../calendar/actions'
@@ -36,7 +36,7 @@ import {Chat} from './Chat'
 import {Talk} from './Talk'
 
 const icons={inbox:MessageCircle,feed:Newspaper,ideas:Lightbulb,tasks:SquareCheck,library:LibraryIcon}
-type Panel='construction'|'notifications'|'account'|'manage'|'profile'|'search'|'new'|'actions'|'calendar'|'brief'|'attention'
+type Panel='menu'|'construction'|'notifications'|'account'|'manage'|'profile'|'search'|'new'|'actions'|'calendar'|'brief'
 type Guide='plus'|{threadId:number}
 type Props={
   connection?:Toast
@@ -46,6 +46,8 @@ type Props={
 
 type HubProps={
   data:SectionProps
+  unreadNotices:number
+  menuOpen:boolean
   manage:(index:number,button:HTMLElement)=>void
   dockTour?:number
   guideDock:(step?:number)=>void
@@ -55,45 +57,44 @@ type HubProps={
   skip:()=>void
 }
 
-function Hub({data,show,guided,skip,open,manage,dockTour,guideDock}:HubProps){
+function Hub({data,unreadNotices,menuOpen,show,guided,skip,open,manage,dockTour,guideDock}:HubProps){
   const {chat,work,still}=data
   const {section,visit}=work
   const first=!data.pals.length
   const hintId=useId()
   const scroller=useRef<HTMLDivElement>(null)
-  const returnToTaskCard=useRef(false)
+  const returnHome=useRef(false)
   const positions=work.scrollPositions
-  const make=(target:HTMLElement)=>show('new',target)
   const isTool=section==='feed'||section==='ideas'||section==='tasks'||section==='library'
   function moveTour(step?:number){
     guideDock(step)
     if(step===undefined){visit('home');return}
     const destination=dockSteps[step][0]
-    // Keep the dock visible while explaining the middle chat shortcut.
+    // Keep the current tab visible while explaining the writing bar.
     if(destination!=='agent'&&destination!==section)visit(destination)
   }
   useLayoutEffect(()=>{
-    const list=scroller.current!
+    const list=scroller.current!.querySelector<HTMLElement>('.task-list')??scroller.current!
     // A new calendar target has already been revealed by Calendar's layout effect.
     if(section!=='calendar'||!work.planner.target)list.scrollTop=positions.current[section]??0
-    if(returnToTaskCard.current&&section==='home'){
-      list.querySelector<HTMLButtonElement>('.tasks-widget')?.focus({preventScroll:true})
+    if(returnHome.current&&section==='home'){
+      list.querySelector<HTMLButtonElement>('.home-menu-trigger')?.focus({preventScroll:true})
     }else if(document.activeElement===document.body){
       list.closest('.conversation-content')?.querySelector('h1')?.focus({preventScroll:true})
     }
-    returnToTaskCard.current=false
+    returnHome.current=false
     return ()=>{positions.current[section]=list.scrollTop}
   },[section])
   useLayoutEffect(()=>{
-    if(section!=='tasks'||!work.taskTarget)return
-    const item=scroller.current?.querySelector<HTMLElement>('.task-line[data-located=true]')
-    if(!item)return
-    item.scrollIntoView({block:'nearest'})
-    item.querySelector('button')?.focus({preventScroll:true})
+    if(section!=='tasks'||work.taskTarget===undefined)return
+    const button=scroller.current?.querySelector<HTMLButtonElement>('.task-line[data-located=true] .task-check')
+    if(button)revealTask(button)
   },[section,work.taskTarget])
   function page(){
-    if(section==='home')return <Home data={data} nickname={work.account.nickname} open={open} create={make} manage={manage}
-      brief={(button,urgent)=>show(urgent?'attention':'brief',button)}/>
+    if(section==='home')return <Home data={data} open={open}
+      avatar={<AccountPhoto account={work.account}/>} unread={unreadNotices}
+      menuOpen={menuOpen} menu={button=>show('menu',button)}
+      brief={button=>show('brief',button)}/>
     if(section==='apps')return <AppGrid work={work} settings={
       <button type="button" onClick={e=>show('account',e.currentTarget)}>
         <strong>پروفایل من</strong>
@@ -101,8 +102,11 @@ function Hub({data,show,guided,skip,open,manage,dockTour,guideDock}:HubProps){
       </button>}/>
     if(section==='calendar')return <Calendar {...data} open={open}/>
     if(section==='tasks')return <Tasks {...data}
-      create={trigger=>open(newTask(work.planner.day),trigger)}
       inspect={(item,trigger)=>open({type:'details',item},trigger)}/>
+    if(section==='library')return <Library {...data}/>
+    if(section==='inbox'&&(!first||chat.threads.some(hasMessages))){
+      return <History {...data} manage={manage}/>
+    }
     if(first){
       const Icon=icons[section]
       return <div className="blank-workspace">
@@ -122,30 +126,25 @@ function Hub({data,show,guided,skip,open,manage,dockTour,guideDock}:HubProps){
       </div>
     }
     switch(section){
-      case 'inbox':return <History {...data} manage={manage}/>
       case 'feed':return <Feed {...data}/>
       case 'ideas':return <Ideas {...data}/>
-      case 'library':return <Library {...data}/>
     }
   }
   return <div className="history-view" data-guide={guided}>
-    <Dock data={data} create={make} manage={manage} construction={button=>show('construction',button)} navigate={tab=>{
-      if(guided)skip()
-      visit(tab)
-    }}
-      top={()=>scroller.current?.scrollTo({top:0,behavior:still?'instant':'smooth'})}/>
     <motion.div key={section} ref={scroller} className={section==='calendar'?'hub-scroll cal-page':'hub-scroll'} data-section={section}
-      role="region" aria-label={titles[section]} tabIndex={0} data-secondary={isTool}
+      role="region" aria-label={titles[section]} tabIndex={section==='tasks'?-1:0} data-secondary={isTool}
       onScroll={isTool?event=>event.currentTarget.toggleAttribute('data-scrolled',event.currentTarget.scrollTop>8):undefined}
       initial={still||document.documentElement.hasAttribute('data-launch')?false:{opacity:.12,x:work.direction*36}}
       animate={{x:0,opacity:1}} transition={{duration:.26,ease:[.22,.75,.22,1]}}>
       {section!=='calendar'&&section!=='home'&&<div className="section-title">
         {isTool&&<button type="button" className="round section-back"
           aria-label={toolsEnabled?'بازگشت به ابزارها':'بازگشت به خانه'} onClick={()=>{
-            returnToTaskCard.current=section==='tasks'&&!toolsEnabled
+            returnHome.current=!toolsEnabled
             visit(toolsEnabled?'apps':'home')
           }}><ChevronRight size={23} aria-hidden/></button>}
         <h1 tabIndex={-1}>{titles[section]}</h1>
+        {section==='tasks'&&<button type="button" className="round add-task" aria-label="کار جدید"
+          onClick={event=>open(newTask(work.planner.day),event.currentTarget)}><Plus size={23} aria-hidden/></button>}
         {section==='inbox'&&<div className="inbox-actions">
           {!first&&<button type="button" className="round open-search" onClick={e=>show('search',e.currentTarget)} aria-label="جست‌وجو در گفت‌وگوها">
             <Search size={20}/></button>}
@@ -163,6 +162,12 @@ function Hub({data,show,guided,skip,open,manage,dockTour,guideDock}:HubProps){
       </div>}
       {page()}
     </motion.div>
+    <Dock data={data} manage={manage}
+      construction={button=>show('construction',button)} navigate={tab=>{
+      if(guided)skip()
+      visit(tab)
+    }}
+      top={()=>scroller.current?.scrollTo({top:0,behavior:still?'instant':'smooth'})}/>
     {dockTour!==undefined&&<TourDock step={dockTour} move={moveTour}/>}
     {section==='calendar'&&<CalendarDock open={open}/>}
   </div>
@@ -182,16 +187,17 @@ export function Conversation({setup,still,signOut,visible,paused,setEditor,conne
   const trigger=useRef<HTMLElement|null>(null)
   const pals=work.agents.map(item=>item.profile)
   const agent=chat.thread.agent
-  const pal=pals[agent]
+  const pal=pals[agent]??setup.mascot
   const primary=pals[work.mainAgent]
-  const hub=!pal||chat.mode==='history'
+  const hub=chat.mode==='history'
   const palette=colors[(hub?primary:pal)?.color??setup.mascot.color]
   const inCalendar=hub&&work.section==='calendar'
   const inHome=hub&&work.section==='home'
   const talk=!hub&&chat.mode==='talk'
   const guided=!!guide&&guide!=='plus'&&guide.threadId===chat.thread.id
-  const state={chat,work,pals,still:still||!!panel}
+  const state={chat,work,pals,mascot:setup.mascot,still:still||!!panel}
   const notices=inHome?notificationEntries(state):[]
+  const unreadNotices=notices.filter(row=>row.unread).length
   const behavior=work.options(agent)
   const creating=panel==='new'
 
@@ -223,6 +229,13 @@ export function Conversation({setup,still,signOut,visible,paused,setEditor,conne
     if(!root||panel)return
     const focus=trigger.current
     trigger.current=null
+    if(work.section==='tasks'&&work.taskTarget!==undefined&&!focus){
+      const task=root.querySelector<HTMLButtonElement>('.task-line[data-located=true] .task-check')
+      if(task){
+        revealTask(task)
+        return
+      }
+    }
     if(focus?.isConnected){
       focus.focus({preventScroll:true})
       if(focus.matches('.manage-agent,.new-chat'))focus.scrollIntoView({block:'nearest'})
@@ -247,8 +260,7 @@ export function Conversation({setup,still,signOut,visible,paused,setEditor,conne
     show('manage',button)
   }
   function removeAgent(){
-    const orbit=trigger.current?.closest<HTMLButtonElement>('.agent-orbit,.greeting-agent')
-      ?screen.current?.querySelector<HTMLButtonElement>('.agent-orbit'):null
+    const orbit=trigger.current?.closest<HTMLButtonElement>('.agent-orbit')
     const row=trigger.current?.closest('.agent-row')
     const neighbor=row?.nextElementSibling??row?.previousElementSibling
     trigger.current=orbit??neighbor?.querySelector<HTMLButtonElement>('.manage-agent')??
@@ -285,9 +297,13 @@ export function Conversation({setup,still,signOut,visible,paused,setEditor,conne
     close()
   }
   function openHub(section:Section,taskId?:number){
-    work.visit(section,taskId)
+    work.visit(section,taskId,!hub)
     chat.open('history')
     close()
+  }
+  function leaveCalendar(){
+    work.visit(work.calendarOrigin.section)
+    if(work.calendarOrigin.fromChat)chat.back()
   }
   function visit(date:number,period?:Period,itemId?:number){
     if(guided&&chat.last)guideDock(0)
@@ -304,11 +320,13 @@ export function Conversation({setup,still,signOut,visible,paused,setEditor,conne
       return
     }
     if(guided&&item.origin){close();return}
-    if(hub&&work.section==='tasks'&&item.kind!=='event')work.locate(item.id)
-    else work.confirm(item)
+    if(hub&&work.section==='tasks'&&item.kind!=='event'){
+      trigger.current=null
+      work.locate(item.id)
+    }else work.confirm(item)
     close()
   }
-  const links={work,agent,threadId:chat.thread.id,open,visit,tour:guided?skipGuide:undefined}
+  const links={work,agent:pals.length?agent:-1,threadId:chat.thread.id,open,visit,tour:guided?skipGuide:undefined}
   const messages:Toast[]=[]
   for(const item of planner.reminders){
     const closeReminder=()=>planner.acknowledge([item])
@@ -330,7 +348,8 @@ export function Conversation({setup,still,signOut,visible,paused,setEditor,conne
     const item=planner.items.find(entry=>entry.id===itemId)
     if(!item)continue
     const story=item.storyId!==undefined
-    messages.push({id,kind:'saved',title:item.kind==='event'?'رویداد ثبت شد':'کار ثبت شد',
+    messages.push({id,kind:planner.temporary?'temporary':'saved',
+      title:planner.temporary?'ثبت موقت در این صفحه':item.kind==='event'?'رویداد ثبت شد':'کار ثبت شد',
       detail:item.title,close,timeout:4500,action:{
         name:story?'دیدن در کارها':'دیدن در تقویم',
         run:()=>{
@@ -343,7 +362,7 @@ export function Conversation({setup,still,signOut,visible,paused,setEditor,conne
   const style={'--dye':palette.ink,'--tip':palette.tip,'--paper':palette.paper} as CSSProperties
   const selected=pals[targetAgent]
 
-  return <div ref={screen} className="conversation" data-empty={!pal} data-mode={chat.mode} data-activity={chat.activity}
+  return <div ref={screen} className="conversation" data-empty={!pals.length&&hub} data-mode={chat.mode} data-activity={chat.activity}
     data-calendar={inCalendar} data-home={inHome} data-turns={chat.thread.turns.length>0}
     style={style} onKeyDown={event=>{
       if(event.key!=='Escape'||panel||event.defaultPrevented)return
@@ -355,14 +374,11 @@ export function Conversation({setup,still,signOut,visible,paused,setEditor,conne
     }}>
     <ScreenBoundary home={()=>{trigger.current=null;openHub('home')}}>
     <div className="conversation-content" inert={!!panel}>
-      {(!hub||inHome||inCalendar)&&<header className="art-trigger">
-        {inHome?<>
-          <NotificationBell count={notices.filter(row=>row.unread).length} show={button=>show('notifications',button)}/>
-          <button className="round open-account" type="button" aria-label="پروفایل من"
-            onClick={({currentTarget})=>launch(currentTarget,()=>show('account',currentTarget))}><AccountPhoto account={work.account}/></button>
-        </>:inCalendar?<>
-          {pal&&<button type="button" className="round history-back" aria-label="بازگشت به مکالمه" onClick={chat.back}>
-            <ChevronRight size={23}/></button>}
+      {(!hub||inCalendar)&&<header className="art-trigger">
+        {inCalendar?<>
+          <button type="button" className="round history-back" onClick={leaveCalendar}
+            aria-label={'بازگشت به '+(work.calendarOrigin.fromChat?'مکالمه':titles[work.calendarOrigin.section])}>
+            <ChevronRight size={23}/></button>
           <h1 tabIndex={-1}>تقویم</h1>
           <CalendarActions work={work} open={open}/>
         </>:talk?<>
@@ -372,8 +388,8 @@ export function Conversation({setup,still,signOut,visible,paused,setEditor,conne
         </>:<>
           <button type="button" className="round open-history" aria-label={'بازگشت به '+titles[work.section]}
             onClick={()=>openHub(work.section)}><ChevronRight size={23}/></button>
-          <Presence key={chat.thread.id} chat={chat} pal={pal} still={state.still}
-            saved={messages.some(row=>row.kind==='saved')} settings={button=>{target(agent);show('profile',button)}}/>
+          <Presence key={chat.thread.id} chat={chat} pal={pal} still={state.still} hasProfile={!!pals.length}
+            saved={messages.some(row=>row.kind==='saved')} settings={button=>{target(agent);show(pals.length?'profile':'new',button)}}/>
           <button type="button" className="round to-talk" aria-label={'تماس صوتی با '+pal.name}
             title="تماس صوتی" onClick={()=>chat.open('talk')}><Phone size={20} strokeWidth={1.85}/></button>
         </>}
@@ -382,7 +398,7 @@ export function Conversation({setup,still,signOut,visible,paused,setEditor,conne
       <motion.div key={chat.mode} className="conversation-pane"
         initial={still||document.documentElement.hasAttribute('data-launch')?false:{opacity:0,x:hub?30:-23}} animate={{opacity:1,x:0}}
         transition={{duration:.25,ease:[.22,.75,.24,1]}}>
-        {hub?<Hub data={state} show={show} guided={guide==='plus'} skip={skipGuide}
+        {hub?<Hub data={state} unreadNotices={unreadNotices} menuOpen={panel==='menu'} show={show} guided={guide==='plus'} skip={skipGuide}
           manage={manage} dockTour={dockTour} guideDock={guideDock} open={open}/>:chat.mode==='talk'?
           <Talk chat={chat} pal={pal} still={state.still} behavior={behavior} calendar={links}/>:
           <Chat key={chat.thread.id} chat={chat} pal={pal} nickname={work.account.nickname} calendar={links}
@@ -390,6 +406,22 @@ export function Conversation({setup,still,signOut,visible,paused,setEditor,conne
             still={state.still} behavior={behavior} actions={button=>show('actions',button)}/>}
       </motion.div>
     </div>
+    {chat.voice.permission&&<PermissionDialog request={chat.voice.permission}/>}
+    {panel==='menu'&&<Layer anchor={trigger} className="profile-dropdown" title="منوی پروفایل" still={still} close={close}>
+      <button className="open-account" type="button" data-initial-focus aria-haspopup="dialog" onClick={()=>show('account')}>
+        <AccountPhoto account={work.account}/>
+        <span>پروفایل من</span>
+      </button>
+      <NotificationBell count={unreadNotices} show={()=>show('notifications')}/>
+      <div className="profile-links">
+        {tools.map(([section,Icon])=>
+          <button key={section} type="button" data-destination={section}
+            onClick={()=>{trigger.current=null;openHub(section)}}>
+            <Icon size={21} aria-hidden/><span>{titles[section]}</span>
+          </button>
+        )}
+      </div>
+    </Layer>}
     {panel==='construction'&&<Layer className="construction-sheet" title="ابزارها در حال ساخت است" still={still} close={close}>
       <Scene name="construction"/>
       <p>ابزارهای تازهٔ آوا به‌زودی اینجا در دسترس قرار می‌گیرند.</p>
@@ -406,19 +438,18 @@ export function Conversation({setup,still,signOut,visible,paused,setEditor,conne
       <AgentSettings agent={targetAgent} work={work} close={close} still={still}/>
     </ClimateContext.Provider>}
     {panel==='search'&&<SearchChats {...state} still={still} close={close}/>}
-    {(panel==='brief'||panel==='attention')&&<DailySheet data={{...state,still}} open={open}
-      close={close} urgent={panel==='attention'} active={visible&&!paused}/>}
+    {panel==='brief'&&<DailySheet data={{...state,still}} open={open} close={close}/>}
     {creating&&<ClimateContext.Provider value={calm}>
       <Creator skipTour={guide==='plus'?skipGuide:undefined} variant={setup.variant} close={close} create={create} still={still}/>
     </ClimateContext.Provider>}
     {panel==='calendar'&&sheet&&<CalendarSheets key={sheet.type} {...state} still={still} sheet={sheet} open={open}
       tour={guided&&sheet.type==='form'&&sheet.draft.origin?skipGuide:undefined}
-      mascot={setup.mascot} close={close} saved={saved} visit={(date,id)=>visit(date,undefined,id)}/>}
+      close={close} saved={saved} visit={(date,id)=>visit(date,undefined,id)}/>}
     {panel==='actions'&&<Layer title="ابزارهای گفت‌وگو" className="quick-actions" still={still} close={close}>
       <button type="button" onClick={()=>{chat.open('talk');close()}}><AudioLines/>شروع مکالمهٔ صوتی</button>
       <button type="button" onClick={()=>openHub('calendar')}><CalendarDays/>تقویم</button>
       <button type="button" onClick={()=>openHub('ideas')}><Lightbulb/>ایده‌های دستیار</button>
-      <button type="button" onClick={()=>open(newTask(planner.day,agent))}><SquareCheck/>کار جدید</button>
+      <button type="button" onClick={()=>open(newTask(planner.day,links.agent))}><SquareCheck/>کار جدید</button>
       <button type="button" onClick={()=>{work.showCollection('notes');openHub('library')}}><NotebookPen/>یادداشت‌های من</button>
       <button type="button" onClick={()=>{chat.create(agent);close()}}><MessageCircle/>گفت‌وگوی تازه</button>
       <button type="button" onClick={()=>show('new')}><Plus/>ساخت دستیار</button>

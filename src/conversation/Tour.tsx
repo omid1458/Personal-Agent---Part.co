@@ -1,5 +1,5 @@
 import {useId,type ReactNode} from 'react'
-import {ChevronLeft,ChevronRight,Sparkles,X} from 'lucide-react'
+import {ChevronLeft,ChevronRight,Sparkles,X} from '../icons'
 import {persian} from '../model'
 import {traits,type Trait} from '../Traits'
 
@@ -51,7 +51,7 @@ export function MakerCoach({step,move,skip}:{step:MakerStep,move:(step:MakerStep
 export const dockSteps=[
   ['calendar','برنامه‌ات اینجاست. با + کار یا رویداد تازه بساز.'],
   ['home','در خانه می‌تونی برنامهٔ امروز و کارهای مهم رو یک‌جا ببینی.'],
-  ['agent','با دکمهٔ وسط، گفت‌وگو با دستیار اصلی‌ات رو باز کن.'],
+  ['agent','روی نوار بالای تب‌ها بزن تا برای دستیار اصلی‌ات پیام بنویسی.'],
   ['inbox','برای انتخاب دستیار اصلی یا تنظیماتش، روی دستیار نگه دار.']
 ] as const
 export function TourDock({step,move}:{step:number,move:(next?:number)=>void}){

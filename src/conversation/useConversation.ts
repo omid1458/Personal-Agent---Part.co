@@ -1,4 +1,4 @@
-import {useLayoutEffect, useRef, useState} from 'react'
+import {useEffect,useLayoutEffect, useRef, useState} from 'react'
 import {respond,type Turn} from './assistant'
 import {today} from '../calendar/dates'
 import type {CalendarContext} from '../calendar/chat'
@@ -75,10 +75,19 @@ export function useConversation(enabled:boolean,calendar:CalendarContext,voiceFo
     handled.current=listenRequest
     const reservation=deferred.current
     deferred.current=null
-    if(canListen&&(!reservation||reservation.active()))voice.listen(send)
+    if(canListen&&(!reservation||reservation.active()))voice.listen(send,'call',()=>pauseMic(true))
   })
-  useLayoutEffect(()=>{
-    if(!enabled&&mode==='talk')pauseMic(true)
+  useEffect(()=>{
+    if(mode!=='talk')return
+    function pause(){pauseMic(true)}
+    function hidden(){if(document.hidden)pause()}
+    if(!enabled)pause()
+    document.addEventListener('visibilitychange',hidden)
+    window.addEventListener('pagehide',pause)
+    return ()=>{
+      document.removeEventListener('visibilitychange',hidden)
+      window.removeEventListener('pagehide',pause)
+    }
   },[enabled,mode])
 
   useLayoutEffect(()=>{
@@ -165,7 +174,7 @@ export function useConversation(enabled:boolean,calendar:CalendarContext,voiceFo
   }
   function open(next:Mode,threadId=id){
     if(mode==='talk'&&busy?.turn.via!=='text')stop()
-    else voice.cancel()
+    voice.disconnect()
     setTarget(undefined)
     select(threadId)
     setMode(next)
@@ -195,7 +204,7 @@ export function useConversation(enabled:boolean,calendar:CalendarContext,voiceFo
         return {...t,draft:prefix+words,updated}
       })
       onInsert()
-    },true)
+    },'dictation')
   }
   function resume(key:number,index?:number){
     open('chat',key)

@@ -1,8 +1,9 @@
+import {WarningIcon} from '../WarningIcon'
 import {useEffect, useId, useRef, useState, type FormEvent} from 'react'
 import {motion} from 'motion/react'
 import {
   Check, Layers, ListChecks, LoaderCircle, Plus, UserRound, X
-} from 'lucide-react'
+} from '../icons'
 import {Action} from '../EntryParts'
 import {displayName, nameIssue} from './names'
 import {textDirection} from './direction'
@@ -57,7 +58,7 @@ export function Nickname({setup,still}:ScreenProps){
           react('curious')
         }}><X size={18}/></button>
       </div>
-      {issue&&<p id={feedbackId} className="issue" role="alert">{issue}</p>}
+      {issue&&<p id={feedbackId} className="issue" role="alert"><WarningIcon/>{issue}</p>}
     </div>
     <Action label="ادامه" className="block save-name"/>
   </form>

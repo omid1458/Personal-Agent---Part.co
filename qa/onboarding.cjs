@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict')
-const { phones, preview, base, create, answer } = require('./journey.cjs')
+const {declineCall, phones, preview, base, create, answer } = require('./journey.cjs')
 
 async function entry(page, id, still) {
   const view = selector => page.locator(selector)
@@ -137,6 +137,7 @@ async function entry(page, id, still) {
   assert.equal(await view('.row-value small').textContent(), 'امروز، ساعت ' + (still ? '۱۴:۳۰' : '۱۰:۰۰'))
   assert.equal(await view('.tour-tip,.prompt-hint').count(), 0)
   await view('.to-talk').tap()
+  await declineCall(page)
   await view('.to-chat').tap()
   await answer(page, 'appointment')
   await view('.open-profile').tap()

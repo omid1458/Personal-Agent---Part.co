@@ -2,19 +2,18 @@ import {useId,useLayoutEffect,useRef} from 'react'
 
 // The red and green channels encode where each point on the curved edge
 // samples the scrolling content. Neutral grey preserves the flat centre.
-function capsule(width:number,height:number){
+function roundedRim(width:number,height:number,radius:number){
   const canvas=document.createElement('canvas')
   canvas.width=width
   canvas.height=height
   const context=canvas.getContext('2d')
   if(!context)return
   const map=context.createImageData(width,height)
-  const radius=Math.min(width,height)/2
   const edge=Math.min(radius*.55,17)
   for(let y=0;y<height;y++){
     for(let x=0;x<width;x++){
       const dx=x+.5-Math.max(radius,Math.min(width-radius,x+.5))
-      const dy=y+.5-height/2
+      const dy=y+.5-Math.max(radius,Math.min(height-radius,y+.5))
       const distance=Math.hypot(dx,dy)
       const depth=Math.min(1,Math.max(0,radius-distance)/edge)
       const bend=-Math.sin(Math.sqrt(depth)*Math.PI)*124/Math.max(1,distance)
@@ -41,7 +40,9 @@ export function GlassRim(){
     let timer=0
     function measure(){
       if(!host||!host.clientWidth||!host.clientHeight)return
-      const data=capsule(host.clientWidth,host.clientHeight)
+      const {clientWidth:width,clientHeight:height}=host
+      const corner=parseFloat(getComputedStyle(host).borderTopLeftRadius)
+      const data=roundedRim(width,height,Math.min(corner,width/2,height/2))
       if(!data)return
       picture.setAttribute('href',data)
       host.style.setProperty('--optical-surface','var(--dock-filter) url(#'+id+')')

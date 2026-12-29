@@ -1,6 +1,7 @@
+import {WarningIcon} from '../WarningIcon'
 import {SlidingTabs} from './SlidingTabs'
 import {useId,useRef,useState,type FormEvent} from 'react'
-import {Bell,Check,ChevronLeft,ClipboardList,Plus,Repeat2,RotateCcw,SlidersHorizontal,Trash2} from 'lucide-react'
+import {Bell,Check,ChevronLeft,ClipboardList,Plus,Repeat2,RotateCcw,SlidersHorizontal,Trash2} from '../icons'
 import {motion} from 'motion/react'
 import {Stage} from '../art/Stage'
 import {TraitButtons,traits,type Trait} from '../Traits'
@@ -89,7 +90,7 @@ export function AgentSettings({agent,work,close,still}:Props){
           placeholder="نام دستیار" autoComplete="off" value={model.name} aria-invalid={error}
           aria-describedby={error?formId+'-error':undefined}
           onChange={event=>{setError(false);edit({...model,name:event.target.value})}}/>
-        {error&&<p className="issue" id={formId+'-error'} role="alert">نام دستیار را وارد کن.</p>}
+        {error&&<p className="issue" id={formId+'-error'} role="alert"><WarningIcon/>نام دستیار را وارد کن.</p>}
         <input name="agent-title" value={model.role} dir={textDirection(model.role)} maxLength={48} aria-label="عنوان دستیار"
           placeholder="عنوان دستیار (اختیاری)" autoComplete="off" onChange={event=>edit({...model,role:event.target.value})}/>
       </div>

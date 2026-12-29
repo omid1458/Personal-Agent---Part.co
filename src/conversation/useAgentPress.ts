@@ -1,7 +1,24 @@
 import {useLayoutEffect,useRef,type ButtonHTMLAttributes} from 'react'
 
 type Activate = (button:HTMLButtonElement)=>void
-type Press = {id:number,x:number,y:number,timer:number}
+type Press = {id:number,x:number,y:number,timer:number,stopWatching:()=>void}
+
+// A second finger can land anywhere on the screen. Listen only for the
+// lifetime of the press, including when keyboard focus is outside the dock.
+export function watchForCancellation(cancel:()=>void){
+  const controller=new AbortController()
+  const {signal}=controller
+  window.addEventListener('keydown',event=>{
+    if(event.key!=='Escape')return
+    event.preventDefault()
+    cancel()
+  },{capture:true,signal})
+  window.addEventListener('touchstart',event=>{
+    if(event.touches.length>1)cancel()
+  },{passive:true,signal})
+  window.addEventListener('blur',cancel,{signal})
+  return ()=>controller.abort()
+}
 
 // A touch can produce both a native contextmenu and a synthetic click.
 // Treat the whole sequence as one interaction, including scroll cancellation.
@@ -11,7 +28,9 @@ export function useAgentPress(open:Activate,manage?:Activate){
   const consumed=useRef(false)
 
   function finish(){
-    if(press.current)window.clearTimeout(press.current.timer)
+    if(!press.current)return
+    window.clearTimeout(press.current.timer)
+    press.current.stopWatching()
     press.current=undefined
   }
   function cancel(){
@@ -34,12 +53,10 @@ export function useAgentPress(open:Activate,manage?:Activate){
     }
     button.addEventListener('touchend',endTouch,{passive:false})
     list?.addEventListener('scroll',cancel)
-    window.addEventListener('blur',cancel)
     return ()=>{
       cancel()
       button.removeEventListener('touchend',endTouch)
       list?.removeEventListener('scroll',cancel)
-      window.removeEventListener('blur',cancel)
     }
   },[manage!==undefined])
 
@@ -52,6 +69,7 @@ export function useAgentPress(open:Activate,manage?:Activate){
       if(!manage||event.button!==0)return
       const button=event.currentTarget
       press.current={id:event.pointerId,x:event.clientX,y:event.clientY,
+        stopWatching:watchForCancellation(cancel),
         timer:window.setTimeout(()=>menu(button),460)}
     },
     onPointerMove(event){

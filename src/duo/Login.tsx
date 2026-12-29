@@ -1,6 +1,7 @@
+import {WarningIcon} from '../WarningIcon'
 import {useId, useLayoutEffect, useRef, useState, type FormEvent} from 'react'
 import {motion} from 'motion/react'
-import {Check, CircleHelp, Eye, EyeOff, LockKeyhole, UserRound} from 'lucide-react'
+import {Check, CircleHelp, Eye, EyeOff, LockKeyhole, UserRound} from '../icons'
 import {Action, Beam} from '../EntryParts'
 import {demo, type Setup} from './useSetup'
 import {Company} from './Mascot'
@@ -136,7 +137,7 @@ export function Login({setup,still,help}:{setup:Setup,still:boolean,help:()=>voi
             </button>
           </div>
         </div>
-        {issue&&<p className="login-error issue" id={uid} key={mistakeCount} role="alert">{issue.message}</p>}
+        {issue&&<p className="login-error issue" id={uid} key={mistakeCount} role="alert"><WarningIcon/>{issue.message}</p>}
         <Beam still={still} active={reaction==='idle'||reaction==='welcome'}>
           <Action label={reaction==='welcome'?'خوش آمدید!':'ورود'} className="submit-login"
             disabled={busy} busy={reaction==='checking'} icon={reaction==='welcome'?<Check size={20}/>:null}/>

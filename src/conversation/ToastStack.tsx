@@ -1,6 +1,6 @@
 import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent as ReactPointerEvent} from 'react'
 import {motion} from 'motion/react'
-import {BellRing,Check,ChevronLeft,CloudOff,Wifi,X} from 'lucide-react'
+import {BellRing,Check,ChevronLeft,CircleAlert,Wifi,X} from '../icons'
 import {persian} from '../model'
 import {Scene} from './Scenes'
 
@@ -89,7 +89,7 @@ function useExpiry(rows:Toast[],paused:boolean){
 
 function Message({row,collapse,dismiss}:{row:Toast,collapse:()=>void,dismiss:()=>void}){
   const {kind,title,detail,action}=row
-  const Symbol=kind==='reminder'?BellRing:kind==='online'?Wifi:kind==='temporary'?CloudOff:Check
+  const Symbol=kind==='reminder'?BellRing:kind==='online'?Wifi:kind==='temporary'?CircleAlert:Check
   const content=<><strong>{title}</strong>{detail&&<bdi>{detail}</bdi>}</>
   return <>
     {kind==='offline'?<Scene name="offline"/>:

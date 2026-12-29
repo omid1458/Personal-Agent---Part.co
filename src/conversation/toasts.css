@@ -11,6 +11,9 @@
   position:relative;top:auto;margin-top:6px;flex:none;height:64px;box-sizing:content-box;
 }
 .conversation-content>.toast-stack:first-child[data-many=true]:has(.cal-reminder){margin-top:19px}
+@container phone (max-height:630px){
+  [data-home=true] .conversation-content>.toast-stack:first-child[data-many=true]:has(.cal-reminder){margin-top:7px}
+}
 .conversation[data-mode=chat] .toast-stack:has(.cal-reminder){
   margin-block:10px;
   --stack-room:calc(100cqh - var(--pad-top) - var(--pad-bottom) - var(--portrait-height) - 96px);
@@ -22,11 +25,11 @@
 .toast-window{overflow:visible;overflow-anchor:none}
 .toast-stack[data-open=true] .toast-window{
   max-height:max(64px,var(--stack-room));
-  overflow:auto;scrollbar-width:none;overscroll-behavior:contain;border-radius:20px;
+  overflow:auto;scrollbar-width:none;overscroll-behavior:contain;border-radius:var(--card-radius);
 }
 .toast-deck{position:relative;isolation:isolate}
 .toast-card{
-  position:absolute;inset:0 0 auto;min-width:0;height:64px;border-radius:20px;
+  position:absolute;inset:0 0 auto;min-width:0;height:64px;border-radius:var(--card-radius);
   transform-origin:top center;display:flex;align-items:center;gap:8px;
   background:color-mix(in srgb,var(--base) 94%,var(--glass-fill));color:var(--text);
   box-shadow:var(--glass-edge),0 6px 21px -9px var(--shadow);
@@ -53,7 +56,7 @@
   width:36px;height:36px;display:grid;place-items:center;flex:none;border-radius:50%;
   color:var(--link);background:var(--tint-soft);
 }
-.toast-card[data-signal=temporary] .toast-icon{color:#ae3a27;background:#ffded1}
+.toast-card[data-signal=temporary] .toast-icon{color:var(--danger);background:var(--tint-soft)}
 .toast-card .scene{width:53px;margin-inline:-8px 2px}
 .toast-body{
   flex:1;min-width:0;display:grid;align-content:center;align-items:center;
