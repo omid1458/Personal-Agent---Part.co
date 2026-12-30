@@ -141,7 +141,7 @@ module.exports = async function navigation(b) {
     await nav.locator('[data-tab="apps"]:focus').press('Home')
     await nav.locator('[data-tab="home"]:focus').waitFor()
     await panel.locator('.attention').waitFor()
-    assert.equal(await panel.locator('.attention .wink-emoji').count(), 0)
+    assert.equal(await panel.locator('.attention .free-day-icon').count(), 1)
     const widgets = panel.locator('.widget')
     assert.deepEqual(await widgets.locator('strong').allTextContents(),
       ['برنامهٔ امروز','مرور روز','تقویم','یادداشت‌ها'])
@@ -216,7 +216,7 @@ module.exports = async function navigation(b) {
     // The current product build intentionally keeps the legacy tools hub hidden.
     if (legacyToolsEnabled) {
     await visit('tasks')
-    await panel.locator('.no-items .wink-emoji').waitFor()
+    await panel.locator('.no-items .empty-symbol').waitFor()
     await panel.locator('.section-back').click()
     await checkTab('home')
     assert.equal(await p.locator('.app-grid').count(), 0)

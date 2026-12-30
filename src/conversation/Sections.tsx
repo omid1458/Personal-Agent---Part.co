@@ -3,12 +3,11 @@ import {SlidingTabs} from './SlidingTabs'
 import {useLayoutEffect,useRef,useState} from 'react'
 import {motion} from 'motion/react'
 import {
-  ArrowUpLeft, Bookmark, CalendarDays, Check, ChevronLeft,
+  ArrowUpLeft, Bookmark, CalendarDays, Check, ChevronLeft, ClipboardCheck,
   ListPlus, NotebookText, Plus, RotateCcw, Trash2
 } from '../icons'
 import {persian} from '../model'
 import type {Pal} from '../companions'
-import {StateEmoji} from './StateEmoji'
 import {Poster} from '../art/Poster'
 import {labelDay,clockText} from '../calendar/dates'
 import {isOverdue} from '../calendar/schedule'
@@ -159,7 +158,7 @@ export function Tasks({work,pals,inspect}:SectionProps & {
         </div>)}
       </details>
     })}
-    {!work.tasks.length&&!work.planner.temporary&&<div className="no-items" role="status"><StateEmoji/><h3>کاری برای پیگیری نداری</h3></div>}
+    {!work.tasks.length&&!work.planner.temporary&&<div className="no-items" role="status"><ClipboardCheck className="empty-symbol" size={48} aria-hidden/><h3>کاری برای پیگیری نداری</h3></div>}
   </div>
 }
 

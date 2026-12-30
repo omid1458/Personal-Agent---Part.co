@@ -47,6 +47,7 @@
   gap:6px;margin:clamp(32px,10cqh,130px) auto 22px;max-width:275px;text-align:center;
 }
 .no-items>svg{color:#717179;margin-bottom:5px}
+.no-items>.empty-symbol{display:block;width:52px;height:52px;color:var(--link);margin-block:3px 7px}
 .no-items h3{font-weight:650;font-size:17px}
 .no-items p{font-size:14px}
 .no-items button,.add-task{
