@@ -66,7 +66,8 @@ async function checkHomeComposer(page) {
     }), box.y)
     assert.deepEqual(visible, [true,true,true,true], 'All four cards must clear the prompt at ' + width)
     const avatar = await menu.boundingBox()
-    assert.ok(avatar.x > width/2 && avatar.width >= 44 && avatar.height >= 44)
+    // Home keeps the title on the right and the profile control on the left.
+    assert.ok(avatar.x + avatar.width <= width/2 + 1 && avatar.width >= 44 && avatar.height >= 44)
     assert.ok(await menu.locator('.account-photo').isVisible())
     assert.equal(await menu.getAttribute('aria-expanded'), 'false')
     await menu.tap()
@@ -80,7 +81,8 @@ async function checkHomeComposer(page) {
       'The dropdown should float below the photo and stay on screen')
     assert.ok(await dropdown.locator('.open-account:focus').isVisible())
     assert.ok(await dropdown.locator('.open-notifications').isVisible())
-    assert.equal(await dropdown.locator('[data-destination]').count(), 4)
+    // Legacy tools are intentionally absent from the profile menu.
+    assert.equal(await dropdown.locator('[data-destination]').count(), 0)
     assert.ok(await dropdown.locator('.layer-scroll').evaluate(el =>
       el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1))
     await page.touchscreen.tap(panel.x / 2, height / 2)
@@ -100,19 +102,20 @@ async function checkHomeComposer(page) {
     assert.equal(await field.inputValue(), draft + ' فردا')
     await field.fill(draft)
     assert.equal(await find('.turn,.waiting-turn').count(), 0)
-    const mic = await find('.compose-area > .dictate').boundingBox()
+    const mic = await find('.composer .dictate').boundingBox()
     const form = await find('.composer').boundingBox()
     const tools = await find('.add-tools').boundingBox()
     const input = await field.boundingBox()
     const sendButton = await find('.send-message').boundingBox()
-    assert.ok(mic.x + mic.width <= form.x && tools.x >= form.x)
+    // The iOS-style composer keeps every control inside one glass pill.
+    assert.ok(mic.x >= form.x && mic.x + mic.width <= form.x + form.width)
+    assert.ok(tools.x >= form.x && tools.x + tools.width <= form.x + form.width)
     assert.ok(tools.x + tools.width < sendButton.x && sendButton.x + sendButton.width <= width)
-    if (height >= 640) {
-      assert.ok(input.y + input.height <= Math.min(tools.y, sendButton.y))
-      assert.ok(input.width >= form.width - 20, 'Writing uses the full row above the controls')
-    } else {
-      assert.ok(tools.x + tools.width <= input.x && input.x + input.width <= sendButton.x)
-    }
+    assert.ok(tools.x + tools.width <= input.x && input.x + input.width <= mic.x)
+    assert.ok(input.y >= form.y && input.y + input.height <= form.y + form.height)
+    const controlCenter=(mic.y+mic.height/2)
+    assert.ok(Math.abs(input.y + input.height/2 - controlCenter) < 5,
+      'Writing field and composer controls share one row')
     await find('.open-history').tap()
     await menu.waitFor()
   }

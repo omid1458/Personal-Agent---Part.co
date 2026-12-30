@@ -47,10 +47,11 @@ async function check(browser, size) {
     await convo(page, version)
     assert.equal(await micCount(), 0)
     const phone = await find('.art-trigger .to-talk').boundingBox()
-    const mic = await find('.compose-area > .dictate').boundingBox()
+    const mic = await find('.composer .dictate').boundingBox()
     const attach = await find('.composer .add-tools').boundingBox()
     const surface = await find('.composer').boundingBox()
-    assert.ok(mic.x + mic.width <= surface.x && attach.x >= surface.x && attach.width >= 44)
+    assert.ok(mic.x >= surface.x && mic.x + mic.width <= surface.x + surface.width)
+    assert.ok(attach.x >= surface.x && attach.width >= 44)
     assert.equal(await find('.send-message').isDisabled(), true)
     assert.ok(phone.y < 60 && mic.y > size[1] * .7)
     assert.ok(Math.min(phone.width, phone.height, mic.width, mic.height) >= 44, 'Call and dictation targets must fit a fingertip')
@@ -59,12 +60,15 @@ async function check(browser, size) {
       await field.fill(text)
       const send = await find('.send-message').boundingBox()
       const input = await field.boundingBox()
+      const currentSurface = await find('.composer').boundingBox()
+      const currentMic = await find('.composer .dictate').boundingBox()
       assert.ok(send.width >= 44 && send.x + send.width >= surface.x + surface.width - 10)
       assert.ok(attach.x <= surface.x + 10 && attach.x + attach.width < send.x)
-      if (size[1] >= 640) {
-        assert.ok(input.y + input.height <= send.y && input.width >= surface.width - 20)
-      } else {
-        assert.ok(send.x >= input.x + input.width - 1 && attach.x + attach.width <= input.x + 1)
+      assert.ok(input.y >= currentSurface.y && input.y + input.height <= currentSurface.y + currentSurface.height)
+      const micCenter = currentMic.y + currentMic.height / 2
+      if (!text.includes('\n')) {
+        assert.ok(Math.abs(input.y + input.height / 2 - micCenter) < 5,
+          'Writing field and dictation control share one row')
       }
       assert.equal(await find('.send-message').isEnabled(), true)
     }

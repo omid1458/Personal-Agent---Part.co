@@ -46,6 +46,22 @@ async function personalChatTask(browser) {
 }
 
 module.exports = async function tasks(browser) {
+  // The current product build hides the legacy tools hub and its task/feed/
+  // ideas/library links. Keep this legacy task suite from failing before the
+  // calendar-specific QA runs when that feature flag is disabled.
+  const availability = await base(browser, 390, 844, { hasTouch:true, reducedMotion:'reduce' })
+  try {
+    await welcome(availability, 16)
+    await availability.locator('.start-direct').click()
+    await availability.locator('.dashboard').waitFor()
+    if (await availability.locator('.tools-info').count() > 0 ||
+        await availability.locator('[data-tab=apps]:not(.tools-info)').count() === 0) {
+      console.log('Legacy tools task QA skipped because toolsEnabled is false')
+      return
+    }
+  } finally {
+    await availability.close()
+  }
   await personalChatTask(browser)
   const page = await base(browser, 320, 568, { hasTouch:true, reducedMotion:'reduce' })
   const find = selector => page.locator(selector)

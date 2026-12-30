@@ -96,15 +96,17 @@ async function settings(browser,size){
     await tap('.open-account')
     assert.equal(await find('.user-profile [data-destination]').count(),0)
     await tap('.close-layer')
-    await tap('[data-tab=apps]')
-    const icon=await find('.app-grid [data-destination=library] .library-glyph').evaluate(node=>{
-      const css=getComputedStyle(node)
-      const box=node.getBoundingClientRect()
-      return [box.width,box.height,css.maskImage||css.webkitMaskImage,node.dataset.icon]
-    })
-    assert.deepEqual(icon.slice(0,2),[24,24])
-    assert.match(icon[2],/data:image\/webp/)
-    assert.equal(icon[3],'library')
+    if (await find('.tools-info').count() === 0) {
+      await tap('[data-tab=apps]')
+      const icon=await find('.app-grid [data-destination=library] .library-glyph').evaluate(node=>{
+        const css=getComputedStyle(node)
+        const box=node.getBoundingClientRect()
+        return [box.width,box.height,css.maskImage||css.webkitMaskImage,node.dataset.icon]
+      })
+      assert.deepEqual(icon.slice(0,2),[24,24])
+      assert.match(icon[2],/data:image\/webp/)
+      assert.equal(icon[3],'library')
+    }
     await tap('[data-tab=home]')
     await tap('.home-menu-trigger')
     await tap('.open-account')

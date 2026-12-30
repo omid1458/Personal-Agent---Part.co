@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict')
 const { phones, base, convo, answer, send } = require('./journey.cjs')
+const legacyToolsEnabled = false
 
 async function checkDockGestures(page, tab, panel) {
   const center = async key => {
@@ -139,7 +140,8 @@ module.exports = async function navigation(b) {
     await p.keyboard.press('Escape')
     await nav.locator('[data-tab="apps"]:focus').press('Home')
     await nav.locator('[data-tab="home"]:focus').waitFor()
-    await panel.locator('.attention .wink-emoji').waitFor()
+    await panel.locator('.attention').waitFor()
+    assert.equal(await panel.locator('.attention .wink-emoji').count(), 0)
     const widgets = panel.locator('.widget')
     assert.deepEqual(await widgets.locator('strong').allTextContents(),
       ['برنامهٔ امروز','مرور روز','تقویم','یادداشت‌ها'])
@@ -153,9 +155,9 @@ module.exports = async function navigation(b) {
     const [menu, heading, grid] = await panel.evaluate(root =>
       ['.home-menu-trigger', '.welcome-copy h1', '.widgets'].map(selector =>
         root.querySelector(selector).getBoundingClientRect().toJSON()))
-    assert.ok(Math.abs(grid.x - heading.x) < 1 && heading.right <= menu.left)
+    assert.ok(Math.abs(grid.right - heading.right) < 1 && menu.right <= heading.x)
     assert.ok(Math.abs(menu.y + menu.height/2 - heading.y - heading.height/2) < 1)
-    assert.ok(Math.abs(grid.right - menu.right) < 1)
+    assert.ok(Math.abs(grid.right - heading.right) < 1)
     assert.equal(await panel.locator('.open-account, .open-notifications').count(), 0)
     const launcher = tab('agent')
     const strip = await nav.boundingBox()
@@ -175,7 +177,7 @@ module.exports = async function navigation(b) {
     assert.equal(await p.locator('.turn, .waiting-turn').count(), 0)
     await hub.click()
     await checkTab('home')
-    assert.equal(await panel.locator('.welcome-copy p').evaluate(node => getComputedStyle(node).textAlign), 'left')
+    assert.equal(await panel.locator('.welcome-copy p').evaluate(node => getComputedStyle(node).textAlign), 'right')
     assert.equal(await panel.locator('.week-strip').count(), 0)
     assert.equal(await panel.locator('.day-widget .date-display b').count(), 1)
     assert.equal(await panel.locator('.day-widget img,.day-widget canvas,.day-widget .day-image').count(), 0)
@@ -188,13 +190,31 @@ module.exports = async function navigation(b) {
       assert.equal(radius % 4, 0)
       assert.match(font, /^IRANYekanXVF/)
     }
-    const decorated = await widgets.evaluateAll(cards => cards.filter(card => {
+    const surfaces = await widgets.evaluateAll(cards => cards.map(card => {
+      const style = getComputedStyle(card)
       const before = getComputedStyle(card, '::before')
-      return getComputedStyle(card).backgroundImage !== 'none' ||
-        before.content !== 'none' || before.backgroundImage !== 'none'
-    }).map(card => card.className))
-    assert.deepEqual(decorated, [], 'Home cards should have a flat surface without a ::before layer')
+      return {
+        className: card.className,
+        backgroundColor: style.backgroundColor,
+        boxShadow: style.boxShadow,
+        beforeContent: before.content,
+        beforeDisplay: before.display,
+        beforeImage: before.backgroundImage,
+        beforeShadow: before.boxShadow,
+      }
+    }))
+    assert.ok(surfaces.every(surface => surface.backgroundColor !== 'rgba(0, 0, 0, 0)'),
+      'Home widgets should keep a visible glass surface')
+    assert.ok(surfaces.every(surface => surface.boxShadow !== 'none'),
+      'Home widgets should keep the shared glass depth')
+    assert.ok(surfaces.every(surface =>
+      surface.beforeDisplay === 'none' ||
+      surface.beforeContent === 'none' ||
+      (surface.beforeImage === 'none' && surface.beforeShadow === 'none')),
+    'Home widgets should not add an extra decorative pseudo-layer')
     assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'Home must fit horizontally')
+    // The current product build intentionally keeps the legacy tools hub hidden.
+    if (legacyToolsEnabled) {
     await visit('tasks')
     await panel.locator('.no-items .wink-emoji').waitFor()
     await panel.locator('.section-back').click()
@@ -308,6 +328,7 @@ module.exports = async function navigation(b) {
     await draft(idea).click()
     assert.equal(await field.inputValue(), idea)
     assert.equal(await p.locator('.turn, .waiting-turn').count(), 0)
+    }
     await p.close()
     console.log(`V${id} ${width}×${height} dock and workspace journey passed`)
   }
