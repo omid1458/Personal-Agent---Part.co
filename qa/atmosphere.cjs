@@ -186,7 +186,8 @@ async function testGuide(browser) {
     }
     await find('.chat-log').evaluate(el=>{el.scrollTop=el.scrollHeight})
     const head=await find('.presence[data-answering=false] .header-portrait').boundingBox()
-    assert.ok(Math.abs((await portraitScale())-.8)<.01)
+    // Chat uses the compact iOS-style header, so the portrait stays at its full scale.
+     assert.ok(Math.abs((await portraitScale())-1)<.01)
     await find('.chat-log').evaluate(el=>{el.scrollTop=0})
     assert.deepEqual(await find('.header-portrait').boundingBox(),head)
     const jump=find('.scroll-end')
