@@ -1,0 +1,98 @@
+@container phone (max-width:365px){
+  .agents-open>span:not(.portrait){display:none}
+  .phone .methods{gap:6px}
+  .phone .methods .alternative{padding-inline:5px;font-size:12.5px}
+  .choices button{min-width:44px}
+  .phone .tint-tray{width:calc(100% + 2 * var(--edge) - 4px);max-width:326px;position:relative;right:50%;translate:50%;padding-inline:3px;gap:0}
+  .tint-tray .tweak{min-width:44px}
+  .trait-mood button{font-size:11.5px}
+  .club-title .tweak{padding-inline:11px;font-size:12px}
+  .paired .action,.night-dock .action{padding-inline:8px;font-size:13px}
+  .phone .night-dock{padding-inline:14px}
+  .night-dock .methods{gap:2px}
+  .night-dock .methods .alternative{font-size:12px}
+  .trait,.name-field{gap:4px}
+  .choices{gap:3px}
+}
+@container phone (max-height:740px){
+  .page .scene .intro>.block:last-child{padding-bottom:1cqh}
+  .sorbet-page .tint-tray{margin-block:1.8cqh 3cqh}
+  .peek-page{gap:3cqh;padding-bottom:4cqh}
+  .peek-page .crew{height:30cqh}
+  .prism-page .returning{margin-top:3cqh}
+  .current-page .block{margin-top:1.4cqh}
+  .current-page .block>.sigil{height:45px;width:51px}
+  .current-page .tide{height:30cqh}
+  .current-page h1,.current-page .identity{margin-top:1.4cqh}
+  .current-page .or{margin-block:6px}
+  .current-page .face-open{margin-top:6px}
+  .club .selectors{margin-block:1.75cqh 2.6cqh}
+  .club{padding-top:16px}
+  .phone .methods{margin-top:8px}
+  .face-panel{padding-bottom:var(--pad-bottom)}
+  .editing .studio-hero{flex-basis:118px}
+  .editor{padding-top:14px;gap:6px}
+  .choose-pal{padding-bottom:1.5cqh}
+  .choose-pal .select-pal{margin-top:6px}
+  .phone .action,.phone .field{--key-height:50px}
+  .phone .night-dock{margin-bottom:1cqh}
+}
+@container phone (max-height:620px){
+  .phone .page .intro>.block:last-child{padding-bottom:0}
+  .phone .methods{margin-top:5px}
+  .peek-page .crew{height:26cqh}
+  .phone .identity{margin-top:10px;gap:10px}
+  .phone .identity label{margin-bottom:-4px}
+  .phone .step .crew{height:24cqh;min-height:75px}
+  .phone:not([data-view=start]) .step{gap:2.4cqh;padding-block:8px 9cqh}
+  .phone .current-page .tide{height:24cqh}
+  .phone .current-page h1{margin:0}
+  .phone .current-page .block>.sigil{height:34px;width:39px}
+  .phone .sorbet-hero{flex-basis:125px}
+  .phone .tint-tray{margin-block:6px 14px}
+  .phone .pal-name{font-size:22px}
+  .pals-hero{flex-basis:143px}
+  .phone .night .pal-stage{bottom:13%}
+  .badge-page .hanging{padding:10px 0 24px}
+  .badge-card{border-radius:18px}
+  .badge-band{border-radius:0 0 17px 17px}
+  .phone .editor{padding-top:10px;gap:4px}
+  .phone .edit-actions{margin-top:3px}
+  .editor .choices button{min-height:44px}
+  .phone .editing .studio-hero{flex-basis:96px}
+  .studio.choosing .studio-hero{flex-basis:148px}
+}
+@container phone (max-height:510px){
+  .page .scene .intro{padding-bottom:8px}
+  .phone .art-trigger{min-height:44px}
+  .phone .peek-page .crew,.phone .step .crew{height:clamp(46px,19cqh,95px);min-height:0}
+  .phone:not([data-view=start]) .step,.phone .peek-page{padding-block:0;gap:6px}
+  .phone .method-form h1,.peek-page h1,.current-page h1{font-size:20px}
+  .phone .identity{gap:7px;margin-top:5px}
+  .phone .field,.phone .action,.page{--key-height:48px}
+  .phone .identity label{font-size:13px}
+  .phone .step .signal{height:16cqh}
+  .phone .current-page .block>.sigil{display:none}
+  .phone .tide{height:9cqh}
+  .phone .current-page .tide{height:8cqh}
+  .phone .equalizer{flex-basis:62px;margin-block:2px}
+  .phone .sound-page .verification{margin-bottom:12px}
+  .phone .verification h1{font-size:19px}
+  .phone .code-lane{margin-block:12px}
+  .phone .scan-center{padding-block:15px}
+  .phone .scan-center h2{margin-top:5px;font-size:20px}
+}
+@container phone (max-height:385px){
+  .phone .method-form h1,.peek-page h1,.current-page h1{position:absolute;clip-path:inset(50%)}
+  .phone .step .crew,.phone .peek-page .crew{height:16cqh}
+  .phone .methods .alternative{min-height:44px}
+  .phone .scene>.tide,.current-page>.tide{visibility:hidden}
+  .phone .verification .edit-value{margin-top:0}
+}
+[data-still] .phone *,[data-still] .phone *:before,[data-still] .phone *:after,[data-still] .tile,[data-still] .proto-picker *{
+  animation:none!important;transition:none!important;scroll-behavior:auto!important
+}
+[data-still] .glass-face[data-scan=scanning] .scan-line{top:50%}
+[data-still] .page .scene{opacity:1}
+[data-still] .night .sparkles i{opacity:.72}
+[data-still] .phone .otp-caret[data-on=true]{opacity:1}

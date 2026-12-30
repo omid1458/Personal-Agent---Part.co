@@ -1,0 +1,409 @@
+{
+  "version": "1.2.0",
+  "preview": "outputs/Ava-Duo.html",
+  "sha256": "06623efef885bfe3b48818ff2a3cb9803dae62a6483c52e707a1984c31343375",
+  "environment": "Windows, Playwright 1.62.1. Mobile CSS viewports and touch emulation. No physical hardware-device tests.",
+  "views": [
+    21,
+    16
+  ],
+  "viewports": [
+    [
+      320,
+      568
+    ],
+    [
+      360,
+      640
+    ],
+    [
+      375,
+      667
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      430,
+      932
+    ],
+    [
+      390,
+      435
+    ]
+  ],
+  "nodeTests": {
+    "passed": 20,
+    "failed": 0
+  },
+  "typecheck": "pass",
+  "automatedAccessibility": {
+    "engine": "Chrome",
+    "tool": "axe-core 4.14.1",
+    "tags": [
+      "wcag2a",
+      "wcag2aa",
+      "wcag21a",
+      "wcag21aa",
+      "wcag22aa"
+    ],
+    "states": 70,
+    "violations": 0,
+    "auditedViews": [
+      "21 login",
+      "21 nickname",
+      "21 intro",
+      "21 services",
+      "21 notifications",
+      "21 welcome",
+      "21 tour",
+      "21 studio",
+      "21 clothes",
+      "21 invalid",
+      "21 props",
+      "21 sample",
+      "21 editing",
+      "21 first-reply",
+      "21 talk",
+      "21 result",
+      "21 chat",
+      "21 settings",
+      "21 appearance",
+      "21 outfits",
+      "21 instructions",
+      "21 routines",
+      "21 tools",
+      "21 history",
+      "21 search",
+      "21 no-match",
+      "21 feed",
+      "21 feed-detail",
+      "21 ideas",
+      "21 tasks",
+      "21 task-form",
+      "21 library",
+      "21 notes",
+      "21 create",
+      "21 empty",
+      "16 login",
+      "16 nickname",
+      "16 intro",
+      "16 services",
+      "16 notifications",
+      "16 welcome",
+      "16 tour",
+      "16 studio",
+      "16 clothes",
+      "16 invalid",
+      "16 props",
+      "16 sample",
+      "16 editing",
+      "16 first-reply",
+      "16 talk",
+      "16 result",
+      "16 chat",
+      "16 settings",
+      "16 appearance",
+      "16 outfits",
+      "16 instructions",
+      "16 routines",
+      "16 tools",
+      "16 history",
+      "16 search",
+      "16 no-match",
+      "16 feed",
+      "16 feed-detail",
+      "16 ideas",
+      "16 tasks",
+      "16 task-form",
+      "16 library",
+      "16 notes",
+      "16 create",
+      "16 empty"
+    ]
+  },
+  "browsers": {
+    "chrome": {
+      "version": "159.0.8154.108",
+      "mobileSuites": [
+        "onboarding",
+        "wardrobe",
+        "navigation",
+        "scope"
+      ],
+      "status": "pass",
+      "offline": {
+        "turnsPerVariant": 6,
+        "httpRequests": 0,
+        "variants": [
+          21,
+          16
+        ],
+        "playback": "played"
+      },
+      "notificationsMocked": [
+        "denied",
+        "granted",
+        "default",
+        "pending",
+        "unsupported",
+        "error",
+        "skip"
+      ],
+      "chatConcurrency": [
+        "simultaneous threads",
+        "stop and retry",
+        "Talk to search to Chat"
+      ],
+      "layout": {
+        "gl": {
+          "scenariosPerVariant": 36,
+          "counts": {
+            "16": 216,
+            "21": 216
+          },
+          "offscreen": 0,
+          "horizontalOverflow": 0,
+          "targetsBelow44px": 0,
+          "scrollableVerticalCases": 130
+        },
+        "no-gl": {
+          "scenariosPerVariant": 36,
+          "counts": {
+            "16": 216,
+            "21": 216
+          },
+          "offscreen": 0,
+          "horizontalOverflow": 0,
+          "targetsBelow44px": 0,
+          "scrollableVerticalCases": 130
+        }
+      },
+      "caret": {
+        "native": {
+          "cases": 28,
+          "visible": 26,
+          "maxDeltaPx": 1
+        },
+        "mixed": {
+          "cases": 48,
+          "visible": 48,
+          "maxDeltaPx": 1
+        }
+      },
+      "webgl": {
+        "framing": {
+          "issues": [],
+          "hits": [],
+          "floating": [],
+          "samples": 960
+        },
+        "fitRegression": {
+          "command": "npm run test:art -- chrome",
+          "joinedEarCases": 288,
+          "contactCases": 54,
+          "maskInteriorPixels": 1165400,
+          "spill": 0,
+          "unrestrained": 1032569
+        },
+        "fallbackHeadwearCombinations": 20,
+        "contact": {
+          "samples": 54,
+          "strands": 49200,
+          "interiorPixels": 1162596,
+          "spill": 0,
+          "worstView": 0,
+          "control": 1032743,
+          "edgeAndInterior": 35,
+          "after17Frames": 0.0011138,
+          "reducedMotion": 0
+        },
+        "stress": {
+          "samples": 144,
+          "strands": 49200,
+          "interiorPixels": 2979793,
+          "spill": 11,
+          "worstView": 3,
+          "control": 2634572,
+          "edgeAndInterior": 746,
+          "after17Frames": 0.0011138,
+          "reducedMotion": 0
+        }
+      },
+      "mirrorJourney": {
+        "distinctStyleShapeOutfitCombinationsPerVariant": 120,
+        "viewIds": [
+          16,
+          21
+        ],
+        "hearingPreview": true,
+        "meetingDraft": true,
+        "editAndReopenFromChat": true,
+        "externalRequests": 0
+      }
+    },
+    "webkit": {
+      "version": "26.5",
+      "mobileSuites": [
+        "onboarding",
+        "wardrobe",
+        "navigation",
+        "scope"
+      ],
+      "status": "pass",
+      "offline": {
+        "turnsPerVariant": 6,
+        "httpRequests": 0,
+        "variants": [
+          21,
+          16
+        ],
+        "playback": "playback or accessible text fallback accepted"
+      },
+      "notificationsMocked": [
+        "denied",
+        "granted",
+        "default",
+        "pending",
+        "unsupported",
+        "error",
+        "skip"
+      ],
+      "chatConcurrency": [
+        "simultaneous threads",
+        "stop and retry",
+        "Talk to search to Chat"
+      ],
+      "layout": {
+        "gl": {
+          "scenariosPerVariant": 36,
+          "counts": {
+            "16": 216,
+            "21": 216
+          },
+          "offscreen": 0,
+          "horizontalOverflow": 0,
+          "targetsBelow44px": 0,
+          "scrollableVerticalCases": 130
+        },
+        "no-gl": {
+          "scenariosPerVariant": 36,
+          "counts": {
+            "16": 216,
+            "21": 216
+          },
+          "offscreen": 0,
+          "horizontalOverflow": 0,
+          "targetsBelow44px": 0,
+          "scrollableVerticalCases": 130
+        }
+      },
+      "caret": {
+        "native": {
+          "cases": 28,
+          "visible": 26,
+          "maxDeltaPx": 2
+        },
+        "mixed": {
+          "cases": 48,
+          "visible": 48,
+          "maxDeltaPx": 2
+        }
+      },
+      "webgl": {
+        "framing": {
+          "issues": [],
+          "hits": [],
+          "floating": [],
+          "samples": 960
+        },
+        "fitRegression": {
+          "command": "npm run test:art -- webkit",
+          "joinedEarCases": 288,
+          "contactCases": 54,
+          "maskInteriorPixels": 1165400,
+          "spill": 0,
+          "unrestrained": 1032569
+        },
+        "fallbackHeadwearCombinations": 20,
+        "contact": {
+          "samples": 54,
+          "strands": 49200,
+          "interiorPixels": 1165397,
+          "spill": 0,
+          "worstView": 0,
+          "control": 1032584,
+          "edgeAndInterior": 17,
+          "after17Frames": 0.0011138,
+          "reducedMotion": 0
+        },
+        "stress": {
+          "samples": 144,
+          "strands": 49200,
+          "interiorPixels": 2988197,
+          "spill": 12,
+          "worstView": 4,
+          "control": 2634893,
+          "edgeAndInterior": 708,
+          "after17Frames": 0.0011138,
+          "reducedMotion": 0
+        }
+      },
+      "mirrorJourney": {
+        "distinctStyleShapeOutfitCombinationsPerVariant": 120,
+        "viewIds": [
+          16,
+          21
+        ],
+        "hearingPreview": true,
+        "meetingDraft": true,
+        "editAndReopenFromChat": true,
+        "externalRequests": 0
+      }
+    }
+  },
+  "media": {
+    "Ava-Duo.mp4": {
+      "bytes": 15080437,
+      "sha256": "90963197a46535341354e5012ccddf786a7484b2dd32074229e8d6b4f3e1a204",
+      "codec": "H.264",
+      "fps": 24,
+      "audio": false,
+      "width": 1320,
+      "height": 1410,
+      "frames": 1128,
+      "durationSeconds": 47.0
+    },
+    "Ava-Styles.gif": {
+      "bytes": 9952181,
+      "sha256": "5445a9b78d98d45664ec80b71fc88046bc8852b3471e0b34eacd3b1cce6386c1",
+      "loop": true,
+      "width": 810,
+      "height": 594,
+      "frames": 120,
+      "durationSeconds": 8.0
+    },
+    "Ava-Chat.gif": {
+      "bytes": 6375444,
+      "sha256": "b8894ba2f1afcde9506fd5622c3679884998e8eda0c7601d739e08eddae96a6d",
+      "loop": true,
+      "width": 330,
+      "height": 705,
+      "frames": 345,
+      "durationSeconds": 34.5
+    },
+    "Ava-Details.webp": {
+      "bytes": 362146,
+      "sha256": "0912c0bd28ae04000f8f84fe76d764b7ae2f1aee5191368793ec672fedd26460",
+      "width": 2388,
+      "height": 1298
+    }
+  },
+  "reproducibleBuild": {
+    "cleanInstall": "npm ci --offline --no-audit --no-fund",
+    "tests": 20,
+    "typecheck": "pass",
+    "samePreviewSha256": true
+  }
+}

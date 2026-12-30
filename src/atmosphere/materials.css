@@ -1,0 +1,320 @@
+/* A quiet reading surface under the text, clearer glass on floating controls. */
+:root[data-period]{
+  color-scheme:light;
+  --primary:#28212c;--text:var(--primary);--secondary:#534653;--faint:#564a57;--opposite:#fffcf9;
+  --action:var(--primary);--link:var(--primary);--focus:var(--primary);--danger:#981736;--success:#126441;
+  --base:#fff6f1;--quiet:#fffaf6d9;--pane:#ffffffe3;--control:#ffffff63;--control-dense:#fffcf8d9;
+  --panel:rgb(255 253 251 / .46);--under:#8551670c;--edge-light:#ffffff4a;--rim:#ffffff36;
+  --shadow:#5a30350d;--line:#45274409;--scrim:#26335916;
+  --tint:var(--primary);--tint-soft:#28212c10;--accent-bg:#dfd6e4;
+  --card-radius:20px;
+  --paper-glass:rgb(255 255 255 / .72);
+  --card-color:rgb(255 255 255 / .39);
+  --card-edge:inset 0 1px 1px #ffffff35,inset .7px 0 1px #ffffff1d,inset -.7px -.7px 1px #ffffff1a;
+  --card-shadow:0 5px 19px -12px #48567515;
+  --card-blur:blur(18px) saturate(1.18);
+  --glass-fill:rgb(255 255 255 / .34);
+  --glass-edge:inset 0 1px 1px #ffffff3b,inset 1px 0 1.4px #ffffff1e,
+    inset -1px -.8px 1.3px #ffffff20,inset 0 -2px 4px #64728a04;
+  --depth-shadow:0 5px 15px -7px #37446513,0 1px 4px -2px #28344c09;
+  --glass-shadow:var(--glass-edge),var(--depth-shadow);
+  --glass-radius:14px;
+  --frost:blur(var(--glass-radius)) saturate(1.24);
+  --sheen:linear-gradient(145deg,#ffffff20,transparent 40% 78%,#ffffff12);
+  --spectrum:linear-gradient(115deg,#49e2d028,#689cff27 28%,#b097ff24 49%,#ff91bc20 70%,#ffad572e);
+  --glass-reflection:radial-gradient(ellipse 75% 48% at 35% 0%,#ffffff55,transparent),var(--spectrum);
+  --sheet-glass:rgb(248 249 255 / .33);
+  --coat-weather:saturate(1);
+  color:var(--text);background:var(--base);
+}
+:root[data-night=true]{
+  color-scheme:dark;
+  --text:#fff8f4;--secondary:#ece6ef;--faint:#d8d4e5;--opposite:var(--primary);
+  --action:#f7f1fa;--link:var(--action);--focus:var(--action);--danger:#ffc2cb;--success:#8de9c3;
+  --base:#161523;--quiet:#211d30e6;--pane:#272336e8;--control:#e4ecff15;--control-dense:#383245de;
+  --panel:rgb(22 24 46 / .39);--under:#ffffff0d;--edge-light:#ffffff20;--rim:#e4edff0d;
+  --shadow:#0503152e;--line:#ffffff0b;--scrim:#080f2933;
+  --card-color:rgb(141 165 221 / .12);
+  --paper-glass:rgb(17 24 48 / .39);
+  --agenda-tint:56%;
+  --card-edge:inset 0 1px 1px #e3efff12,inset .7px 0 1px #dae7ff0a,inset -.7px -.7px 1px #dce7ff0a;
+  --card-shadow:0 6px 20px -12px #08051b23;
+  --glass-fill:rgb(154 174 217 / .17);
+  --glass-edge:inset 0 1px 1px #ffffff1a,inset .8px 0 1.2px #ffffff09,
+    inset -.8px -.9px 1.2px #deeaff0c,inset 0 -3px 6px #e8eaff02;
+  --depth-shadow:0 7px 21px -10px #0305172d,0 1px 4px -2px #05102b13;
+  --sheen:linear-gradient(143deg,#fbfdff0d,transparent 46% 78%,#e3edff08);
+  --sheet-glass:rgb(17 24 48 / .4);
+  --tint:var(--action);--tint-soft:#f7f1fa1a;--accent-bg:#57465e;
+}
+:root[data-palette=dusk]{--card-color:rgb(31 23 54 / .25)}
+:root:is([data-sky=rain],[data-sky=storm],[data-sky=cloud],[data-sky=fog],[data-sky=snow]){
+  --coat-weather:saturate(.83) hue-rotate(7deg) brightness(.97);
+}
+[data-period] .duo,[data-period] .conversation{
+  --ink:var(--text);--muted:var(--secondary);--sub:var(--secondary);
+  --accent:var(--link);--blue:var(--link);--ring:var(--focus);--error:var(--danger);
+  --surface:var(--quiet);--card:var(--control-dense);--group:var(--control);
+  --hairline:var(--line);--cta:var(--action);--on-cta:var(--opposite);
+  --glass:var(--glass-shadow);--elevated:var(--glass-shadow);--fog:var(--glass-edge);
+  --sheet-shadow:var(--glass-edge),0 -9px 45px var(--shadow);
+  color-scheme:inherit;color:var(--ink);
+}
+[data-period] .conversation:not([data-mode=talk]){background:transparent}
+[data-period] .conversation:not([data-home=true],[data-mode=talk]):before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:linear-gradient(transparent,color-mix(in srgb,var(--base) 26%,transparent) 46%,color-mix(in srgb,var(--base) 48%,transparent));
+}
+[data-period] .duo :is(.stage[data-art=friends],.render-poster){
+  filter:var(--avatar-light) var(--coat-weather);
+  transition:filter .68s;
+}
+[data-period] .duo .stage[data-art=friends]{filter:var(--avatar-light) var(--coat-weather) drop-shadow(0 6px 6px #3719480a)}
+[data-night=true] .duo .stage[data-art=friends]{filter:var(--avatar-light) var(--coat-weather) drop-shadow(0 3px 11px #b992ff17)}
+.duo :is(input,textarea){caret-color:var(--focus);unicode-bidi:isolate}
+.duo :is(input,textarea)::placeholder{color:var(--faint);opacity:1}
+.duo :is(input,textarea)::selection{background:var(--accent-bg);color:var(--text)}
+.duo .system strong{font-family:var(--font-ui);letter-spacing:0}
+[data-period] :is(button,input,textarea,select){-webkit-tap-highlight-color:transparent}
+.duo button:focus-visible,.weather-sheet :focus-visible{outline:2.5px solid var(--ring,var(--focus));outline-offset:2px}
+.duo select,.weather-sheet select{font-family:var(--font-ui);color:inherit}
+.duo option,.weather-sheet option{background:var(--base);color:var(--text)}
+.duo .back::before,.duo .conversation .round,
+.duo .profile-save,.duo .edit-account,.duo .empty-emblem,.duo .library-tabs,
+.duo .composer,.duo .chat-search,.board-tools .tools button{
+  background:var(--sheen),var(--glass-fill);box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);
+}
+.duo :is(.more,.back)::before{width:42px;height:42px;border:0}
+.duo .conversation .round:is(.new-chat,.add-task),.duo .blank-create,.duo .cal-create,
+.duo :is(.cal-chat-link:not([data-saved=true]),.task-save,.cal-primary),.duo .cal-actions [data-active=true]{
+  background:var(--action);color:var(--opposite);box-shadow:var(--glass-edge),var(--depth-shadow);
+}
+.duo .action.primary{
+  color:var(--on-cta);
+  background:var(--cta);box-shadow:var(--depth-shadow);
+}
+.duo .action.secondary,.duo .services-next.secondary,.duo .notice-actions .action.secondary{
+  color:var(--text);background:var(--control);box-shadow:var(--glass-shadow);
+  backdrop-filter:var(--frost);-webkit-backdrop-filter:var(--frost);
+}
+.duo .flow .action,.duo .editor .action{
+  min-height:clamp(49px,6.8cqh,58px);border-radius:100px;
+  transition:background .22s,box-shadow .22s,scale .16s,filter .18s;
+}
+.duo .flow .action.primary,.duo .editor .action.primary{
+  color:var(--opposite);
+  background:var(--action);box-shadow:var(--depth-shadow);
+}
+.duo .flow .action.secondary{
+  color:var(--ink);background:var(--control-dense);box-shadow:var(--glass-shadow);
+  font-weight:645;border:1px solid var(--line);
+}
+.duo .flow .action:disabled{cursor:default}
+.duo .flow .action:enabled:active{scale:.98}
+@media (hover:hover){
+  .duo .flow .action.secondary:enabled:hover{background:var(--pane)}
+}
+.duo .action:disabled{opacity:.64}
+.duo .action.primary:enabled:hover{background-color:var(--cta);filter:brightness(1.09)}
+.duo .setup-steps{height:28px;gap:6px;border-radius:28px;padding:0 11px;align-items:center;background:var(--control);box-shadow:var(--glass-edge)}
+.duo .setup-steps i{background:color-mix(in srgb,var(--text) 20%,transparent)}
+.duo .setup-steps i[data-active=true]{background:var(--text)}
+.duo :is(.slot,.layer-panel,.editor,.login-sheet,.notice-example,.speech),.duo .services button{
+  background:var(--sheen),var(--panel);
+  box-shadow:var(--glass-shadow);color:var(--text);
+  -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);
+}
+.duo .notice-example,.duo .services button{background-color:var(--panel)}
+.duo .services button[aria-pressed=true]{background:var(--pane);box-shadow:inset 0 0 0 1.7px var(--focus),var(--depth-shadow)}
+.duo .services [aria-pressed=true] .service-info small{color:var(--success)}
+.duo .link-indicator{background:var(--control-dense);color:var(--secondary)}
+.duo [aria-pressed=true] .link-indicator{background:var(--action);color:var(--opposite)}
+.duo :is(.login-help,.notice-caption,.credential,.credential label span,.show-password,.clear-name){color:var(--secondary)}
+.duo .login-sheet,.duo .editor{
+  box-shadow:var(--sheet-shadow);
+}
+.duo .nest,.duo .trio .nest{
+  background:radial-gradient(ellipse at 42% 38%,var(--control),transparent 74%);
+  box-shadow:inset 0 1px 1px var(--edge-light),inset 0 -8px 26px var(--control);
+  border:1px solid var(--rim);backdrop-filter:blur(6px);
+}
+.duo .credential,.duo .credentials,.duo .name-field input,.duo .pref-group,.duo .cal-fields,.duo .trait-tabs{
+  background:var(--control);box-shadow:inset 0 0 0 1px var(--line);border:0;
+}
+.duo.sorbet .credentials,.duo.pals .credentials .credential{background:none;box-shadow:none}
+.duo.pals .credentials .credential+.credential:before{background:var(--line)}
+.duo .name-field input:focus,.duo .credential:has(input:focus),.duo.pals .credentials .credential:has(input:focus),
+.duo .composer:focus-within,.duo .chat-search:focus-within{
+  background:var(--control-dense);box-shadow:inset 0 0 0 1.55px var(--ring),0 0 0 3px var(--tint-soft);
+}
+.duo.pals .credentials:has(input:focus){box-shadow:inset 0 0 0 1px var(--line)}
+.duo .credential:has(input:focus) label span{color:var(--link)}
+.duo .credentials .credential:has([aria-invalid=true]){box-shadow:inset 0 0 0 1.5px var(--danger)}
+.duo .credential:has([aria-invalid=true]) label span{color:var(--danger)}
+.duo .layer-panel{background:var(--quiet);box-shadow:var(--sheet-shadow)}
+.duo .sheet-layer .layer-panel{
+  --lip:var(--card-radius);
+  border-radius:var(--lip) var(--lip) 0 0;
+  background:var(--sheet-glass);
+  box-shadow:inset 0 1.3px 1.2px var(--edge-light),inset 1px 0 1px var(--rim),
+    inset -1px 0 1px var(--rim),0 -7px 28px -15px var(--shadow);
+  -webkit-backdrop-filter:blur(31px) saturate(1.22);backdrop-filter:blur(31px) saturate(1.22);
+}
+.duo .conversation:has(.full-layer) .conversation-content{visibility:hidden}
+.duo .full-layer .layer-panel{
+  background:linear-gradient(180deg,transparent 0 19%,color-mix(in srgb,var(--base) 28%,transparent) 60%);
+  box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+.duo .full-layer .layer-panel:before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(ellipse 75% 45% at 75% 41%,var(--tint-soft),transparent);
+}
+.duo .layer-panel,.duo .layer-panel .round,.duo .layer-panel .profile-save{
+  color:var(--text);--ink:var(--text);--sub:var(--secondary);--muted:var(--secondary);
+  --group:var(--control);--blue:var(--link);--hairline:var(--line);--ring:var(--focus);--accent:var(--link);
+}
+.duo .shade{background:var(--scrim)}
+.duo .conversation:has(.sheet-layer) .conversation-content{filter:blur(1.6px)}
+/* Some WebKit hosts report blur support but composite the sheet without
+   filtering its backdrop. Defocus the inert content in that case as well. */
+@supports (-webkit-backdrop-filter:blur(1px)) or (not (backdrop-filter:blur(1px))){
+  .duo .conversation:has(.sheet-layer) .conversation-content{filter:blur(12px);opacity:.76}
+  .duo:has(.cal-page) .sky-drops{mask-image:linear-gradient(#000 4%,#0003 12%,transparent 82%)}
+}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  :root[data-period]{--card-color:var(--quiet);--glass-fill:var(--quiet);--sheet-glass:var(--pane)}
+}
+.duo .sheet-layer .layer-panel:before{
+  width:36px;height:4px;left:calc(50% - 18px);top:9px;
+  background:color-mix(in srgb,var(--text) 23%,transparent);
+  box-shadow:0 1px 1px var(--rim);
+}
+.duo .layer-panel .profile-save{color:var(--link)}
+.duo .trait-tabs button,.duo .new-agent .name-field input::placeholder{color:var(--secondary)}
+.duo .choices:not(.color) button{color:var(--text);background:var(--control);box-shadow:var(--glass-edge)}
+.duo .choices:not(.color) button[aria-pressed=true]{background:var(--tint-soft);box-shadow:inset 0 0 0 1.5px var(--focus),var(--glass-edge)}
+.duo .choices.color [aria-pressed=true] .swatch{outline-color:var(--ink)}
+.duo .studio-hero:before{content:none}
+.duo .conversation .open-profile{background:transparent;box-shadow:none}
+/* Content uses a shared, quieter material. The optical edges belong to
+   the floating controls above it, not to the individual rows inside a card. */
+.duo .conversation :is(.widget,.notice-row,.history-list,.library-list,.idea-list,.story,.task-list,.cal-page,
+  .settings-group,.account-fields,.menu-options,.pref-group,.cal-fields,.answer-card){
+  background:var(--sheen),var(--card-color);border:1px solid color-mix(in srgb,var(--text) 5%,transparent);border-radius:var(--card-radius);
+  box-shadow:var(--card-edge),var(--card-shadow);
+  -webkit-backdrop-filter:var(--card-blur);backdrop-filter:var(--card-blur);
+}
+/* Surface edges follow the same four-pixel scale as the message panels. */
+@supports (width:round(down,23px,4px)){
+  .duo .conversation,.duo .page{--card-radius:round(down,clamp(20px,4cqw,25px),4px)}
+}
+.duo .conversation .widgets{
+  --card-radius:24px;
+  --card-color:rgb(250 251 255 / .415);
+  --card-blur:blur(13px) saturate(1.45) brightness(1.055);
+  --card-edge:inset 0 1px 1px #ffffff59,inset 1px 0 1px #ffffff24,inset -1px -1px 1px #e5efff29;
+  --card-shadow:0 8px 24px -12px #0b20472e;
+}
+[data-night=true] .duo .conversation .widgets{
+  --card-color:rgb(188 210 255 / .15);
+  --card-edge:inset 0 1px 1px #f2f7ff33,inset 1px 0 1px #d1e7ff17,inset -1px -1px 1px #cdd9ff1a;
+  --card-blur:blur(17px) saturate(1.24) brightness(.92);
+}
+@container phone (max-width:360px) or (max-height:700px){
+  .duo .conversation .widgets{--card-radius:20px}
+}
+.duo .sheet-layer :is(.menu-options,.account-fields,.cal-fields,.notice-row){
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+.duo :is(.history-list,.library-list,.idea-list,.task-list){padding:8px 13px}
+.duo .story{padding:14px}
+.duo .story+.story{margin-top:12px}
+.duo .cal-page{padding:clamp(12px,2.8cqw,18px) clamp(12px,3.6cqw,20px) 16px}
+@container phone (max-width:375px){
+  .duo .cal-page{padding-inline:12px}
+  .duo .cal-bar{gap:4px}
+  .duo .cal-title{font-size:16px}
+  .duo .cal-bar .cal-switch{width:98px}
+}
+.duo :is(.story-actions button,.filters-row button,.task-line .remove-task,.idea-item>svg,.subject,.story-title>svg,.no-items>svg,
+  .start-agent>svg,.pref-link>svg:last-child,.cal-weekdays,.cal-title svg,.cal-empty>svg,.cal-field>svg:first-child,.cal-examples svg:first-child){
+  color:var(--secondary);
+}
+.duo :is(.subject,.cal-details textarea,.cal-dictate),
+.duo .cal-switch:before,.duo .cal-today:before{background:var(--control)}
+.duo .cal-today:before{background:var(--tint-soft)}
+[data-night=true] .duo .cal-switch:before{background:rgb(13 17 45 / .18)}
+[data-night=true] .duo .cal-today{color:var(--text)}
+[data-night=true] .duo .cal-today:before,
+[data-night=true] .duo .cal-day[aria-current=date][aria-pressed=false] .cal-day-number{
+  background:rgb(8 15 37 / .32);color:var(--text)
+}
+.duo .history-snippet mark{color:var(--text);background:var(--accent-bg)}
+.duo .notification-page[data-state=granted] .notice-example{background:color-mix(in srgb,var(--quiet) 87%,var(--success))}
+.duo .task-line[data-located=true]{background:var(--control);box-shadow:0 0 0 6px var(--control)}
+.duo .task-list [data-group=overdue] .task-schedule,.duo .confirm-remove button:first-of-type,
+.duo .cal-weekdays span:last-child,.duo .cal-day:nth-child(7n),.duo .cal-line[data-current=true] .cal-time time:first-child,
+.duo .calendar-sheet [data-danger=true]{color:var(--danger)}
+.duo .task-line[data-done=true] .task-box{background:var(--action);color:var(--opposite);border-color:var(--action)}
+.duo .cal-day[data-external=true]{color:var(--faint)}
+.duo .cal-day[aria-current=date] .cal-day-number{background:var(--tint-soft);color:var(--link)}
+.duo .cal-day[aria-pressed=true] .cal-day-number{background:var(--action);color:var(--opposite)}
+.duo .story>p{color:var(--ink)}
+.duo .story+.story{margin-top:11px;border:0}
+.duo .cal-clock,.duo .cal-form .cal-picker{background:var(--control-dense)}
+.duo :is(.cal-chips,.cal-month-tiles) button[aria-pressed=true]{color:var(--opposite);background:var(--action)}
+.duo .cal-hour button[data-current=true]{background:var(--tint-soft)}
+.duo .cal-confirm button[data-danger=true]{background:var(--tint-soft)}
+.duo .cal-prompt .cal-dictate[data-active=true]{background:#b6203c;color:white}
+[data-night=true] .cal-line[data-tone],[data-night=true] .cal-block[data-tone]{
+  --wash:color-mix(in srgb,var(--dot) 19%,var(--base));--tone:color-mix(in srgb,var(--dot) 35%,#fff)
+}
+[data-night=true] .cal-line[data-done=true]{--tone:#d3d0db;--wash:#332e41}
+[data-night=true] .duo .cal-chat-link[data-saved=true]{background:#204739;color:#c0f6dc}
+.duo .cal-caution,.duo .calendar-sheet .cal-scope{
+  color:var(--text);background:var(--tint-soft);border-radius:var(--card-radius);
+}
+.duo .cal-caution button{background:var(--control-dense);color:var(--action);box-shadow:var(--glass-edge)}
+.duo :is(.cal-prompt,.credentials,.slot,.notice-example,.settings-group,.speech,.services button){
+  border-radius:var(--card-radius);
+}
+.duo .login-sheet{border-radius:var(--card-radius) var(--card-radius) 0 0}
+[data-period] :is(.guide,.context-popup,.weather-sheet){
+  color:var(--text);background:var(--pane);box-shadow:var(--glass-shadow);border:0;
+  -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);
+}
+[data-period] :is(.guide p,.guide summary,.board-brand span,.preview-number){color:var(--secondary)}
+[data-period] :is(.guide a,.guide .try bdi){color:var(--link)}
+[data-period] .guide .try{background:var(--control)}
+[data-period] .context-popup [role=menuitem]:is([data-highlighted],:hover){background:var(--under)}
+[data-period] .context-popup [role=separator]{background:var(--line)}
+[data-period] .frame{box-shadow:0 0 0 1px var(--line),0 0 0 6px var(--control),0 0 0 7px var(--line),0 22px 64px var(--shadow)}
+@media(hover:hover){
+  .duo .service-row:hover,.duo .history-item:hover,.duo .start-agent:hover,.duo .story-actions button:hover,.duo .quick-actions button:hover,
+  .duo .trait-tabs button[aria-pressed=false]:hover,.duo .cal-arrows button:hover,.duo .cal-board-toggle:hover,.duo .cal-day[aria-pressed=false]:hover .cal-day-number,
+  .board-tools .tools button:hover,.guide button:hover{background:var(--under)}
+  .duo .services button[aria-pressed=false]:hover,
+  .duo .credential button:hover{background:var(--control-dense)}
+}
+@media(max-width:739px),(max-height:539px) and (pointer:coarse){
+  [data-period] .frame{box-shadow:none}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
+  :root[data-period]{--spectrum:none;--glass-reflection:none}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  :root[data-period]{
+    --quiet:var(--base);--control:var(--base);--panel:var(--base);--pane:var(--base);--frost:none;--rim:var(--line);
+    --card-color:var(--base);--glass-fill:var(--base);--card-blur:none;--agenda-tint:100%;
+    --card-edge:inset 0 0 0 1px var(--secondary);--glass-edge:var(--card-edge);--sheen:none;
+  }
+  .duo .sheet-layer .layer-panel{background:var(--base);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .duo .conversation:has(.sheet-layer) .conversation-content{filter:none;opacity:1}
+  .duo .shade{background:color-mix(in srgb,var(--base) 87%,transparent)}
+  .duo .conversation .widgets{
+    --card-color:var(--base);--paper-glass:var(--base);--card-blur:none;--card-edge:inset 0 0 0 1px var(--secondary);
+  }
+  .duo .greeting{color:var(--text)}
+  .sky-scene{opacity:.16}
+}

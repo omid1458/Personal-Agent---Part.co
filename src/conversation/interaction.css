@@ -1,0 +1,144 @@
+/* A single screen-space surface travels from the hit target to the final
+   sheet. Content stays at native size, independent of the stretching glass. */
+:root[data-launch]{
+  --unfold:415ms cubic-bezier(.27,.055,.18,1);
+  --launch-to:0 0 0 0;
+  --landing-round:var(--card-radius);
+}
+:root[data-launch=dock]{--unfold:480ms cubic-bezier(.3,.08,.14,1)}
+:root[data-launch]::view-transition{pointer-events:none}
+:root[data-launch]::view-transition-old(root){animation:none;opacity:0}
+:root[data-launch]::view-transition-new(root){animation:none}
+:root[data-launch]::view-transition-group(ava-launcher){z-index:1}
+:root[data-launch]::view-transition-group(ava-destination){z-index:2}
+/* Keep the bar in its own snapshot. On navigation it stays crisp, while on
+   chat launch it hands the same space to the composer before text appears. */
+:root[data-launch]::view-transition-group(ava-bar){z-index:3;animation-duration:.32s}
+:root[data-launch=section]::view-transition-old(ava-bar){animation:none;opacity:0}
+:root[data-launch=section]::view-transition-new(ava-bar){animation:none;mix-blend-mode:normal}
+:root[data-launch=dock]::view-transition-group(ava-bar){
+  z-index:1;backdrop-filter:none;animation:none;
+}
+:root[data-launch=dock]::view-transition-old(ava-bar){
+  animation:retire-home .085s ease-out both;mix-blend-mode:normal;
+}
+:root[data-launch]::view-transition-old(ava-launcher){
+  mix-blend-mode:normal;animation:retire-home .245s .035s ease-in-out both;
+}
+:root[data-launch]::view-transition-new(ava-destination){
+  mix-blend-mode:normal;animation:glass-life 710ms linear both;
+}
+:root[data-launch=section]::view-transition-old(ava-launcher){animation-duration:.36s}
+@keyframes glass-life{from{opacity:.99}to{opacity:1}}
+@keyframes retire-home{from{opacity:1;filter:blur(0)}to{opacity:0;filter:blur(10px)}}
+
+/* Sheets can begin outside the bounds of their final panel. Their moving
+   edge belongs to the full phone, never to the panel's own clipping box. */
+:root[data-launch]:not([data-landing]) .duo .conversation:after,
+:root[data-launch][data-landing=prompt] .duo .conversation-content:before,
+:root[data-launch][data-landing=panel] .duo .sheet-layer:before{
+  content:"";position:absolute;pointer-events:none;
+  animation:unfold-rim var(--unfold) both,catch-light 690ms ease-in-out both;
+}
+:root[data-launch]:not([data-landing]) .duo .conversation:after{
+  z-index:10;animation-duration:415ms,490ms;
+}
+:root[data-launch][data-landing=prompt] .duo .conversation-content:before{
+  background:var(--sheen),var(--glass-fill);box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);
+}
+:root[data-launch][data-landing=panel] .duo .sheet-layer:before{
+  background:var(--sheet-glass);box-shadow:var(--sheet-shadow);
+  -webkit-backdrop-filter:blur(31px) saturate(1.22);backdrop-filter:blur(31px) saturate(1.22);
+}
+:root[data-launch][data-landing=prompt] .duo .chat-view[data-prompt=true],
+:root[data-launch][data-landing=panel] .duo .sheet-layer .layer-panel{
+  background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;
+}
+@keyframes unfold-rim{
+  0%{inset:var(--launch-from);border-radius:var(--launch-round);animation-timing-function:ease-out}
+  12%{inset:var(--launch-pressed);border-radius:var(--launch-round)}
+  100%{inset:var(--launch-to);border-radius:var(--landing-round)}
+}
+@keyframes catch-light{
+  0%{box-shadow:var(--hover-rim)}
+  12%{box-shadow:var(--press-rim)}
+  42%{box-shadow:inset 0 2px 2px #ffffff48,inset 0 0 14px #ffffff14}
+}
+:root[data-launch=section] .duo :is(.hub-scroll,.art-trigger,.cal-dock),
+:root[data-launch]:not([data-landing],[data-launch=section]) .duo .conversation-content,
+:root[data-launch]:not([data-landing]) .duo .full-layer{
+  animation:clarify .185s .365s cubic-bezier(.22,1,.36,1) backwards;
+}
+:root[data-launch][data-landing=panel] .duo .conversation-content{
+  animation:dim-behind .24s backwards,settle-behind .68s ease-in-out both;
+}
+:root[data-launch][data-landing=panel] .duo .sheet-layer .layer-panel{
+  animation:clarify .19s .32s ease-out backwards;
+}
+@keyframes rise-to-chat{
+  from{transform:translateY(min(24cqh,164px));opacity:.1}
+  to{transform:translateY(0);opacity:1}
+}
+:root[data-launch=dock]:not([data-still]) .duo .conversation[data-mode=chat] .conversation-pane{
+  animation:rise-to-chat .42s cubic-bezier(.18,.78,.2,1) both;
+}
+:root[data-launch][data-landing=prompt] .duo .chat-view .compose-area{
+  animation:clarify .15s .045s ease-out backwards;
+}
+:root[data-launch][data-landing=prompt] .duo .chat-view .welcome-bubble{
+  animation:clarify .19s .355s ease-out backwards;
+}
+:root[data-launch][data-landing=prompt] .duo .conversation .art-trigger{
+  animation:dim-behind .22s .215s backwards;
+}
+@keyframes settle-behind{0%,55%{filter:blur(8px)}100%{filter:blur(0)}}
+@keyframes dim-behind{from{opacity:0}}
+@keyframes clarify{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:blur(0)}}
+
+/* Light travels in the rim, leaving content and card fills undisturbed. */
+.duo{
+  --press-rim:inset 0 1.5px 2px #ffffff48,inset 0 0 12px #ffffff1a,0 3px 15px #3245680c;
+  --hover-rim:inset 0 1px 1.5px #ffffff4d,inset 0 0 8px #ffffff10,0 7px 22px -10px #30435f1b;
+  --rebound:cubic-bezier(.21,.89,.26,1.15);
+}
+[data-night=true] .duo{
+  --press-rim:inset 0 1px 1.5px #e6efff32,inset 0 0 14px #c2d6ff13,0 3px 15px #05081c1d;
+  --hover-rim:inset 0 1px 1.5px #e4efff22,inset 0 0 9px #b9d1ff0a,0 6px 19px -10px #08041d30;
+}
+:where(.duo,.weather-sheet) button:where(:enabled){
+  transition:scale .32s var(--rebound,ease-out),box-shadow .24s,color .2s,background-color .2s;
+}
+.duo .conversation :is(button.widget,.notice-row,.round),
+.duo .cal-dock{
+  transition:box-shadow .29s,scale .33s var(--rebound),background-color .26s,filter .23s;
+}
+/* The browser already interpolates both bar bounds in a shared transition. */
+:root[data-launch=section] .duo .hub-nav{transition:none}
+@media (hover:hover) and (pointer:fine){
+  .duo .conversation :is(button.widget,.notice-row,.round):enabled:hover,
+  .duo .hub-nav .agent-orbit:hover,.duo .cal-dock:hover{
+    box-shadow:var(--hover-rim);
+    filter:brightness(1.035);
+  }
+  .duo .hub-nav button:enabled:hover .tab-symbol{color:var(--tab-active)}
+}
+.duo button:enabled:not([aria-disabled=true]):active,.weather-sheet button:enabled:active{
+  scale:.958;transition-duration:.095s;transition-timing-function:ease-out;
+}
+.duo .conversation :is(button.widget,.notice-row,.round):enabled:active,
+.duo .conversation .cal-dock:has(button:active){
+  scale:.957;box-shadow:var(--press-rim);
+  filter:brightness(1.07);transition-duration:.11s;transition-timing-function:ease-out;
+}
+.duo .conversation .hub-nav .agent-orbit:enabled:active,.duo .conversation .cal-dock button:enabled:active{scale:1}
+.duo .hub-nav button:enabled:active .tab-symbol{color:var(--tab-active)}
+.duo .conversation .hub-nav[data-dragging] button:enabled{scale:1}
+[data-still] .duo :is(button:enabled:active,.hub-nav,.cal-dock,.tab-symbol),
+[data-still] .duo .conversation .hub-nav:has(.agent-orbit:active),
+[data-still] .duo .conversation .cal-dock:has(button:active),
+[data-still] .duo .conversation button:enabled:active,
+[data-still] .duo .hub-nav button:enabled:is(:active,:hover) .tab-symbol{scale:1!important}
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}

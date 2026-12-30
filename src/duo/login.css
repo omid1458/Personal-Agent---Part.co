@@ -1,0 +1,172 @@
+/* The stack is sized by the space above the controls, including when
+   the visual viewport contracts around the keyboard. */
+.duo[data-view=login] .page{padding-bottom:0}
+.company{
+  position:relative;flex:1 0 125px;width:100%;min-height:0;
+  isolation:isolate;container:portrait / size;
+}
+.group-space{position:absolute;left:50%;top:50%;translate:-50% -50%;isolation:isolate}
+.company .pal-stage,.arrival .pal-stage{position:absolute}
+.trio{overflow-x:clip}
+.trio .group-space{width:min(96cqw,122cqh,475px);aspect-ratio:1.22}
+.solo .group-space{width:min(96cqw,104cqh,408px);aspect-ratio:1}
+.solo .pal-stage{inset:0 0 2%}
+.trio .pal-stage[data-partner="0"]{width:76%;aspect-ratio:1;left:12%;bottom:-2%;z-index:2}
+.trio .pal-stage[data-partner="1"]{width:39%;aspect-ratio:1;left:.5%;top:6%;rotate:-14deg}
+.trio .pal-stage[data-partner="2"]{width:38%;aspect-ratio:1;right:0;top:-1%;rotate:14deg}
+.company .pal-stage{pointer-events:none}
+.alias-art .speech{pointer-events:none}
+.nest{
+  position:absolute;inset:6% 13% 4%;border-radius:50%;z-index:-2;
+  background:radial-gradient(circle at 52% 65%,#eeeee988,#fff5 75%),
+    var(--wool) 70% 85% / 292px auto;
+  box-shadow:inset 4px 10px 35px #7778790e,inset -6px -8px 28px #fffd,
+    1px 3px 6px #16182a07,0 12px 24px #2a2a4607;
+  border:1px solid #ffffffb3;
+}
+.trio .nest{
+  background:radial-gradient(ellipse at 52% 74%,#ffcf3520,#ffda4611 70%,#fff6),
+    var(--wool) 70% 85% / 292px auto;
+}
+.contact{
+  position:absolute;left:23%;bottom:1%;width:54%;height:10%;z-index:-1;
+  background:radial-gradient(ellipse,#31272b3d 0%,#4b414020 26%,transparent 70%);
+  filter:blur(5px);pointer-events:none;animation:soft-shadow 4s ease-in-out infinite alternate;
+}
+.solo .contact{bottom:5%;background:radial-gradient(ellipse,#5826354d,#92273e13 42%,transparent 70%)}
+.duo[data-reaction=private] .contact{animation-play-state:paused}
+.duo .company .pal-stage{transition:translate .17s ease-out}
+.duo[data-reaction=private]:has(input[name=password]:focus) .company .pal-stage{translate:0 1.5%}
+.duo[data-reaction=peek] .company .pal-stage{translate:0 .4%}
+.duo[data-reaction=welcome] .submit-login svg{animation:pop .3s ease-out}
+.duo[data-reaction=welcome] .still-pal{animation:cheer .48s ease-out alternate 2}
+.duo[data-reaction=checking] .still-pal{animation:nod .37s ease-in-out alternate infinite}
+.duo[data-reaction=mistake] .still-pal{animation:nudge .29s ease-out}
+@keyframes cheer{0%{transform:translateY(2%) scale(1,.9)}60%{transform:translateY(-5%) rotate(-6deg)}100%{transform:translateY(0)}}
+@keyframes nod{to{transform:translateY(2%) rotate(4deg)}}
+@keyframes soft-shadow{from{opacity:.65;scale:.86}to{opacity:.95;scale:1.08}}
+.sleepy-face{
+  position:absolute;left:50%;top:50%;translate:-50% -50%;
+  width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;gap:11%;
+}
+.sleepy-face i{
+  width:8%;height:4%;border-bottom:2.5px solid #251e25;
+  border-radius:0 0 100% 100%;margin-top:-4%;
+}
+.sleepy-face:after{
+  content:"";position:absolute;top:54%;width:5.2%;height:2%;
+  border-bottom:2px solid #24161a;border-radius:50%;
+}
+.login-sheet{
+  position:relative;flex:none;width:100%;
+  padding:clamp(17px,3.7cqh,36px) var(--edge) var(--pad-bottom);
+  border-radius:var(--card-radius) var(--card-radius) 0 0;
+  background:#fff;box-shadow:var(--sheet-shadow);
+}
+.sign-in{
+  width:100%;max-width:430px;display:flex;flex-direction:column;margin:auto;
+  align-items:stretch;gap:clamp(15px,2.9cqh,26px);
+}
+.pals .sign-in header{text-align:right}
+.sign-in h1{font-size:clamp(24px,7.1cqw,30px)}
+.sign-in header p{margin-top:2px}
+.credentials{display:grid;gap:12px}
+.pals .credentials{
+  gap:0;border-radius:22px;background:#f5f5f7;
+  box-shadow:inset 0 0 0 1px #23232c09;transition:box-shadow .18s;
+}
+.credential{
+  position:relative;display:flex;align-items:center;
+  min-height:var(--field-height,clamp(57px,7.5cqh,65px));
+  padding:0 15px 0 9px;gap:11px;
+  background:#f7f7f9;border-radius:20px;box-shadow:inset 0 0 0 1px #14141c0d;
+  color:#686871;transition:background .18s,box-shadow .22s;
+}
+.credential>svg{stroke-width:1.75}
+.pals .credentials .credential{background:none;box-shadow:none;border-radius:22px 22px 0 0}
+.pals .credentials .credential+.credential{border-radius:0 0 22px 22px}
+.pals .credentials .credential+.credential:before{
+  position:absolute;top:0;right:46px;left:18px;content:"";height:1px;background:#15151c16;
+}
+.sorbet .credential{background:#fff;box-shadow:inset 0 0 0 1px #dcdce3}
+.credential label{flex:1;align-self:stretch;display:flex;min-width:0;position:relative;align-items:stretch;cursor:text}
+.credential input{
+  width:100%;flex:1;min-width:0;border-radius:12px;color:var(--ink);font-size:16px;line-height:1.55;
+  padding:18px 0 0;caret-color:var(--accent);letter-spacing:0;
+}
+.credential input[dir=ltr]{font:475 16px/1.4 var(--font-ui)}
+.credential input[type=password]{letter-spacing:.15em}
+.credential input::-ms-reveal{display:none}
+.credential label span{
+  position:absolute;top:50%;right:0;white-space:nowrap;color:#62626b;
+  line-height:1.5;font-weight:490;font-size:clamp(14px,3.95cqw,16px);
+  transform-origin:right center;transform:translateY(-50%);
+  transition:transform 320ms cubic-bezier(.22,1,.36,1),color .22s;
+  pointer-events:none;
+}
+.credential input:is(:focus,:not(:placeholder-shown),:autofill)+span{
+  transform:translateY(calc(-50% - 12px)) scale(.8);
+}
+.credential:has(input:focus){
+  z-index:1;background:white;box-shadow:inset 0 0 0 1.6px var(--ring),0 0 0 3px #1263d20e;
+  color:var(--ring);
+}
+.credential:has(input:focus) label span{color:#0d529f}
+.credential:has([aria-invalid=true]){
+  color:var(--error);box-shadow:inset 0 0 0 1.5px var(--error);animation:nudge .3s ease;
+}
+.pals .credentials:has(input:focus){box-shadow:0 0 0 2px var(--ring),0 0 0 5px #1263d20d}
+.pals .credentials .credential:has(input:focus){background:white}
+.pals .credentials:has(input[aria-invalid=true]){box-shadow:0 0 0 1.5px var(--error)}
+.credential:has([aria-invalid=true]) label span{color:var(--error)}
+.duo .login-error{margin-block:-11px -5px}
+.credential .show-password,.clear-name{
+  display:grid;place-items:center;width:44px;height:44px;flex:none;
+  color:#5e5e68;border-radius:50%;
+}
+.credential .lbi-field,.credential .lbi-eye{position:relative;inset:auto;margin:0}
+.show-password svg{stroke-width:1.8}
+.login-help,.rename{
+  align-self:center;display:flex;align-items:center;justify-content:center;gap:7px;
+  min-height:44px;padding-inline:9px;border-radius:24px;
+  font-size:13px;color:#5d5e68;font-weight:530;
+}
+.login-help{margin-top:clamp(-18px,-1.7cqh,-8px);margin-bottom:-8px}
+@media(hover:hover){
+  .credential button:hover{background:#1818240b;color:var(--ink)}
+  .login-help:hover,.rename:hover{text-decoration:underline;text-underline-offset:4px;color:var(--ink)}
+}
+@container phone (max-height:690px){
+  .login-sheet{padding-top:18px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  .sign-in{gap:15px}
+  .credentials{gap:9px}
+  .sign-in h1{font-size:23px}
+  .sign-in header p{margin:0;font-size:13.5px}
+  .duo .login-error{margin-block:-9px}
+  .credential{--field-height:54px}
+  .login-help{margin-top:-12px;margin-bottom:-5px}
+}
+@container phone (max-height:510px){
+  .duo[data-view=login] .art-trigger{position:absolute;inset:env(safe-area-inset-top) 0 auto;pointer-events:none}
+  .duo[data-view=login] .more{pointer-events:auto}
+  .duo[data-view=login] .brand{display:none}
+  .duo[data-view=login] .page{padding-top:env(safe-area-inset-top)}
+  .login-sheet{padding-block:13px calc(9px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0}
+  .sign-in{gap:12px}
+  .sign-in header{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .duo[data-view=login] .company{flex-basis:88px}
+  .login-help{margin-bottom:-9px}
+  .duo .login-error{margin-block:-6px}
+}
+@container phone (max-height:390px){
+  .sign-in{gap:9px}
+  .credential{--field-height:49px}
+  .credentials{gap:6px}
+  .credential input:is(:focus,:not(:placeholder-shown),:autofill)+span{
+    transform:translateY(calc(-50% - 10px)) scale(.8);
+  }
+  .credential label span{font-size:14px}
+  .sign-in .login-help{display:none}
+  .login-sheet{padding-block:9px max(9px,env(safe-area-inset-bottom))}
+  .sign-in .action{--key-height:46px}
+}

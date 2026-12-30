@@ -1,0 +1,162 @@
+.duo .conversation[data-mode=chat] .art-trigger{
+  align-items:flex-start;justify-content:space-between;gap:4px;pointer-events:none;
+  min-height:44px;isolation:isolate;
+}
+.duo .conversation[data-mode=chat]{--portrait-height:clamp(110px,18.75cqh,166px)}
+.duo .conversation[data-mode=chat] .art-trigger>.round{pointer-events:auto}
+.duo .conversation .art-trigger .to-talk{color:var(--link)}
+.duo .conversation .art-trigger .presence{
+  display:flex;flex-direction:column;align-items:center;min-width:0;width:54%;flex:none;
+  text-align:center;position:relative;padding-bottom:4px;pointer-events:none;
+  margin-block-start:-8px;
+}
+.duo .presence .open-profile{
+  display:flex;flex-direction:column;align-items:center;gap:0;justify-content:center;
+  border-radius:32px;padding:0;isolation:isolate;pointer-events:auto;outline-offset:1px;
+}
+.duo .presence .header-portrait{
+  /* Lift the artwork within the button's transparent upper margin. Keep the
+     touch target, focus ring and call controls inside the safe area. */
+  height:var(--portrait-height);width:min(44cqw,180px);overflow:visible;
+  margin-block-start:-8px;pointer-events:none;transform-origin:50% 65%;scale:.8;
+  transition:scale .42s cubic-bezier(.22,.71,.3,1);
+}
+.duo .presence[data-answering=true] .header-portrait{scale:1}
+.presence .header-portrait .stage,.presence .header-portrait .still-pal{
+  height:121%;width:115%;inset:-9% -7.5%;
+}
+.duo .presence .header-portrait .render-poster{inset:0}
+.presence .name-tag{
+  display:inline-flex;align-items:center;gap:3px;position:relative;
+  border-radius:24px;padding:4px 13px 4px 9px;min-height:30px;font-size:14px;font-weight:690;
+  background:var(--control-dense);box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);
+  max-width:min(53cqw,220px);margin-top:-10px;
+}
+.name-tag svg{color:var(--faint)}
+.duo .conversation[data-mode=chat] .chat-log{
+  --fade-height:46px;
+  margin-top:-42px;padding-top:calc(var(--fade-height) + 6px);
+  scroll-padding-top:calc(var(--fade-height) + 6px);
+  mask-image:linear-gradient(transparent 0,#0001 14px,#0004 31px,#000 var(--fade-height));
+}
+.duo .empty-chat{justify-content:center;gap:14px}
+.duo .welcome-bubble{
+  width:min(99%,400px);background:none;box-shadow:none;padding:2px 6px;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+.duo .welcome-bubble h2{text-align:center;font-size:clamp(19px,5.55cqw,25px);font-weight:680;line-height:1.75}
+.duo .empty-chat[data-guided=true] .welcome-bubble{
+  background:var(--panel);box-shadow:var(--glass-shadow);border-radius:var(--card-radius);
+  padding:15px 16px 5px;-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);
+}
+.duo .empty-chat[data-guided=true] .welcome-bubble h2{font-size:18px}
+.duo .empty-chat[data-guided=false] .welcome-bubble h2{margin-bottom:20px;text-shadow:0 2px 18px var(--base)}
+.duo .question{
+  color:var(--opposite);background:var(--action);box-shadow:var(--depth-shadow);
+}
+.duo .message-time,.duo .reply-tools,.duo .row-value small,.duo .answer-source,.duo .answer-detail{color:var(--sub)}
+.duo .continue-question{color:var(--blue)}
+.duo .answer-card{background:var(--control);box-shadow:var(--glass-edge)}
+.duo .response .answer-card{background:var(--control)}
+.duo .response .row-symbol{background:var(--control-dense);color:var(--link)}
+.duo .response .answer{background:var(--quiet)}
+.duo .compose-area{padding-inline:max(13px,4cqw)}
+.duo .composer{background:var(--quiet)}
+.duo .compose-area>.round{background:var(--control-dense)}
+.duo .composer button:before{background:var(--action)}
+.duo .composer button{color:var(--opposite)}
+.duo .composer .add-tools,.duo .composer .send-message:disabled{color:var(--text)}
+.duo .composer .add-tools:before,.duo .composer .send-message:disabled:before{background:var(--tint-soft)}
+.duo .composer textarea::placeholder,.duo .chat-search input::placeholder{color:var(--faint)}
+.duo .typing{padding:9px 16px;gap:7px;align-self:flex-end;border-radius:var(--card-radius);background:var(--panel)}
+.duo .chat-view .scroll-end{background:var(--pane)}
+.duo .conversation .voice-error{color:var(--danger);background:var(--quiet)}
+@media(hover:hover){
+  .duo .presence .open-profile:hover .name-tag,
+  .duo .reply-tools button:hover,.duo .chat-search button:hover{background:var(--control-dense)}
+}
+@container phone (max-height:690px){
+  .duo .welcome-bubble h2{font-size:18px}
+  .duo .conversation[data-mode=chat]{--portrait-height:87px}
+  .duo .conversation .presence .header-portrait{margin-block-start:-3px}
+}
+@container phone (max-height:510px){
+  .duo .conversation[data-mode=chat] .art-trigger{align-items:center}
+  .duo .conversation[data-mode=chat]{--portrait-height:47px}
+  .duo .conversation[data-mode=chat] .art-trigger .presence{max-width:48%;margin-block-start:0}
+  .duo .presence .open-profile{outline-offset:-3px}
+  .duo .conversation[data-mode=chat] .chat-log{
+    --fade-height:23px;margin-top:-18px;mask-image:linear-gradient(transparent,#000 var(--fade-height));
+  }
+  .duo .conversation .presence .open-profile{flex-direction:row;gap:1px}
+  .duo .conversation .art-trigger .presence{padding:0}
+  .duo .conversation .art-trigger .presence .header-portrait{width:50px;margin-block-start:0}
+  .duo .conversation .art-trigger .presence .name-tag{margin:0;max-width:24cqw;font-size:12px;min-height:24px;padding:2px 8px}
+  .duo .empty-chat{justify-content:flex-start}
+  .duo .compose-area{padding-block:3px}
+}
+
+/* ChatGPT-style compact conversation header. The agent remains available from
+   the centered identity control while the artwork stays out of the reading
+   surface and leaves the first response at the top of the log. */
+.duo .conversation[data-mode=chat] .art-trigger{
+  align-items:center;
+  min-height:56px;
+  padding-block:4px;
+  gap:8px;
+  direction:ltr;
+}
+.duo .conversation[data-mode=chat] .art-trigger .presence{
+  width:auto;
+  flex:1;
+  min-width:0;
+  margin:0;
+  padding:0;
+  direction:rtl;
+}
+.duo .conversation[data-mode=chat] .chat-head-actions{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  pointer-events:auto;
+  flex:none;
+}
+.duo .conversation[data-mode=chat] .chat-head-actions .round{pointer-events:auto}
+.duo .conversation[data-mode=chat] .presence .open-profile{
+  flex-direction:row;
+  gap:8px;
+  min-height:44px;
+  padding:4px 10px;
+  border-radius:24px;
+}
+.duo .conversation[data-mode=chat] .presence .header-portrait{
+  width:40px;
+  height:40px;
+  margin:0;
+  scale:1;
+  overflow:visible;
+}
+.duo .conversation[data-mode=chat] .presence .header-portrait .stage,
+.duo .conversation[data-mode=chat] .presence .header-portrait .still-pal{
+  inset:-7% -9%;
+  width:118%;
+  height:118%;
+}
+.duo .conversation[data-mode=chat] .presence .name-tag{
+  margin:0;
+  max-width:min(42cqw,180px);
+  min-height:32px;
+  padding:3px 9px;
+  font-size:14px;
+  background:transparent;
+  box-shadow:none;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+.duo .conversation[data-mode=chat] .chat-log{
+  margin-top:0;
+  padding-top:12px;
+  scroll-padding-top:12px;
+  mask-image:none;
+}

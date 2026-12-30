@@ -1,0 +1,260 @@
+{
+  "project": "Ava V16",
+  "scope": "بازخورد اصلی هر بازبین پیش از پیگیری و اصلاح در پروژه. گزارش نهایی و نتیجهٔ آزمون‌های مرورگر در States.md ثبت شده است.",
+  "source": "Codex CLI final responses and run events. runFingerprint is the first 16 hex characters of SHA-256 of the session identifier. UTC intervals include host suspension.",
+  "peakConcurrentReviewers": 2,
+  "phases": [
+    {
+      "phase": 1,
+      "reviewers": 14
+    },
+    {
+      "phase": 2,
+      "reviewers": 8
+    }
+  ],
+  "reviews": [
+    {
+      "phase": 1,
+      "subject": "نشانگر تایپ، جهت فارسی و رفتار فیلد رمز",
+      "note": "caret.md",
+      "runFingerprint": "a47307a3236cf52b",
+      "model": "gpt-6.3-astra",
+      "reasoningEffort": "max",
+      "startedUtc": "2026-12-28T17:10:47.2975067Z",
+      "finishedUtc": "2026-12-28T17:13:48.2100352Z",
+      "review": "**P0 — Preserve direction, gaze and credentials**\n\n- `Device.tsx` routes login, nickname and conversation. `direction.ts` captures focus, `beforeinput`, input and composition, accounting for replaced selections and keyboard changes. Preserve this authority and capture the non-bubbling `ava-caret` event.\n- `Login.tsx` uses `watchUsername`, `protect` and `align` alongside mascot reactions. Keep gaze tied to the actual caret endpoint immediately. Animate only the visual overlay.\n- Exclude `name=password` permanently, including when revealed as `type=text`. Preserve native credential handling.\n\n**P1 — Minimal Skiper106 integration**\n\n- Use one opt-in hook and an `aria-hidden`, pointer-transparent overlay for eligible nickname, title, chat and editor fields. Measure a hidden, typography-matched mirror respecting direction, padding, wrapping, borders and signed scroll offsets.\n- Recalculate after committed edits, selection changes, scrolling and resizing. Animate transforms with Motion. Restore native caret on selection, composition, blur, read-only state, reduced motion or unreliable geometry.\n- Preserve `Chat.tsx` composer autosizing, dictation insertion, sample insertion and guided-submit focus behavior. Never write selection from the animation loop.\n\n**Regression tests**\n\nExtend `qa/gaze.cjs` with Persian/Latin replacement, mixed text, IME, empty resets, arrow navigation, immediate selection after sample insertion, multiline scrolling, dictation, password reveal, failed login and reduced motion. Assert first-frame gaze and absence of duplicate carets.\n\n**Evidence and limits**\n\nApplied supplied Superpowers debugging and verification, Graphify and UI UX Pro Max excerpts. Automatic approval failed for local reads and graph querying. Reviewed supplied source and graph output only. Title/editor handlers, application bootstrap and runtime behavior remain unverified."
+    },
+    {
+      "phase": 1,
+      "subject": "مالکیت یادآورها و ثبت وضعیت خواندن هر مورد",
+      "note": "signals.md",
+      "runFingerprint": "24dd0ef802b0c8bd",
+      "model": "gpt-6.3-astra",
+      "reasoningEffort": "max",
+      "startedUtc": "2026-12-28T17:10:47.3060418Z",
+      "finishedUtc": "2026-12-28T17:13:16.8280410Z",
+      "review": "### P0 — Delivery and ownership\n\n`Conversation → Hub → Home → CalendarSheets → saved()` routes Calendar saves to `visit()`, Tasks saves to `locate()` for non-events, and guided origins to silent closure. Other saves and `workspace.add()` populate `work.added`. Profile saves set `accountSaved`, with `saveSession()` determining temporary feedback.\n\nThe reminder → account → added ternary masks confirmations while their timers expire. `show()` clears both confirmations. `workspace.visit()` clears added.\n\n- Give each `Conversation` one Bencho stack inside `.conversation-content`, outside the keyed pane. Queue confirmations by unique event ID after successful commits. Preserve `Presence.saved`, story→Tasks and ordinary→Calendar navigation. Keep drafts, cancellation and conflicts silent.\n- Expose planner `reminders`, keyed by `reminderKey`. Derive live cards directly from that collection. Open and dismiss must call `acknowledge([item])` for the selected occurrence. Opening also visits its date/ID. Preserve bell and read-all synchronization.\n\n### P1 — Interaction\n\nShow a compact RTL stack with count, tap/keyboard expansion, labelled dismissal and reduced motion. Pause confirmation timers while covered, focused or hovered. Keep panels inert underneath their dialogs. Preserve draft focus, restore focus after dismissal and prioritize dialog Escape.\n\n### Regression cases\n\n- Two simultaneous reminders, dismiss second, read-all, reload, edit/delete, denied storage.\n- Rapid saves during reminders, open draft, cancel, account persistence failure.\n- Initial online silence, duplicate offline events, single reconnect, rapid network flapping, reconnect behind a panel.\n\n**Verification limits** — Command approval failed. Applied supplied Graphify traversal, Superpowers systematic-debugging and verification-before-completion excerpts, and UI UX Pro Max. Static review starts at `Conversation`. Runtime and connectivity implementation remain unverified."
+    },
+    {
+      "phase": 1,
+      "subject": "برگشت از کارها، دسترسی به ابزارها و کنترل با صفحه‌کلید",
+      "note": "nav.md",
+      "runFingerprint": "51679618d6bcb5ef",
+      "model": "gpt-6.3-astra",
+      "reasoningEffort": "max",
+      "startedUtc": "2026-12-28T17:21:41.2678374Z",
+      "finishedUtc": "2026-12-28T17:24:36.0062765Z",
+      "review": "**P1 — Make the construction state reachable.** `Dock.tsx` disables Tools and excludes it from keyboard and drag navigation. `workspace.ts` independently rejects `visit('apps')`. Replacing `AppGrid` alone creates an unreachable screen. Preserve both guards. Show «صفحهٔ ابزارها در دست ساخت است» visibly in Home → Profile → فضای کار (`UserProfile.tsx`), above the functional shortcuts. Give the disabled dock button an accessible description conveying the same status. Preserve its icon-only presentation.\n\n**P1 — Restore Tasks Back focus.** `Conversation.tsx` remounts the keyed scroller. `Hub` restores scroll but can lose the initiating control’s focus. Record a one-shot return target and focus the remounted `.tasks-widget` after restoring Home scroll. For Profile entry, restore `.open-account`. Use the Home heading as fallback. Preserve Feed’s targeted task focus.\n\n**P2 — Style Back consistently.** Scope `home.css` changes to `[data-section=\"tasks\"] .section-back`. Use the existing rounded control surface, RTL right chevron, visible «خانه», accessible name «بازگشت به خانه», 44×44px minimum, hover, pressed and focus-visible states. Preserve button semantics and Home’s `aria-current=\"location\"` while viewing Tasks.\n\n**Regression tests**\n\n- `qa/navigation.cjs` — disabled activation, RTL arrows, Home/End, construction visibility, keyboard Back focus and scroll, empty/populated Tasks, Feed target focus.\n- `qa/management.cjs` — touch drag excluding Tools, Profile shortcuts, 320px layout and reduced motion.\n\n**Verification limits.** Local command approval failed. Applied the supplied Graphify traversal, Systematic Debugging, Verification Before Completion and UI UX Pro Max excerpts. Source review only. Runtime and visual checks remain unverified."
+    },
+    {
+      "phase": 1,
+      "subject": "خطای نمایش صفحه، بازیابی و تشخیص قطعی واقعی",
+      "note": "faults.md",
+      "runFingerprint": "09dab76a58f91b9f",
+      "model": "gpt-6.3-astra",
+      "reasoningEffort": "max",
+      "startedUtc": "2026-12-28T17:21:41.2688374Z",
+      "finishedUtc": "2026-12-28T17:24:49.4946576Z",
+      "review": "**P1 — Isolate React failures**\n\n`Main.tsx` mounts `Atmosphere → Preview → Device` without an error boundary. `SkyScene` and `Conversation` are siblings. An uncaught render failure can unmount the entire application. `AppearanceSheet` also sits outside `Preview`.\n\n- Give `SkyScene` an independent static fallback. Add separate boundaries around conversation panes and panel contents, plus a last-resort boundary above `Atmosphere`.\n- Keep drafts, guides, workspace and panel state above retry boundaries. Move risky calculations such as `notificationEntries()` into protected children. Keep Persian Retry/Close controls inside the active layer and restore focus on dismissal.\n- Reset only the failed subtree. `replay()` clears the session and remounts `Device`. `saveSession()` omits conversation drafts, guides and open panels.\n\n**P2 — Prevent offline notification floods**\n\n`useWeather` maps HTTP, decoding and timeout failures to `offline`, retrying after five minutes. `ReleaseCheck` already handles manual requests and failures inline. Preserve both local recovery paths.\n\nDrive one nonblocking Persian `role=status` from initial `navigator.onLine` and deduplicated connectivity transitions. Clear it on reconnect and reuse the existing weather refresh listener. Keep asynchronous and event-handler errors locally caught.\n\n**Test matrix**\n\n| Scenario | Expected outcome |\n|---|---|\n| Login, tour, chat, release success | Normal navigation |\n| Sky/pane/panel render throw | Scoped retry, preserved drafts and focus |\n| Repeated weather 500, malformed JSON, timeout | Local failure, zero global notices |\n| Offline startup, repeated events, reconnect | One notice, one refresh |\n| Release timeout, close mid-request, retry | No stale update |\n\n**Evidence:** Applied supplied Superpowers systematic-debugging, verification-before-completion, Graphify BFS and UI/UX Pro Max excerpts. Shell approval failed for launcher and graph reads. Static review only, runtime tests pending."
+    },
+    {
+      "phase": 1,
+      "subject": "فشار روی شیشه، ترتیب انتخاب‌ها و لغو حرکت",
+      "note": "flight.md",
+      "runFingerprint": "ca3f2ac15982cb42",
+      "model": "gpt-6.3-astra",
+      "reasoningEffort": "max",
+      "startedUtc": "2026-12-28T18:18:15.4836422Z",
+      "finishedUtc": "2026-12-28T18:20:02.2507926Z",
+      "review": "**P0 — Prevent re-entry and frozen navigation**\n\n`Dock` agent and `Home` widgets call `launch()` → `flushSync(change)` → `Conversation` renders chat, a section, or a panel. Ordinary Dock tabs bypass `launch()` through `visit()`.\n\n- `launch.ts` calls `change()` immediately during an active transition. `skipTransition()` can still execute the previous pending callback, allowing stale navigation. Track transition ownership and commit status, invalidate superseded callbacks, and execute each accepted action once.\n- Guarantee cleanup on synchronous startup failure, rejection, interruption and completion. Preserve pointer pass-through, immediate destination interaction and reduced-motion fallback.\n\n**P1 — Match the reference**\n\n- Around 6.30–6.45s, the entire Dock contracts, then rebounds with a luminous perimeter. Current `.957` compression depends on `:active`, which can disappear before capture. Retain a brief press state across activation, including keyboard and synthetic clicks. Animate a dedicated inset rim instead of brightening the whole surface.\n- At 32.76–33.12s, the rounded glass boundary expands spatially while the background softens. `open-glass` currently reveals stationary content through clipping. Couple the expanding mask with origin-relative translation, restrained scale and a traveling rim. Coordinate `clarify` with the reveal.\n\n**Regression tests**\n\nVerify tap, long press, selected-tab drag across the 6px threshold, cancellation, capture loss, RTL arrows, Home/End, Enter/Space, rapid double activation, Escape, missing agent, reduced motion and transition failure. Assert one destination, restored focus and cleared launch attributes/listeners.\n\n**Evidence:** Applied supplied Systematic Debugging, Verification Before Completion, Graphify and UI UX Pro Max excerpts. Local approval failed, preventing fresh graph queries, `useAgentPress` inspection and runtime verification. Static review only."
+    },
+    {
+      "phase": 1,
+      "subject": "بج خوانده‌نشده، تب‌های راست‌به‌چپ و کنتراست",
+      "note": "tokens.md",
+      "runFingerprint": "c05c62c2adadaf8b",
+      "model": "gpt-6.3-astra",
+      "reasoningEffort": "max",
+      "startedUtc": "2026-12-28T18:18:15.4961486Z",
+      "finishedUtc": "2026-12-28T18:21:20.5663407Z",
+      "review": "### P1 — Accessibility and layout\n\n- **Unread badge.** `Dock.tsx → Badge` places the inbox dot inside `aria-hidden`, while the button’s accessible name excludes unread status. Append Persian unread text when applicable. Test unread, muted, opened and mark-all-read states. Verify the bell displays `۹۹+` while announcing `۱۰۰`.\n- **Clipped selection.** `SlidingTabs.tsx → indicators.css` combines nonwrapping filters, minimum widths and `preventScroll:true`. Five filters require at least 238px including gaps and padding. Allow horizontal scrolling and reveal the focused button. Test a 220px rail, unequal Persian labels, 200% zoom, RTL arrows, Home and End.\n\n### P2 — Motion and keyboard\n\n- **Reduced motion.** `Thinking` zeroes Motion durations, but shimmer depends on an ancestor `[data-still]`. Badge animations and pill transitions lack local overrides. Verify global coverage and disable remaining effects under both reduced-motion settings. Test preference changes during phase transitions and unread-count updates.\n- **Keyboard shortcuts.** `NotificationCenter → SlidingTabs.navigate` consumes modified navigation keys. Ignore Alt, Ctrl and Meta combinations. Verify ordinary RTL arrows still select correctly.\n- **Forced colors.** The selected button’s explicit outline can obscure keyboard focus. Give selection and focus distinct visual treatments. Test Tab entering and leaving the selected button.\n\n**Verification limits.** Applied Superpowers systematic-debugging and verification-before-completion, Graphify and UI UX Pro Max through supplied excerpts. Command approval failed, including the graph query. Reviewed supplied source and graph output statically. App entry, global overrides, Thinking caller and runtime behavior remain unverified."
+    },
+    {
+      "phase": 1,
+      "subject": "مقایسهٔ فریم‌های نوار و کارت با ویدیوی مرجع",
+      "note": "images.md",
+      "runFingerprint": "278a8eeb79663ea8",
+      "model": "gpt-6.3-astra",
+      "reasoningEffort": "max",
+      "startedUtc": "2026-12-28T18:55:17.2819967Z",
+      "finishedUtc": "2026-12-28T18:57:41.6889476Z",
+      "review": "1. **P1 — The reveal splits into disconnected glass surfaces.** At 6.45–6.8s, the reference retains the blurred tiles behind one rising surface. Ava’s Dock and Tasks frame 4 expose empty sky and nested outlines. Sheet frame 5 shows overlapping rims. In `interaction.css`, `unfold-mask` expands to the viewport while `unfold-rim` targets `--launch-to`. In `launch.ts`, touch Dock also commits immediately, losing Home. Retain a fading, inert Home layer while preserving synchronous textarea focus. Drive the glass and its content clip from identical screen-relative bounds and radii. Keep the backdrop outside that clip.\n\n   **Test** — Capture all three launches at 0, 100, 250, 450 and 660ms. Verify one continuous edge, progressive content reveal, correct final bounds and immediate keyboard focus.\n\n2. **P2 — Fast taps can skip the physical press.** The reference visibly compresses and brightens before expanding at 6.45s. Ava’s 110ms `:active` can terminate early, while `launch()` forces `.957` scale. A calculated 360px uncompressed dock jumps 7.74px inward per side. Start from the actual displayed rectangle and carry the current highlight through compression and release.\n\n   **Test** — Compare 40ms taps, 150ms holds, keyboard activation, cancellation and reduced motion. Check continuity within 1px and complete cleanup after interruption.\n\n**Verification** — Applied the supplied systematic-debugging, verification-before-completion, Graphify and UI UX Pro Max excerpts. Shell approval failed, limiting verification to the supplied Hub/Conversation graph excerpt, source, captures and independent geometry calculations. Live entry-point execution remains unverified."
+    },
+    {
+      "phase": 1,
+      "subject": "حفظ تمرکز، زمان پیام‌ها و مقصد یادآور",
+      "note": "delivery.md",
+      "runFingerprint": "1d213c62f315b6b4",
+      "model": "gpt-6.3-astra",
+      "reasoningEffort": "max",
+      "startedUtc": "2026-12-28T18:55:17.2905059Z",
+      "finishedUtc": "2026-12-28T18:58:03.6832206Z",
+      "review": "**Static review — Ava V16**\n\n`useWorkspace` owns `usePlanner`. `Conversation` queues connectivity, reminders, then confirmations. Reminder actions correctly acknowledge the occurrence key before navigating to its calendar entry.\n\n1. **P1 — Hidden reminders.** `ToastStack` exposes only the first collapsed message through `role=status`. Persistent offline status masks incoming reminders. Seven expanded cards place the first message 444px down a window at most 423px tall on 320×568. Align visual and keyboard order, prioritize reminders and announce arrivals independently. Test offline plus six reminders, selective dismissal and Escape.\n\n2. **P1 — Lost keyboard focus.** Removing a focused dismissal button provides no explicit focus handoff. `focused` may remain true and freeze expiry. Focus the next surviving control or previous trigger. Test Enter/Space through 3→2→1→0 messages, Shift+Tab and subsequent automatic expiry.\n\n3. **P1 — Stale confirmations.** `workspace.confirm` stores task snapshots. Calendar edits, deletion and storage merges bypass confirmation updates. Resolve task receipts against live planner items and discard missing targets. Test queued receipts after renaming, rescheduling and cross-tab deletion.\n\n4. **P2 — Timing and obstruction.** `useExpiry` resets remaining time whenever pause state changes. Preserve elapsed time per ID. Pause at four seconds of a 4.5-second receipt and expect 500ms remaining. At 320px, hit-test profile and shortcuts beneath the 296×92px collapsed stack.\n\nApplied supplied Superpowers systematic-debugging, verification-before-completion, Graphify and UI UX Pro Max excerpts. Approval failures blocked local launcher, graph and entry-point reads. Browser verification remains pending."
+    },
+    {
+      "phase": 1,
+      "subject": "لبهٔ دوتایی و تداخل زمان نمایش متن با قاب",
+      "note": "swift.md",
+      "runFingerprint": "0894c14ea4cbad39",
+      "model": "gpt-6.3-astra",
+      "reasoningEffort": "max",
+      "startedUtc": "2026-12-28T19:11:34.4578948Z",
+      "finishedUtc": "2026-12-28T19:15:03.0149673Z",
+      "review": "**P1 — Double borders (sheet and dock, frame 5).** `launch.ts` computes screen-relative rim bounds and destination-relative crops. For مرور روز, the trigger starts above the sheet, producing a negative top crop. This exposes the destination’s stationary upper edge beneath `.conversation::after`’s moving rim. `Layer.tsx` already disables its entrance slide during launch. Use one screen-local animated clipping surface with an inset rim, fixed-size destination content, and suppressed destination border/shadow until handoff. Remove `catch-light`’s second brightness peak at 499 ms.\n\n**P1 — Crossing and flashing children (frames 5–6).** `interaction.css` starts `clarify` after 105 ms. Calculating the supplied easing curves at 200 ms gives 81% child opacity versus 57% dock expansion and 62% card expansion. The independent `--launch-x/y` translation compounds movement. Keep children stationary and reveal each group once its bounds fit inside the moving clip with an 8–12 px clearance. Include the Tasks header, navigation, prompt controls and composer.\n\n**P2 — Source ghosting.** `retire-home` retains the captured launcher through 315 ms while the destination appears. Suppress the captured source rim during expansion.\n\n**Verification cases**\n\n- Dock, مرور روز and Tasks at frames 2/4/5/6/14. Assert one contour and no bisected controls.\n- Short/held presses, keyboard activation, populated chat, resize, interrupted capture, unsupported View Transitions and reduced motion. Check focus and cleanup.\n\nApplied supplied Superpowers systematic-debugging and verification-before-completion, Graphify BFS and UI UX Pro Max excerpts. Local command approvals failed. Fresh graph queries, Hub wiring and runtime behavior remain unverified."
+    },
+    {
+      "phase": 1,
+      "subject": "مکان نشانگر تب، حرکت کم و تغییر عرض نوشته",
+      "note": "micro.md",
+      "runFingerprint": "484d1e955055f0ef",
+      "model": "gpt-6.3-astra",
+      "reasoningEffort": "max",
+      "startedUtc": "2026-12-28T19:11:34.4588962Z",
+      "finishedUtc": "2026-12-28T19:14:36.2310392Z",
+      "review": "**Ava V16 — independent review**\n\n`Calendar` switches `planner.period`. `History.tsx`’s `SearchChats` filters agents/messages. `NotificationBell` calls `show(trigger)`. `NotificationCenter` filters unread entries, opens reminder details or resumes conversations. Each supplied mounted group maintains one pressed button.\n\n- **P1 — Reduced motion.** `indicators.css` explicitly suppresses only shimmer under `[data-still]`. Verify global overrides and disable pill transitions, button scaling, badge travel and inner pop under both app and OS reduced-motion settings.\n- **P1 — Stale marker.** `SlidingTabs.position()` returns when selection disappears, retaining previous geometry. Hide the marker until a visible selection returns. Test removing the selected button and clearing all choices.\n- **P2 — Alignment.** Physical `offsetLeft` works with RTL. Position-only layout changes can escape `ResizeObserver`. Individual vertical `scale` also scales translated Y offsets. Apply scaling to an inner surface. Test narrow rails, scrolling, zoom, font loading and resizing.\n- **P2 — Accessibility.** `History.AssistantRow` aggregates unread threads but opens the latest, potentially leaving an older unread response unidentified. Add per-thread indicators. Give the calendar board toggle a stable accessible name with `aria-pressed`.\n\n**Verification** — Isolated JavaScript checks reproduced stale geometry and confirmed RTL arrow wrapping, Home/End, disabled skipping and Persian 99+ count handling. Test Mark All focus restoration, empty unread results, storage failure, forced colors and live motion changes.\n\nApplied Systematic Debugging, Verification Before Completion, Graphify and UI UX Pro Max excerpts. Shell approval failed for local reads. The supplied graph was truncated, leaving parent routing, global CSS and rendered behavior unverified."
+    },
+    {
+      "phase": 1,
+      "subject": "فاصلهٔ یادآورها از نام دستیار و دسترسی به آخرین ردیف در حالت افقی",
+      "note": "header-stack.md",
+      "runFingerprint": "8f34394db70b5d06",
+      "model": "gpt-6.3-astra",
+      "reasoningEffort": "max",
+      "startedUtc": "2026-12-29T05:39:40.2487849Z",
+      "finishedUtc": "2026-12-29T05:42:28.2368930Z",
+      "review": "**P1 — Folded reminders.** Only Calendar reserves space. At 320×568 the original stack obscures the first assistant and would cover 27px of Chat’s name tag. Reserve 64px for one reminder or 92px for multiple, after any header and before the pane across Chat, Agents, Home and Talk. The 44px count button extends 19px upward. Candidate B leaves just 1px below the name. Allow 8px clearance.\n\n**P1 — Expanded stack.** The fixed `143px` deduction ignores header height. At 844px with 12px insets, B’s spacing and nine reminders predict a bottom edge at 894px. Calculate `.toast-window` capacity from its actual top to the safe bottom. Verify last-row dismissal and Escape focus restoration.\n\n**P2 — Header and landscape.** Raise `.open-profile` in layout and coordinate the active log’s negative margin, mask and scroll padding. Preserve the unmasked prompt. At 568×320, microphone denial leaves approximately 29px for the voice stage. Check full tap bounds.\n\nLauncher and source reads failed approval. Review used supplied Superpowers, Graphify, UI UX Pro Max, UI Audit, code and frames. Browser verification remains with the coordinator."
+    },
+    {
+      "phase": 1,
+      "subject": "جای تصویر و نام دستیار، لبهٔ محو پیام‌ها و پرش به آخرین پاسخ",
+      "note": "header-flow.md",
+      "runFingerprint": "cc795ce56f7ff93e",
+      "model": "gpt-6.3-astra",
+      "reasoningEffort": "max",
+      "startedUtc": "2026-12-29T05:39:40.2568576Z",
+      "finishedUtc": "2026-12-29T05:42:33.3284248Z",
+      "review": "**QC1 — P1 · Header and reminder collision**\n\nAt 320×568, the reminder badge occupies y52–82, covering the eyes and profile name. The reserved-space draft restores approximately 8px clearance. Keep that reservation tied to the profile’s actual bottom edge.\n\n- **Profile and fade.** Above 510px height, apply `margin-block-start:-8px` to `.presence`. Relative to the safe inset, the button moves y12→4, name y89→81, and ordinary chat fade y87–131→79–123. Side controls stay at y12. Empty prompts intentionally disable masking.\n- **Scrolling.** `Chat.tsx:163` subtracts 8px, placing targeted or oversized turns at 13% opacity. Use 48px clearance, 27px in compact mode, for positioning and available-height calculations.\n- **Hit testing.** Keep header whitespace transparent to taps. Enable the side controls, visible portrait hit region and name while preserving native button focus.\n- **Full scale.** The stage extends 3.8px above the safe inset after lifting. Projected eyes land at y53–59. Verify actual artwork and focus clearance in QC2.\n\nCommand approvals failed. I used the supplied Superpowers, Graphify, UI UX Pro Max and UI Audit material, source, frames and independent geometry calculations. Browser verification remains pending."
+    },
+    {
+      "phase": 1,
+      "subject": "چیدمان دکمه‌های کادر، جهت نوشتن و ثبات مکان نشانگر تایپ",
+      "note": "composer-layout.md",
+      "runFingerprint": "5b18fe712b53c7f6",
+      "model": "gpt-6.3-astra",
+      "reasoningEffort": "max",
+      "startedUtc": "2026-12-29T06:29:03.4464851Z",
+      "finishedUtc": "2026-12-29T06:31:03.3691287Z",
+      "review": "**QC1 — Composer layout**\n\n- **P1 · Caret stability.** Both captures show Plus outside right and microphone inside left. `Chat.tsx:124` conditionally mounts Send. At 320px, existing `:has(.send-message)` rules shrink the textarea from approximately 167px to 127px. Moving that insertion right risks a first-character RTL jump. Reserve a permanent 44px Send/Stop slot. Keep `textDirection` on the textarea.\n- **P1 · Layout and behavior.** Use RTL grid `minmax(0,1fr) 48px`, form first and standalone microphone last. Inside, order Send, textarea, Plus. Preserve Plus `type=\"button\"`, its action trigger, IME guards, Stop, cancellation and Finish disabled outside listening (`Chat.tsx:79–124`).\n- **P2 · Interaction.** Retarget `.composer button`, `.add-tools` and `.dictate` styles. Check enabled-only hover/press, visible keyboard focus and ≥44px touch targets. Verify absolute caret position on first Persian/Latin input and deletion.\n\n**Limits.** Local approval failed. Applied supplied Superpowers, Graphify, UI UX Pro Max and ui-audit evidence. Conversation internals, dictation failures, Agent profile entry and browser behavior remain independently unverified."
+    },
+    {
+      "phase": 1,
+      "subject": "ارسال و توقف، نگهداری پیش‌نویس و بازگشت به ورودی بعد از دیکته",
+      "note": "composer-flow.md",
+      "runFingerprint": "005093146dc09fca",
+      "model": "gpt-6.3-astra",
+      "reasoningEffort": "max",
+      "startedUtc": "2026-12-29T06:29:03.4464852Z",
+      "finishedUtc": "2026-12-29T06:31:24.3951822Z",
+      "review": "**QC1 — Changes required**\n\n- **P1 · Layout.** The 390px capture shows + outside right and mic inside left. `Chat.tsx:96–125` places Send after mic. Anchor Send/Stop inside right, + (`type=\"button\"`) inside left, mic/Finish outside left. Keep dynamic RTL direction on the textarea. Update the `.composer .dictate` test selector.\n- **P1 · Dictation.** Opening + invokes `show()` and discards interim speech. Retry also bypasses the dictation guard. Disable both during dictation (`Chat.tsx:85–96`, `useConversation.ts:129`).\n- **P2 · Busy state.** Send A, type B, stop, send B. Retry A remains enabled but silently fails while busy (`useConversation.ts:124,133,159–161`).\n- **P2 · Focus.** Dictation success restores the caret. Cancellation and permission failure lack equivalent restoration.\n\nIME/229 and Shift+Enter guards, newer-draft preservation, dictation append, and Agent profile trigger restoration are present.\n\nLocal reads were blocked. Static review used supplied Superpowers, Graphify, UI UX Pro Max and UI Audit evidence. Browser behavior remains unverified."
+    },
+    {
+      "phase": 2,
+      "subject": "پرش فهرست، محل دکمهٔ بستن و پیمایش با چند یادآور",
+      "note": "qc2-stack.md",
+      "runFingerprint": "bcc9dd5497a74cfe",
+      "model": "gpt-6.3-astra",
+      "reasoningEffort": "max",
+      "startedUtc": "2026-12-28T20:48:18.6931191Z",
+      "finishedUtc": "2026-12-28T20:51:34.6163467Z",
+      "review": "**P1 — First reminder visibility.** At 320×568, the closed screenshot shows «مرور گزارش فروش», while the expanded screenshot starts at reminder three. Seven cards occupy 508px inside a 360px viewport. The screenshot matches the maximum scroll offset of 148px. `toasts.css` enables scroll snapping while the third card animates from 0 to 148px. Test fresh expansion and reopening after scrolling. Defer snapping during expansion and initialize scroll position at zero. Automatic scrolling remains unconfirmed.\n\n**P1 — Moving click target.** In `ToastStack.tsx`, mouse entry expands the stack and moves the first dismiss button 28px upward. Move directly to the closed × at (37,124), wait, then click. Its expanded hit area ends at y=118. Keep the front card stationary during hover expansion. Verify touch count activation, swipe scrolling and reduced motion.\n\n**P2 — Connectivity priority.** `usePlanner → pendingAlerts → Conversation → ToastStack` queues reminders before connection signals and confirmations. `useConnection` tracks browser connectivity. Persistent reminders indefinitely delay connectivity announcements and expiry. Disconnect and reconnect with six reminders pending. Announce connectivity independently of queue position.\n\n**Regression tests.** Dismiss first, middle and last reminders. Verify acknowledgement survives reload, keyboard focus follows dismissal, Escape returns focus to the count, and reminder activation reveals the correct calendar occurrence. Check modal and background timer suspension.\n\n**Verification limits.** Applied supplied systematic-debugging, verification-before-completion, Graphify and UI UX Pro Max excerpts. Local command approval failed, blocking direct graph queries, entry-point confirmation and runtime testing. Findings use supplied source, screenshots and calculated geometry."
+    },
+    {
+      "phase": 2,
+      "subject": "زمان آشکار شدن ورودی، نوار، محوشدن پس‌زمینه و توقف حرکت",
+      "note": "qc2-motion.md",
+      "runFingerprint": "74f9a9a7464e3cef",
+      "model": "gpt-6.3-astra",
+      "reasoningEffort": "max",
+      "startedUtc": "2026-12-28T20:48:18.6961189Z",
+      "finishedUtc": "2026-12-28T20:54:19.6782937Z",
+      "review": "**P1 — Preserve visual continuity.** At 6.0s the reference retains its composer, brightens at 6.45s and expands with the keyboard at 6.6–6.8s. Ava Dock frames 4–5 show nearly empty glass. `interaction.css` retires Home by 280ms and completes composer clarification at 335ms. Keep the composer visible throughout expansion.\n\n**P1 — Resolve rim and backdrop discontinuities.** Tasks frame 6 shows the rim crossing the heading before disappearing at frame 7. Clarification starts at 235ms, before the 415ms expansion finishes. New Task frames 9–10 show abrupt backdrop sharpening when cleanup removes `blur(8px)`. Coordinate these transitions. Check clipping on short and scaled RTL screens.\n\n**P2 — Scaling and interruption.** `launch.ts` correctly caps pressed width at 95.7%. Nested `.dock-pal` scaling compounds to 90.9%. Remove the additional mascot contraction if unintended. Mocked pointer, keyboard and resize interruptions committed once. A throwing fallback retained three listeners. Mid-flight reduced motion retained the 720ms timer. Guarantee cleanup on failure and preference changes.\n\n**Routes verified from supplied source**\n\n- Dock/Home mascot → `launch` → `enterAgent` → `Conversation` → `Chat`. Dock explicitly focuses the composer.\n- Home → `launch` → `visit('tasks')` → `Hub` → `Tasks`.\n- Daily review → `DailySheet` → `Layer`. Empty agenda → `newTask` → `CalendarSheets`.\n\n**Verification:** 27 mocked assertions passed. Applied supplied Superpowers systematic-debugging, verification-before-completion, Graphify and UI UX Pro Max excerpts. PowerShell approval failed, blocking live graph and skill reads. Browser rendering remains unverified."
+    },
+    {
+      "phase": 2,
+      "subject": "ورودی ترکیبی، نویسهٔ فارسی، تمرکز دوباره و رمز نمایان",
+      "note": "qc2-input.md",
+      "runFingerprint": "ef640f7708956475",
+      "model": "gpt-6.3-astra",
+      "reasoningEffort": "max",
+      "startedUtc": "2026-12-28T21:15:05.0219420Z",
+      "finishedUtc": "2026-12-29T03:10:53.0290494Z",
+      "review": "### Stage 2 review\n\n- **P1 — IME submission.** `Chat.tsx` checks `isComposing` only on keydown. Enter with `isComposing=false` and key code 229 can submit provisional text. Guard both submission paths. Test Persian candidate confirmation, Shift+Enter and exactly one subsequent send.\n\n- **P1 — Password privacy.** `trackTypingDirection()` reads every `.duo [dir]` field, including password fields. `TypingCaret.editable()` protects only its own measurement path. Use a persistent sensitive-field marker across reveal and exclude these fields from direction tracking, mirroring and gaze. Verify typing, revealing and remasking produce zero gaze measurements.\n\n- **P2 — Cancelled frame.** `TypingCaret.clear()` cancels the animation frame but retains its ID, preventing subsequent scheduling. Reset `frame=0`. Test blur and refocus before the first paint. An isolated scheduler model reproduced zero measurements and recovered after resetting the ID.\n\n- **P2 — WebKit transition.** A single retry can expire while hit-testing still returns HTML. Dispatch `ava-caret` after transition cleanup, including cancellation, and recheck focus. Test delayed cleanup with no subsequent keystroke.\n\n- **P2 — Reduced motion.** `Device` passes `still||paused` to `TypingCaret`. Verify live preference changes restore the native caret, stop gaze movement and preserve selection during composition.\n\n**Evidence and limits.** Applied supplied Superpowers systematic-debugging and verification-before-completion, Graphify and UI UX Pro Max excerpts. Local approval failed for launcher, graph and source reads. The supplied graph omits `Input` and gaze dependencies. Application bootstrap, eye movement and browser execution remain unverified."
+    },
+    {
+      "phase": 2,
+      "subject": "خرابی تصویر دستیار، بازگشت از خطا و دسترسی صفحه‌کلید",
+      "note": "qc2-status.md",
+      "runFingerprint": "7e2fe5b969cc315d",
+      "model": "gpt-6.3-astra",
+      "reasoningEffort": "max",
+      "startedUtc": "2026-12-28T21:15:05.0219420Z",
+      "finishedUtc": "2026-12-29T03:10:29.5837448Z",
+      "review": "### Stage 2 review\n\n- **P1 — Recovery can fail recursively.** `Scenes.tsx` renders `Scene → Poster` inside `RetryScreen`, sharing the dependency used by construction and error scenes. Force `Poster` to throw persistently, then open Tools. The fallback can throw before Retry or Home appears. Use a dependency-free fallback and verify keyboard focus, Retry and Home recovery.\n\n- **P2 — Keyboard navigation skips Tools.** `Dock.tsx` excludes `.tools-info` from `move()`. ArrowLeft from Calendar wraps to Home, and End selects Calendar. Include Tools in keyboard navigation. Test End → Enter → Escape and restored trigger focus. Existing QA covers pointer activation and Escape.\n\n- **P2 — Reduced-motion coverage is incomplete.** `scenes.css` repeats construction animations indefinitely. `Scene` receives no `still` prop. `Thinking` explicitly suppresses transitions and shimmer. Verify computed animations under reduced motion for construction, offline, error, badges and thinking, including preference changes while mounted.\n\n- **P2 — Extend release failure tests.** Profile → Settings → Update reaches `ReleaseCheck`. Its polite status, duplicate-request guard and retry are appropriate. Existing QA scripts 503 → current. Add 404, 429, malformed JSON, invalid tags, simultaneous activation, cancellation and timeout → successful retry. The 9-second timeout exceeds QA’s 7.5-second default.\n\nThe 320px screenshots show readable error, construction and thinking states with visible controls.\n\n**Evidence limits:** Applied supplied Superpowers debugging and verification, Graphify and UI UX Pro Max excerpts. Shell approval failed, blocking live graph queries, Preview inspection, global motion verification and runtime tests. Findings are static."
+    },
+    {
+      "phase": 2,
+      "subject": "قابل لمس بودن عنوان ردیف تقویم و بازخوانی رسیدها",
+      "note": "qc2-receipts.md",
+      "runFingerprint": "1b4c636d114164b7",
+      "model": "gpt-6.3-astra",
+      "reasoningEffort": "max",
+      "startedUtc": "2026-12-29T03:54:47.4552029Z",
+      "finishedUtc": "2026-12-29T03:58:23.2027697Z",
+      "review": "**Stage 2 — No confirmed release blocker in the supplied evidence.** The reported Chrome and WebKit passes support closure at 320×568.\n\nThe reminder action collapses the stack, acknowledges the selected occurrence, and passes its date and ID through `showDay`. Planner clears filters and hourly view. Calendar focuses the matching summary, and Hub preserves its scroll position. The parent focus guard protects that selection.\n\n**P2 — Visibility regression test.** The current assertion checks the title against the viewport and dock. The folded toast occupies approximately y=92–156 in the screenshot. A synthetic title at y=111–132 passes the assertion while fully covered. This demonstrates a test gap. Actual overlap remains unconfirmed. Add a settled `elementFromPoint()` assertion at the focused title’s center and verify its nearest `.cal-line` has the expected ID.\n\n**P3 — Remaining boundary tests.**\n\n- Keyboard-dismiss a middle reminder, then the last two. Assert focus transfers to the next dismissal button, previous button, and connected origin respectively.\n- Press Escape directly from a scrolled reminder. The existing `count.press('Escape')` focuses the toggle before testing restoration.\n- Reload within the alert minute and verify acknowledged occurrences stay absent. Simulate unavailable session storage to verify in-memory suppression and the expected reload limitation.\n\nNo production change is justified by the available evidence.\n\n**Limits.** Applied systematic-debugging, verification-before-completion, Graphify and UI UX Pro Max through supplied excerpts. Local approval failures blocked launcher and graph access. I reviewed supplied source and screenshots, checked geometry independently, and relied on the reported browser runs."
+    },
+    {
+      "phase": 2,
+      "subject": "تداوم نوار، خوانایی کنترل‌های چت و انتخاب سریع دوم",
+      "note": "qc2-visual.md",
+      "runFingerprint": "3247f0d349c6492f",
+      "model": "gpt-6.3-astra",
+      "reasoningEffort": "max",
+      "startedUtc": "2026-12-29T03:54:47.4562028Z",
+      "finishedUtc": "2026-12-29T03:57:36.3719080Z",
+      "review": "**P1 — Tasks loses control continuity.** `rimtasksFull` frames 5–6 show the dock disappearing during expansion. `interaction.css` retires Home at 280 ms and reveals destination content at 365 ms. Without View Transitions, `launch.ts` replaces Home immediately, leaving 365 ms of empty glass. Preserve shared navigation and bypass the reveal delay in fallback mode. Test native, missing and throwing transition APIs at 120 and 300 ms.\n\n**P2 — Dock controls briefly overlap.** The reference maintains readable plus and microphone controls through 6.4–6.6 s. `rimdockFull` frame 4 shows outgoing navigation icons beneath the composer. Calculated CSS opacities at 120 ms are approximately 75% and 68%, respectively. Mask outgoing glyphs beneath the incoming controls while retaining the moving rim.\n\n**P2 — Interruption assertions need strengthening.** In the modeled Tasks → Calendar rapid activation, `endFlight` commits Tasks before Calendar can launch. The existing `.section-back` assertion accepts either destination. Assert the intended winner explicitly. Test Escape before capture, resize during expansion, and reduced motion enabled mid-flight. Verify one commit, correct focus and complete marker cleanup.\n\nCompression appears continuous. Dock controls settle by frame 5, and the new-task sheet maintains stable edges through frames 8–11. The reduced-motion bypass and cleanup appear coherent in source.\n\n**Verification limits.** Applied supplied Superpowers systematic-debugging, verification-before-completion, Graphify and UI UX Pro Max excerpts. Local approval failed for launcher and graph access. Reviewed supplied source and frames and ran an in-memory timing and interruption model. Live execution and full Conversation wiring remain unverified."
+    },
+    {
+      "phase": 2,
+      "subject": "لمس سریع ارسال، بازیابی چند پیام متوقف‌شده و تایپ هنگام دیکته",
+      "note": "qc2-composer.md",
+      "runFingerprint": "bd624bb05d24a169",
+      "model": "gpt-6.3-astra",
+      "reasoningEffort": "max",
+      "startedUtc": "2026-12-29T06:44:53.7831224Z",
+      "finishedUtc": "2026-12-29T06:48:35.9389369Z",
+      "review": "**QC2 — Three findings**\n\n- **P1 — Lost draft recovery.** Send A, type B, stop A, send B, type C, stop B. The second stop overwrites recoverable A. Preserve both until dismissed or retried. `useConversation.ts:133,160`\n- **P2 — Dictation bypass.** Tapping a suggestion during dictation sends its prompt and cancels speech despite disabled Send. Apply the dictation guard to suggestions. `Chat.tsx:53,106`, `useConversation.ts:124,129`\n- **P2 — Rapid cancellation.** Stop immediately replaces Send in the same target. A double-tap can cancel the submitted turn. Guard against repeat taps across that transition. `Chat.tsx:101–106`\n\n**Verified statically** — Captures at 320/390 show Send inside right, Plus inside left, microphone outside far left. CSS targets measure 44/44/48px. Persian alignment, Enter, Shift+Enter, IME guards and busy microphone disabling are supported.\n\n**Limits** — Local reads blocked. Used supplied Superpowers, Graphify, UI UX Pro Max and UI Audit material. Agent entry logic traced. Profile binding, mixed-direction typing, voice failures and browser execution remain unverified."
+    },
+    {
+      "phase": 2,
+      "subject": "تطبیق سربرگ، اندازهٔ ناحیهٔ پیام‌ها و لمس لایه‌های یادآور پس از تغییر",
+      "note": "qc2-header.md",
+      "runFingerprint": "946ec58398221779",
+      "model": "gpt-6.3-astra",
+      "reasoningEffort": "max",
+      "startedUtc": "2026-12-29T06:44:53.7924050Z",
+      "finishedUtc": "2026-12-29T06:47:12.5125523Z",
+      "review": "**QC2 — Two P2 findings**\n\n- **Scroll-end visibility.** `Chat.tsx:160–179` recalculates `aboveEnd` on scroll and turn changes. A folded reminder stack consumes 129px, exceeding the 120px threshold. If `scrollTop` stays fixed, the jump button can remain hidden. Recalculate on log resize, including dictation and error banners.\n- **Folded reminder taps.** `.toast-stack[data-open=false] .toast-card` restores pointer events for tucked cards too. Exposed strips could activate underlying reminders unless rendered inert. Verify count, dismiss and tucked-card taps.\n\n**Visual checks.** At 390px, the portrait rose approximately 20px and the name 16px, leaving 24px before the question. At 320px, the arrow clears the composer but obscures report text mid-scroll. Nine folded reminders clear the profile.\n\n**Limits.** Local reads were rejected. Applied supplied Superpowers, Graphify, UI UX Pro Max and UI Audit evidence. Profile and jump handlers are wired. Expanded layout, actual taps and chat dictation failure paths remain unverified."
+    }
+  ]
+}

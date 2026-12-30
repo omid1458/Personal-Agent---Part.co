@@ -1,0 +1,50 @@
+.glass-face{
+  display:grid;place-items:center;position:relative;isolation:isolate;color:#292845;
+  width:clamp(148px,min(53cqw,26cqh),237px);aspect-ratio:1;transition:scale .32s ease
+}
+.opalescence,.lens,.scan-depth,.scan-line{position:absolute;display:block;pointer-events:none}
+.opalescence,.lens{inset:3%;border-radius:32%;z-index:-1}
+.opalescence{background:conic-gradient(from 65deg,#5ff6ff,#497aff,#c387ff,#ff8cbe,#ffbb69,#ffcdea,#4ecbff,#5ff6ff);
+  filter:blur(21px);animation:opal 8s linear infinite;opacity:.81}
+.lens{
+  background:linear-gradient(155deg,#fff 0%,#fcfcffdb 20%,#eceefd91 58%,#d4f1ffd9 88%,#fff);
+  box-shadow:inset 1px 1px 1px 2px white,inset -3px -4px 9px #7351bc45,inset 0 1px 18px #fffe,0 13px 25px #6764b21c;
+  filter:url(#SkiperSquiCircleFilterLayout)
+}
+.lens:before{content:"";position:absolute;inset:4%;border-radius:31%;box-shadow:inset 2px 3px 5px #fff9,inset 0 -1px 2px white}
+.glass-face .face-glyph{width:58%;height:58%;z-index:2;position:relative;stroke-width:3.45;filter:drop-shadow(0 2px 3px #fff)}
+.glass-face[data-scan=ready] .face-lines{transform-box:fill-box;transform-origin:center;animation:glance 6s ease-in-out infinite}
+.glass-face[data-scan=scanning] .face-lines{transform-origin:center;animation:tilt 1.17s ease-in-out infinite alternate}
+.glass-face[data-scan=scanning] .face-corners{animation:lock 1.06s ease-in-out infinite alternate;transform-origin:center}
+.glass-face[data-scan=scanning] .scan-depth{
+  inset:11%;border-radius:33%;background:radial-gradient(#2aa6b7 1px,transparent 1.4px) center/7px 7px;
+  mask-image:radial-gradient(ellipse 63% 59%,#0009,transparent);animation:depth 1s ease-in-out alternate infinite
+}
+.glass-face[data-scan=scanning] .scan-line{
+  width:83%;height:2px;top:17%;z-index:3;opacity:.93;animation:sweep 1.05s ease-in-out 2 alternate both;
+  background:linear-gradient(90deg,transparent,#02c7ed 15%,white 45%,#00d2fa 90%,transparent);
+  box-shadow:0 0 9px #57fffa,0 0 1px 1px #40c9ef77;border-radius:99px
+}
+.scan-line:before{content:"";position:absolute;bottom:0;left:0;right:0;height:45px;
+  background:linear-gradient(0deg,#02c6ed50,transparent);mask-image:linear-gradient(90deg,transparent,black 20%,black 80%,transparent)}
+.glass-face[data-scan=matched] .face-glyph{color:#006345}
+.glass-face[data-scan=matched] .opalescence{background:conic-gradient(#21e1ad,#acee69,#62f1ff,#21e1ad)}
+.face-check{stroke-dasharray:66;animation:check .44s ease-out}
+.face-panel{
+  display:flex;flex-direction:column;align-items:center;min-height:100%;padding:var(--pad-top) var(--edge) calc(var(--pad-bottom) + 2.8cqh);
+  background:radial-gradient(ellipse 88% 61% at 50% 36%,#e8e9ff 8%,#f3f9ff 54%,white 95%)
+}
+.scan-center{flex:1 0 auto;display:grid;place-items:center;align-content:center;gap:8px;padding-block:35px}
+.scan-center .glass-face{width:clamp(142px,min(62cqw,32cqh),270px)}
+.scan-center h2{margin-top:clamp(20px,6.5cqh,58px);font-size:clamp(23px,6.8cqw,30px)}
+.scan-center p{max-width:250px}
+.face-panel .scan-status{display:grid;place-items:center;min-height:var(--key-height);font-size:17px;color:#1f2937;font-weight:615}
+.face-panel .scan-start{max-width:420px}
+.face-panel .scan-cancel{width:100%;min-height:48px;font-size:15px;color:#35343d}
+@keyframes opal{0%,100%{rotate:0deg;scale:.98}50%{rotate:180deg;scale:1.06}100%{rotate:360deg}}
+@keyframes sweep{0%{top:17%}100%{top:83%}}
+@keyframes tilt{from{transform:perspective(170px) rotateY(-23deg) translateX(-3px)}to{transform:perspective(170px) rotateY(23deg) translateX(3px)}}
+@keyframes depth{from{opacity:.37}to{opacity:1}}
+@keyframes lock{to{transform:scale(1.13);stroke:#006b88}}
+@keyframes check{from{stroke-dashoffset:66}to{stroke-dashoffset:0}}
+@keyframes glance{0%,10%,51%,100%{transform:translate(0)}23%,31%{transform:translate(2px,1px)}38%{transform:translate(-1px,1px)}}

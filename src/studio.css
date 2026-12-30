@@ -1,0 +1,57 @@
+.pal-stage{position:relative;touch-action:pan-y;user-select:none}
+.spotlight .cast .pal-stage{cursor:grab}
+.spotlight .cast .pal-stage:active{cursor:grabbing}
+.studio{width:100%;min-height:100%;display:flex;flex-direction:column;align-items:center;
+  padding:var(--pad-top) 0 var(--pad-bottom);transition:background-color .36s ease;outline:0}
+.studio-bar{width:100%;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;justify-content:space-between;
+  padding-inline:calc(var(--edge) - 6px);min-height:48px;flex:none}
+.studio-bar button{background:#ffffff91}
+.studio-bar h2{font-size:17px;font-weight:685}
+.studio-hero{flex:1 0 190px;position:relative;width:min(100%,450px)}
+.studio-hero .pal-stage{position:absolute;inset:2% 0}
+.studio-hero:after{content:"";position:absolute;bottom:-2%;left:25%;width:50%;height:11%;
+  background:radial-gradient(ellipse,#491e2344,transparent 67%);filter:blur(8px);pointer-events:none}
+.choose-pal,.editor{display:flex;flex-direction:column;align-items:stretch;width:min(calc(100% - var(--edge)*2),420px)}
+.choose-pal{padding-top:1.5cqh;padding-bottom:3cqh;gap:1.8cqh}
+.switcher{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:6px}
+.switcher button{background:#fff9}
+.switcher>div{animation:pop .32s ease-out}
+.switcher svg{width:21px;height:21px}
+.pal-name{font-size:clamp(22px,6.9cqw,29px);font-weight:730;line-height:1.55;display:block;overflow-wrap:anywhere}
+.switcher p{font-size:clamp(12px,3.55cqw,14px)}
+.pal-edit{align-self:center;min-height:48px;padding:0 18px;background:#fffc;font-size:14px;font-weight:590}
+.select-pal{margin-top:2.3cqh}
+.selectors{display:flex;align-items:center;justify-content:center;gap:clamp(9px,3.6cqw,18px)}
+.selectors button{display:flex;align-items:center;justify-content:center;width:min(16.7cqw,65px);aspect-ratio:1;position:relative;
+  border:2px solid transparent;border-radius:50%;padding:2px;min-width:48px}
+.selectors button:hover{border-color:#2928266b}
+.selectors [aria-pressed=true]{border-color:currentColor}
+.selectors button i{position:absolute;bottom:-2px;right:-2px;background:var(--ink);color:#fff;border:1px solid white;
+  border-radius:50%;display:grid;place-items:center;width:20px;height:20px}
+.selectors [aria-pressed=true] img{animation:pop .32s ease-out}
+.studio.editing{padding-bottom:0}
+.editing .studio-hero{flex-basis:128px}
+.editor{background:#ffffffeb;color:#14151f;align-self:center;width:100%;padding:2.7cqh var(--edge) var(--pad-bottom);
+  border-radius:32px 32px 0 0;box-shadow:0 -10px 30px #1d022506;gap:clamp(6px,1.4cqh,14px)}
+.editor>*,.trait,.name-field{width:100%;max-width:430px;margin-inline:auto}
+.trait,.name-field{display:grid;grid-template-columns:22% minmax(0,1fr);align-items:center;text-align:right;gap:6px}
+.trait>span,.name-field>span{font-size:13px;font-weight:590}
+.name-field input{width:100%;border-radius:16px;min-height:48px;border:1px solid #cccdd5;background:#fbfbff;padding-inline:13px;font-size:16px}
+.name-field input:focus{outline:2px solid var(--ring);outline-offset:1px}
+.name-field input[aria-invalid=true]{border-color:var(--error)}
+.choices{display:flex;align-items:center;justify-content:space-between;min-width:0;gap:4px}
+.choices button{display:flex;justify-content:center;align-items:center;flex:1;min-height:48px;min-width:44px;
+  background:#f1f1f5;border-radius:16px;font-size:13px;font-weight:550}
+.choices button[aria-pressed=true]{background:#20222b;color:white}
+.choices.color{gap:0}
+.choices.color button{border-radius:50%;background:transparent;color:#10111d;min-height:44px;min-width:44px}
+.swatch{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px #15182212}
+.choices.color [aria-pressed=true] .swatch{outline:2px solid #16171a;outline-offset:3px}
+.choices button:focus-visible{outline-offset:1px}
+.choices button:hover{filter:brightness(.94)}
+.trait-color{grid-template-columns:1fr}
+.trait-color>span{position:absolute;clip-path:inset(50%)}
+.trait-mood button{font-size:12.5px}
+.edit-actions{display:grid;grid-template-columns:1fr 30%;gap:10px;margin-top:1.1cqh}
+.cancel-pal{background:#ecedf3;font-size:14px;font-weight:580}
+.studio .issue{font-size:12.5px}

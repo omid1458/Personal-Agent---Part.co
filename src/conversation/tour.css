@@ -1,0 +1,58 @@
+.duo .history-view[data-guide=true] .new-chat{
+  background:var(--action);box-shadow:0 0 0 6px var(--tint-soft),var(--depth-shadow);
+}
+.duo .history-view[data-guide=true] .new-chat:after{border-color:var(--focus)}
+.duo .tour-tip{background:var(--primary);color:white;box-shadow:var(--glass-edge),var(--depth-shadow)}
+.duo .tour-tip button{color:white;text-decoration:underline;text-underline-offset:4px}
+.coach{
+  width:100%;display:flex;align-items:center;gap:2px;padding:6px;
+  text-align:start;border-radius:24px;min-height:67px;background:var(--quiet);
+  box-shadow:var(--glass-shadow);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);
+  animation:appear .24s ease-out;
+}
+.coach-copy{min-width:0;flex:1;padding-inline:0 6px}
+.coach-copy span{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:640;color:var(--link)}
+.duo .coach p,.duo .plan-actions p,.confirm-hint{font-size:13px;font-weight:540;line-height:1.72;text-wrap:pretty}
+.coach button{
+  display:flex;justify-content:center;align-items:center;border-radius:28px;
+  min-width:44px;min-height:44px;font-size:12px;font-weight:640;color:var(--sub);
+}
+.coach button.coach-next{padding-inline:10px;background:var(--control);color:var(--link);gap:2px}
+.duo .editor[data-step] .coach{margin-bottom:4px}
+.duo .editor[data-step=name] .name-field input,
+.duo .editor[data-step=save] .save-pal,
+.duo .editor[data-step]:not([data-step=name],[data-step=save]) .trait-tabs [aria-pressed=true],
+.duo .editor[data-step]:not([data-step=name],[data-step=save]) .trait-options,
+.duo .chat-view[data-guided=true] .send-message:enabled,
+.duo .plan-actions[data-tour=true] .cal-chat-link,.duo .cal-submit[data-tour=true] .task-save,
+.duo .history-view:has([data-stop=home]) [data-tab=home],
+.duo .history-view:has([data-stop=agent]) [data-tab=agent],
+.duo .history-view:has([data-stop=calendar]) [data-tab=calendar],
+.duo .history-view:has([data-stop=inbox]) [data-tab=inbox]{
+  outline:2px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 6px var(--tint-soft);
+  animation:soft-ring 1.65s ease-in-out infinite alternate;
+}
+.duo .editor[data-step] .trait-options{border-radius:16px;scroll-margin-block:14px}
+@keyframes soft-ring{to{box-shadow:0 0 0 8px color-mix(in srgb,var(--tint) 13%,transparent),0 0 25px var(--tint-soft)}}
+.duo .plan-actions[data-tour=true]{margin-top:10px}
+.duo .plan-actions .skip-sample{font-size:12px;margin:6px 0 -7px}
+.confirm-hint{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-bottom:6px;gap:9px;
+}
+.duo .confirm-hint button{min-height:44px;flex:none;width:auto;color:var(--link)}
+.duo .guide-finish{grid-row:2;margin:5px var(--gutter)}
+.duo .dock-tour{
+  position:absolute;bottom:var(--dock-space);inset-inline:var(--gutter);z-index:2;
+}
+.duo .history-view:has(.dock-tour) .hub-scroll:not(.cal-page,[data-section=home]){
+  padding-bottom:calc(var(--dock-space) + 122px);scroll-padding-bottom:calc(var(--dock-space) + 122px);
+}
+.duo .history-view:has(.dock-tour) .cal-page{margin-bottom:calc(var(--dock-space) + 115px)}
+.duo .history-view:has(.dock-tour) .hub-scroll[data-section=home]{margin-bottom:calc(var(--dock-space) + 104px)}
+@container phone (max-height:675px){
+  .duo .coach p{font-size:12px;line-height:1.62}
+  .coach{padding:3px;min-height:58px}
+  .duo .editor[data-step] .coach{margin-bottom:1px}
+  .coach button.coach-next{padding-inline:6px}
+}
